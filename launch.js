@@ -38,3 +38,17 @@
     confirm.focus();
   });
 })();
+
+/* Install DALI Pay section: highlight the steps for this visitor's device. */
+(function () {
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var device = ios ? "ios" : /Android/.test(ua) ? "android" : "desktop";
+  var el = document.querySelector('.install-step[data-device="' + device + '"]');
+  if (!el) return;
+  el.classList.add("is-yours");
+  var tag = document.createElement("p");
+  tag.className = "install-yours";
+  tag.textContent = "Your device";
+  el.insertBefore(tag, el.firstChild);
+})();
