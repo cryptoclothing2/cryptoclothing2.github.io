@@ -1,0 +1,42 @@
+{
+  "version": "0.2",
+  "language": "en-GB",
+  "ignorePaths": [
+    "node_modules/**",
+    "fonts/**",
+    "media/**",
+    ".git/**"
+  ],
+  "ignoreRegExpList": [
+    "/<script[\\s\\S]*?<\\/script>/g",
+    "/<svg[\\s\\S]*?<\\/svg>/g",
+    "/<style[\\s\\S]*?<\\/style>/g",
+    "/<[^>]*>/g",
+    "/https?:\\/\\/[^\\s\"<]+/g",
+    "/&[a-z]+;/g"
+  ],
+  "words": [
+    "DALI",
+    "Dalveer",
+    "Mattu",
+    "WhatsApp",
+    "LiveTrack",
+    "APK",
+    "P2P",
+    "P2B",
+    "B2B",
+    "webhooks",
+    "passkeys",
+    "Passkeys",
+    "ICO",
+    "payee",
+    "orchestration",
+    "subcontractor",
+    "subcontractors",
+    "waitlist",
+    "Stripe"
+  ],
+  "import": [
+    "@cspell/dict-en-gb/cspell-ext.json"
+  ]
+}
