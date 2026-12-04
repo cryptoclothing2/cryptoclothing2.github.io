@@ -102,7 +102,7 @@
       "phase": 2,
       "title": "Messaging integrations",
       "label": "Available After Approval",
-      "body": "Book and pay inside WhatsApp, Telegram and Teams, as each provider approves it.",
+      "body": "Share booking and payment links in WhatsApp, Telegram and Teams, as each provider approves it.",
       "product": "dali-connect",
       "availability": "approval"
     },

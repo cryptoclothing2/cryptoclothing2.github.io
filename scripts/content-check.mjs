@@ -39,12 +39,19 @@ const RULES = [
   // Claims that need approval or evidence
   { id: "regulatory-claim", re: /\b(FCA[- ](authori[sz]ed|regulated|approved|registered)|(authori[sz]ed|regulated) by the (FCA|Financial Conduct Authority)|e-?money institution|PCI[- ]DSS (compliant|certified)|ISO ?27001|SOC ?2|GDPR[- ]certified)\b/i, msg: "Regulatory or certification claim." },
   { id: "endorsement-claim", re: /\b(endorsed by|official (WhatsApp|Meta|Apple|Google|Stripe|Microsoft) partner|in partnership with (WhatsApp|Meta|Apple|Google|Stripe|Microsoft)|approved by (WhatsApp|Meta|Apple|Google|Stripe|Microsoft)|backed by (WhatsApp|Meta|Apple|Google|Stripe|Microsoft))\b/i, msg: "Endorsement claim." },
+  { id: "whatsapp-payments", re: /\bWhatsApp payments\b/i, msg: "Implies in-app WhatsApp payments. Say 'share payment links in WhatsApp chats'." },
+  { id: "official-whatsapp", re: /\bofficial WhatsApp\b/i, msg: "Implies an official WhatsApp relationship." },
+  { id: "whatsapp-partner", re: /\bWhatsApp partner\b/i, msg: "Implies a WhatsApp partnership." },
+  { id: "send-money-whatsapp", re: /\bsend money on WhatsApp\b/i, msg: "Implies sending money through WhatsApp." },
+  { id: "whatsapp-initiated", re: /\bWhatsApp-initiated\b/i, msg: "Implies a WhatsApp payment product." },
   { id: "store-claim", re: /\b(download (it )?on the App Store|available (now )?on the App Store|get it on Google Play|available (now )?on Google Play|now on the App Store|now on Google Play)\b/i, msg: "App Store or Google Play availability claim." },
   { id: "company-claim", re: /\b(Ltd|Limited|company (number|no\.?)|registered in England)\b/, msg: "Company status claim. The Ltd is not incorporated yet; add to ALLOW only once it is." }
 ];
 
 // Exact phrases allowed even though a rule matches (keep this list short and reviewed).
-const ALLOW = [];
+const ALLOW = [
+  "WhatsApp is a trademark of WhatsApp LLC. DALI is not affiliated with or endorsed by WhatsApp or Meta."
+];
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {

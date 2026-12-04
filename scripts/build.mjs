@@ -124,6 +124,7 @@ function footer() {
     <div class="wrap footer-legal">
       <p>${esc(site.legalLine)} Registered with the Information Commissioner's Office, registration number ${site.ico}.</p>
       <p>DALI Pay is not a bank and does not hold customer funds. Card payments are processed by Stripe. Third party names identify channels and services only and do not imply endorsement. DALI Trust and DALI Secure are DALI product names, not external certifications.</p>
+      <p>WhatsApp is a trademark of WhatsApp LLC. DALI is not affiliated with or endorsed by WhatsApp or Meta.</p>
     </div>
   </footer>
 </body>
