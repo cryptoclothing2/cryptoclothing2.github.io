@@ -1,0 +1,34 @@
+# One-off helper, same idea as decode-fonts.yml: the publishing tool can only
+# upload text, so binary files (for example the social sharing image) are
+# committed as base64 in _binsrc/. File names use "__" for "/", so
+# _binsrc/assets__og-image.png.b64 becomes assets/og-image.png.
+# The job checks each file against _binsrc/SHA256SUMS, removes _binsrc/ and
+# commits the real binaries. It does nothing when _binsrc/ is absent.
+name: Decode binaries
+on:
+  push:
+    paths:
+      - "_binsrc/**"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and verify
+        run: |
+          set -euo pipefail
+          [ -d _binsrc ] || { echo "nothing to do"; exit 0; }
+          for f in _binsrc/*.b64; do
+            name="$(basename "$f" .b64)"
+            target="${name//__//}"
+            mkdir -p "$(dirname "$target")"
+            base64 -d "$f" > "$target"
+            git add "$target"
+          done
+          sha256sum -c _binsrc/SHA256SUMS
+          git rm -rq _binsrc
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Decode binary assets"
+          git push

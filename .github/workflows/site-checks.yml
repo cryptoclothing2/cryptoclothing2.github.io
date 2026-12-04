@@ -1,0 +1,24 @@
+# Free GitHub Actions checks for every push and pull request.
+# Fails if pages are out of date with data/*.json, or if customer copy breaks the content rules.
+name: Site checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pages match the product data
+        run: node scripts/build.mjs --check
+      - name: Content check (dashes, coming soon, AI phrasing, US spelling, claims)
+        run: node scripts/content-check.mjs
+      - name: British English spelling
+        run: |
+          npm install --no-save --no-audit --no-fund cspell@10 @cspell/dict-en-gb
+          npx cspell --no-progress --language-id plaintext --config cspell.json "**/*.html" "data/*.json"
