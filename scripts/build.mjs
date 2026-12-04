@@ -1,0 +1,796 @@
+#!/usr/bin/env node
+// Builds the static site from data/products.json and data/site.json.
+// Usage: node scripts/build.mjs          (writes pages)
+//        node scripts/build.mjs --check  (fails if committed pages are out of date)
+// To add a product: add an entry to data/products.json and run the build.
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { icons, logo } from "./icons.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const site = JSON.parse(readFileSync(join(root, "data/site.json"), "utf8"));
+const catalogue = JSON.parse(readFileSync(join(root, "data/products.json"), "utf8"));
+const products = [...catalogue.products].sort((a, b) => a.order - b.order);
+const bySlug = Object.fromEntries(products.map((p) => [p.slug, p]));
+const STATUS = catalogue.statusLabels;
+const AVAIL = catalogue.availabilityLabels;
+const CHECK = process.argv.includes("--check");
+
+const esc = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const isExternal = (href) => /^https?:\/\//.test(href);
+const linkAttrs = (href) => (isExternal(href) ? ` href="${esc(href)}" rel="noopener"` : ` href="${esc(href)}"`);
+const productUrl = (p) => `/products/${p.slug}/`;
+const statusChip = (status) => `<span class="chip chip-${status}"><span class="chip-dot" aria-hidden="true"></span>${esc(STATUS[status])}</span>`;
+const availPill = (a, label) => `<span class="pill pill-${a}">${esc(label || AVAIL[a])}</span>`;
+const icon = (name) => icons[name] || icons.spark;
+
+function button(cta, extra = "") {
+  const kind = cta.kind === "secondary" ? "btn-secondary" : cta.kind === "ghost" ? "btn-ghost" : "btn-primary";
+  const ext = isExternal(cta.href) ? icons.external : icons.arrow;
+  return `<a class="btn ${kind}${extra}"${linkAttrs(cta.href)}><span>${esc(cta.label)}</span>${ext}</a>`;
+}
+
+/* ---------- layout ---------- */
+function head({ title, description, path, jsonld = [] }) {
+  const url = site.url + path;
+  const ld = jsonld.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join("\n  ");
+  return `<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(description)}">
+  <link rel="canonical" href="${esc(url)}">
+  <meta name="theme-color" content="#040913">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DALI AI Systems">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:url" content="${esc(url)}">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:image" content="${site.url}/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="DALI AI Systems: Book & Pay, DALI Pay and DALI Intel">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/generated.css">
+  <script src="/assets/site.js" defer></script>
+  ${ld}
+</head>`;
+}
+
+function header(current) {
+  const items = site.nav
+    .map((n) => `<li><a href="${esc(n.href)}"${current === n.href ? ' aria-current="page"' : ""}>${esc(n.label)}</a></li>`)
+    .join("");
+  return `
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="DALI AI Systems home">${logo}<span class="brand-text">DALI <span>AI Systems</span></span></a>
+      <nav class="nav" aria-label="Main">
+        <ul class="nav-list">${items}</ul>
+      </nav>
+      <div class="header-actions">
+        ${button({ ...site.headerCta, kind: "primary" }, " btn-sm header-cta")}
+        <details class="menu">
+          <summary aria-label="Open menu"><span class="menu-bars" aria-hidden="true"></span><span class="menu-label">Menu</span></summary>
+          <div class="menu-panel">
+            <ul>${items}</ul>
+            ${button({ ...site.headerCta, kind: "primary" }, " btn-block")}
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>`;
+}
+
+function footer() {
+  const live = products.map((p) => `<li><a href="${productUrl(p)}">${esc(p.name)}</a> ${statusChip(p.status)}</li>`).join("");
+  return `
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/">${logo}<span class="brand-text">DALI <span>AI Systems</span></span></a>
+        <p>Software for bookings, payments and market intelligence, built in Oxford.</p>
+        <p><a href="mailto:${site.email}">${site.email}</a></p>
+      </div>
+      <div>
+        <h2 class="footer-h">Products</h2>
+        <ul class="footer-list footer-products">${live}</ul>
+      </div>
+      <div>
+        <h2 class="footer-h">Company</h2>
+        <ul class="footer-list">
+          <li><a href="/company/">About and legal</a></li>
+          <li><a href="/pricing/">Pricing</a></li>
+          <li><a href="/products/">All products</a></li>
+          <li><a href="https://pay.dali-ai.co.uk/privacy" rel="noopener">DALI Pay privacy</a></li>
+          <li><a href="https://app.dali-ai.co.uk/privacy" rel="noopener">DALI Intel privacy</a></li>
+          <li><a href="https://app.dali-ai.co.uk/terms" rel="noopener">DALI Intel terms</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-legal">
+      <p>${esc(site.legalLine)} Registered with the Information Commissioner's Office, registration number ${site.ico}.</p>
+      <p>DALI Pay is not a bank and does not hold customer funds. Card payments are processed by Stripe. Third party names identify channels and services only and do not imply endorsement. DALI Trust and DALI Secure are DALI product names, not external certifications.</p>
+    </div>
+  </footer>
+</body>
+</html>
+`;
+}
+
+function page({ title, description, path, current, body, jsonld }) {
+  return head({ title, description, path, jsonld }) + header(current) + `\n  <main id="main">\n${body}\n  </main>` + footer();
+}
+
+/* ---------- shared blocks ---------- */
+function sectionHead(eyebrow, title, lead, id) {
+  return `<div class="section-head">
+        <p class="eyebrow">${esc(eyebrow)}</p>
+        <h2 id="${id}">${esc(title)}</h2>
+        ${lead ? `<p class="lead">${esc(lead)}</p>` : ""}
+      </div>`;
+}
+
+function flowBlock(compact = false) {
+  const steps = site.flow
+    .map((s, i) => `<li class="flow-step flow-d${i}"><span class="flow-num">${String(i + 1).padStart(2, "0")}</span><span class="flow-text"><strong>${esc(s.title)}</strong><span>${esc(s.body)}</span></span></li>`)
+    .join("");
+  return `<ol class="flow${compact ? " flow-compact" : ""}" aria-label="How Book & Pay works, step by step">${steps}</ol>`;
+}
+
+function platformPills(keys) {
+  return keys
+    .map((k) => {
+      const pl = site.platforms[k];
+      return `<li class="platform"><span class="platform-name">${esc(pl.label)}</span>${availPill(pl.availability, pl.availability === "today" ? "Today" : undefined)}${pl.note ? `<span class="platform-note">${esc(pl.note)}</span>` : ""}</li>`;
+    })
+    .join("");
+}
+
+function productCard(p) {
+  return `<li class="card product-card accent-${p.accent}">
+          <a class="card-link" href="${productUrl(p)}">
+            <span class="product-top"><span class="tile-icon">${icon(p.icon)}</span>${statusChip(p.status)}</span>
+            <span class="product-name">${esc(p.name)}${p.flag ? ` <span class="flag">${esc(p.flag)}</span>` : ""}</span>
+            <span class="product-tagline">${esc(p.tagline)}</span>
+            <span class="product-access">${esc(p.access)}</span>
+            <span class="card-more">View ${esc(p.short)} ${icons.arrow}</span>
+          </a>
+        </li>`;
+}
+
+function productGrid(list) {
+  return `<ul class="product-grid">${list.map(productCard).join("")}</ul>`;
+}
+
+function ecosystemMap() {
+  const nodes = products.filter((p) => p.ecosystem);
+  const n = nodes.length;
+  const lines = nodes
+    .map((p, i) => {
+      const { x, y } = ecoPos(i, n);
+      return `<line class="eco-line eco-line-${p.slug} line-${p.status}" x1="50" y1="39" x2="${x}" y2="${y * 0.78}" vector-effect="non-scaling-stroke"/>`;
+    })
+    .join("");
+  const items = nodes
+    .map(
+      (p, i) => `<li class="eco-node eco-pos-${i} accent-${p.accent}">
+            <a href="${productUrl(p)}" data-eco="${p.slug}">
+              <span class="eco-icon">${icon(p.icon)}</span>
+              <span class="eco-name">${esc(p.short)}</span>
+              ${p.flag ? `<span class="flag">${esc(p.flag)}</span>` : statusChip(p.status)}
+            </a>
+          </li>`
+    )
+    .join("");
+  const details = nodes
+    .map(
+      (p) => `<div class="eco-detail" data-eco-detail="${p.slug}" hidden>
+            <p class="eco-detail-top">${statusChip(p.status)} <span class="eco-detail-access">${esc(p.access)}</span></p>
+            <p class="eco-detail-name">${esc(p.name)}</p>
+            <p>${esc(p.summary)}</p>
+            <a class="text-link" href="${productUrl(p)}">Explore ${esc(p.short)} ${icons.arrow}</a>
+          </div>`
+    )
+    .join("");
+  return `<div class="eco card">
+        <div class="eco-map">
+          <svg class="eco-lines" viewBox="0 0 100 78" preserveAspectRatio="none" aria-hidden="true" focusable="false">${lines}</svg>
+          <div class="eco-core"><span class="eco-core-ring" aria-hidden="true"></span><span class="eco-core-text"><strong>DALI</strong><span>AI Systems</span></span></div>
+          <ul class="eco-nodes" aria-label="DALI ecosystem modules">${items}</ul>
+        </div>
+        <div class="eco-side">
+          <div class="eco-detail is-default" data-eco-detail="default">
+            <p class="eco-detail-name">One account, shared verification</p>
+            <p>Every module shares the same identity, the same payment checks and the same record of what happened. Hover or tap a module to see where it stands today.</p>
+          </div>
+          ${details}
+          <div aria-live="polite" class="sr-only" id="eco-live"></div>
+          <h3 class="eco-platform-h">Where it works</h3>
+          <ul class="platforms">${platformPills(Object.keys(site.platforms))}</ul>
+        </div>
+      </div>`;
+}
+
+function ecoPos(i, n) {
+  // Positions on an ellipse around the centre, starting at the top. Returned in 0..100 units.
+  const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+  return { x: +(50 + 38 * Math.cos(a)).toFixed(2), y: +(50 + 40 * Math.sin(a)).toFixed(2) };
+}
+
+function roadmap() {
+  return `<ol class="roadmap">${site.roadmap
+    .map((r) => {
+      const p = bySlug[r.product];
+      return `<li class="road road-${r.availability}">
+          <span class="road-num">${r.phase}</span>
+          <div class="road-body">
+            <p class="road-top"><strong>${esc(r.title)}</strong> ${availPill(r.availability, r.label)}</p>
+            <p>${esc(r.body)}</p>
+            ${p ? `<a class="text-link" href="${productUrl(p)}">${esc(p.name)} ${icons.arrow}</a>` : ""}
+          </div>
+        </li>`;
+    })
+    .join("")}</ol>`;
+}
+
+function tiers(pr) {
+  return `<ul class="tiers">${pr.tiers
+    .map(
+      (t) => `<li class="card tier${t.featured ? " tier-featured" : ""}">
+          <h3>${esc(t.name)}</h3>
+          <p class="tier-price"><span class="num">${esc(t.price)}</span> <span>${esc(t.period)}</span></p>
+          <p class="tier-fee">${esc(t.fee)}</p>
+          <p class="tier-body">${esc(t.body)}</p>
+          ${availPill("early", "Provisional")}
+          ${button({ ...pr.cta, kind: t.featured ? "primary" : "secondary" }, " btn-block")}
+        </li>`
+    )
+    .join("")}</ul>
+      <p class="fine">${esc(pr.footnote)}</p>`;
+}
+
+function phoneMock() {
+  return `<div class="phone" aria-hidden="true">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <p class="ph-brand"><span class="ph-logo">D</span> DALI <span>BOOK &amp; PAY</span></p>
+            <div class="ph-card ph-hero">
+              <p class="ph-eyebrow">Book online</p>
+              <p class="ph-title">Studio Nine Hair</p>
+              <p class="ph-sub">Cut, colour and finish</p>
+            </div>
+            <div class="ph-card">
+              <p class="ph-row"><span>Full colour and cut</span><strong class="num">£120.00</strong></p>
+              <p class="ph-row ph-muted"><span>Sat 12 Dec, 10:30</span><span>90 min</span></p>
+              <p class="ph-deposit">Deposit <span class="num">£24.00</span></p>
+            </div>
+            <ol class="ph-timeline">
+              <li class="done">Booking created</li>
+              <li class="done">Invoice issued</li>
+              <li class="now">Deposit confirmed by Stripe</li>
+              <li>Balance after appointment</li>
+            </ol>
+            <div class="ph-card"><p class="ph-row"><span>Invoice INV-0042</span><span class="ph-issued">Issued</span></p><p class="ph-row ph-muted"><span>Balance after appointment</span><span class="num">£96.00</span></p></div>
+            <p class="ph-pay">Pay deposit <span class="num">£24.00</span></p>
+            <p class="ph-test">Illustrative example in test mode</p>
+          </div>
+        </div>
+        <div class="float-chat" aria-hidden="true">
+          <p class="bubble bubble-in">Can I book Saturday morning?</p>
+          <p class="bubble bubble-out">Of course. Here's my booking link.</p>
+        </div>`;
+}
+
+/* ---------- DALI Pay legacy sections, ported from the previous homepage ---------- */
+const FEE_BANDS = [
+  ["First £100.00", "5%"],
+  ["£100.00 to £500.00", "4%"],
+  ["£500.00 to £1,000.00", "3.5%"],
+  ["£1,000.00 to £5,000.00", "3%"],
+  ["£5,000.00 to £10,000.00", "2.5%"],
+  ["Above £10,000.00", "2%"]
+];
+function feeTable() {
+  return `<div class="table-wrap"><table class="fee-table">
+          <caption>Early Access commercial fee schedule</caption>
+          <thead><tr><th scope="col">Portion of payment</th><th scope="col">Marginal rate</th></tr></thead>
+          <tbody>${FEE_BANDS.map(([a, b]) => `<tr><td>${a}</td><td class="num">${b}</td></tr>`).join("")}</tbody>
+        </table></div>`;
+}
+const PAY_SECTIONS = {
+  signup: () => `
+    <section class="section" id="signup" aria-labelledby="signup-h">
+      <div class="wrap split">
+        ${sectionHead("Free account", "Create your DALI Pay account for free", "Explore DALI Pay, try the tools and get started without a paid subscription. The public demo is free and does not need an account.", "signup-h")}
+        <div class="card">
+          <ul class="ticks">
+            <li>${icons.check}No compulsory paid subscription to register.</li>
+            <li>${icons.check}Free access to the public demo. No real money moves in the demo.</li>
+            <li>${icons.check}Personal requests are a free test feature. No real money moves.</li>
+            <li>${icons.check}Business invoicing is in Early Access, with published commercial fee bands.</li>
+          </ul>
+          <div class="actions">${button({ label: "Sign up free", href: "https://pay.dali-ai.co.uk/register" })}${button({ label: "Try before you join", href: "https://pay.dali-ai.co.uk/demo", kind: "secondary" })}</div>
+        </div>
+      </div>
+    </section>`,
+  install: () => `
+    <section class="section" id="install" aria-labelledby="install-h">
+      <div class="wrap">
+        ${sectionHead("Install DALI Pay", "Install DALI Pay free, straight from our website", "No app store needed. DALI Pay installs on iPhone, iPad, Android phones and tablets, and computers. It opens full screen like any other app and updates itself automatically.", "install-h")}
+        <ul class="install-grid">
+          <li class="card install-step" data-device="ios"><span class="tile-icon">${icons.phone}</span><h3>iPhone and iPad</h3><ol><li>Open pay.dali-ai.co.uk/install in Safari.</li><li>Tap the Share button, then Add to Home Screen.</li><li>Tap Add.</li></ol></li>
+          <li class="card install-step" data-device="android"><span class="tile-icon">${icons.phone}</span><h3>Android</h3><ol><li>Open pay.dali-ai.co.uk/install in Chrome.</li><li>Tap Install DALI Pay free and confirm.</li><li>Prefer an app file? Download the signed Android app (APK) from the install page.</li></ol></li>
+          <li class="card install-step" data-device="desktop"><span class="tile-icon">${icons.laptop}</span><h3>Computer</h3><ol><li>Open pay.dali-ai.co.uk/install in Chrome or Edge.</li><li>Click Install DALI Pay free, or the install icon in the address bar.</li><li>On a Mac with Safari, choose File, then Add to Dock.</li></ol></li>
+        </ul>
+        <div class="actions">${button({ label: "Install DALI Pay free", href: "https://pay.dali-ai.co.uk/install" })}</div>
+        <p class="fine">Google Play and the App Store: Available After Approval. Notifications are optional and never show amounts or names.</p>
+      </div>
+    </section>`,
+  livetrack: () => `
+    <section class="section" id="livetrack" aria-labelledby="livetrack-h">
+      <div class="wrap split">
+        ${sectionHead("DALI Pay LiveTrack", "Don't just send money. Know where it is.", "Follow a payment from the request to confirmed receipt. LiveTrack only moves on when a verified provider event arrives. Returning from a bank app is not, on its own, proof of payment.", "livetrack-h")}
+        <figure class="card tracker">
+          <figcaption class="eyebrow">Illustrative example</figcaption>
+          <p class="tracker-amount num">£100.00</p>
+          <ol class="tracker-steps"><li class="done">Requested</li><li class="done">Authorised</li><li class="now">On its way</li><li>Received</li></ol>
+          ${button({ label: "Explore DALI Pay LiveTrack", href: "https://pay.dali-ai.co.uk/livetrack", kind: "secondary" }, " btn-block")}
+        </figure>
+      </div>
+    </section>`,
+  fees: () => `
+    <section class="section" id="fees" aria-labelledby="fees-h">
+      <div class="wrap split">
+        ${sectionHead("Pricing", "Simple, published commercial bands", "Personal requests have no DALI Pay platform fee. Commercial fees are calculated in pence, taken from the payee, and never added as a customer surcharge. These rates apply to commercial payments only and are shown as Early Access.", "fees-h")}
+        <div class="card">${feeTable()}
+          <p class="fine">Use the fee calculator on the pricing page to see an example. No fee shown in a demo transaction is a live charge.</p>
+          ${button({ label: "Open the pricing calculator", href: "https://pay.dali-ai.co.uk/pricing", kind: "secondary" })}
+        </div>
+      </div>
+    </section>`,
+  gallery: () => `
+    <section class="section" id="invoice-designs" aria-labelledby="gallery-h">
+      <div class="wrap">
+        ${sectionHead("Invoicing", "Your business deserves more than an ordinary invoice", "Make every invoice an extension of your brand. These are design concepts for premium DALI Pay invoices. Custom premium designs are Available After Approval and are not on sale yet.", "gallery-h")}
+        <ul class="gallery">${[
+          ["invoice-emerald", "Dark emerald"],
+          ["invoice-crystal", "Bright crystal"],
+          ["invoice-gold", "Gold and emerald"],
+          ["invoice-luxe", "Executive luxe"]
+        ]
+          .map(([f, n]) => `<li><a class="gallery-item" href="/media/${f}.jpg"><img src="/media/${f}.jpg" alt="${n} invoice design concept" loading="lazy" decoding="async" width="900" height="1200"><span>${n} <span class="fine">Design concept</span></span></a></li>`)
+          .join("")}</ul>
+        <div class="actions">${button({ label: "Create my business invoice", href: "https://pay.dali-ai.co.uk/business" })}</div>
+      </div>
+    </section>`,
+  demo: () => `
+    <section class="section" id="demo" aria-labelledby="demo-h">
+      <div class="wrap split">
+        ${sectionHead("Simulation, no real money moves", "What if paying someone was as easy as messaging them?", "A short preview of a DALI Pay payment request. It is a simulation only. It never takes bank details and it never moves money. For the full public demo, no account is needed.", "demo-h")}
+        <div class="card journey" id="journey-panel">
+          <p class="bubble bubble-in">Can you send me £25?</p>
+          <p class="bubble bubble-out">Of course.</p>
+          <div class="journey-request">
+            <p class="eyebrow">DALI Pay request</p>
+            <p class="tracker-amount num">£25.00</p>
+            <p class="fine">From Amelia Carter. Reference DEMO-001</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-block" id="journey-review">Review payment</button>
+          <button type="button" class="btn btn-secondary btn-block" id="journey-auth">Simulate bank authorisation</button>
+          <p class="journey-confirm" id="journey-confirm" tabindex="-1">${icons.check}Demo payment confirmed. No actual money moved.</p>
+          ${button({ label: "Try the free public demo", href: "https://pay.dali-ai.co.uk/demo", kind: "ghost" }, " btn-block")}
+        </div>
+      </div>
+    </section>`,
+  developers: () => `
+    <section class="section" id="developers" aria-labelledby="dev-h">
+      <div class="wrap">
+        <div class="card band">
+          <div>
+            <p class="eyebrow">${availPill("approval")}</p>
+            <h2 id="dev-h">Build with DALI Pay</h2>
+            <p>Explore payment orchestration, invoicing integrations and developer tools. The developer API is not available yet. Join the waiting list or read the public pages, and contact us if you are planning an integration.</p>
+          </div>
+          <div class="actions">${button({ label: "Join the waiting list", href: "https://pay.dali-ai.co.uk/waitlist" })}${button({ label: "Developer information", href: "https://pay.dali-ai.co.uk/developers", kind: "secondary" })}${button({ label: "Contact DALI Pay", href: "https://pay.dali-ai.co.uk/contact", kind: "ghost" })}</div>
+        </div>
+      </div>
+    </section>`
+};
+
+/* ---------- pages ---------- */
+function home() {
+  const bp = bySlug["book-and-pay"];
+  const body = `
+    <section class="hero" aria-labelledby="hero-h">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow eyebrow-accent">${statusChip(bp.status)} <span>DALI Book &amp; Pay, ${esc(bp.access)}</span></p>
+          <h1 id="hero-h">Bookings, deposits and invoices from one link.</h1>
+          <p class="lead">DALI Book &amp; Pay is our first platform for UK businesses that work by appointment. Share a booking link in WhatsApp, take a deposit by card and send the invoice automatically.</p>
+          <div class="actions">
+            ${button({ label: "Join Early Access", href: "https://pay.dali-ai.co.uk/register" })}
+            ${button({ label: "Try a sample booking page", href: "https://pay.dali-ai.co.uk/b/oxfordautodetail0yzb7", kind: "secondary" })}
+          </div>
+          <p class="fine hero-note">${esc(bp.notice)}</p>
+        </div>
+        <div class="hero-visual">${phoneMock()}</div>
+      </div>
+    </section>
+
+    <section class="section section-tight" aria-labelledby="today-h">
+      <div class="wrap">
+        <h2 class="sr-only" id="today-h">Where each product stands today</h2>
+        <ul class="status-strip">${products
+          .filter((p) => p.status !== "future")
+          .map((p) => `<li><a href="${productUrl(p)}"><span class="tile-icon accent-${p.accent}">${icon(p.icon)}</span><span class="strip-text">${statusChip(p.status)}<strong>${esc(p.name)}</strong><span>${esc(p.access)}</span></span></a></li>`)
+          .join("")}</ul>
+        <p class="strip-more"><a class="text-link" href="/products/">See every product, including future plans ${icons.arrow}</a></p>
+      </div>
+    </section>
+
+    <section class="section" id="how-it-works" aria-labelledby="flow-h">
+      <div class="wrap split split-wide">
+        <div>
+          ${sectionHead("How Book & Pay works", "From first message to final payment", "The same seven steps work for a personal plan, a salon or a supplier booking. Each step is shown to both sides as it happens.", "flow-h")}
+          <div class="actions">${button({ label: "Explore Book & Pay", href: "/products/book-and-pay/" })}</div>
+        </div>
+        <div class="card flow-card">${flowBlock()}</div>
+      </div>
+    </section>
+
+    <section class="section" id="ecosystem" aria-labelledby="eco-h">
+      <div class="wrap">
+        ${sectionHead("The DALI ecosystem", "One company, connected products", "Book & Pay comes first. Each module around it shares the same account, payment checks and records, and each is clearly marked with where it stands.", "eco-h")}
+        ${ecosystemMap()}
+      </div>
+    </section>
+
+    <section class="section" id="plans" aria-labelledby="plans-h">
+      <div class="wrap">
+        ${sectionHead("Book & Pay plans", "Pay less per booking as you grow", bp.pricing.intro, "plans-h")}
+        ${tiers(bp.pricing)}
+      </div>
+    </section>
+
+    <section class="section" id="roadmap" aria-labelledby="road-h">
+      <span id="whats-next" class="anchor" aria-hidden="true"></span>
+      <div class="wrap split split-wide">
+        <div>
+          ${sectionHead("Roadmap", "Five phases, each unlocked by the approvals it needs", "We build in order and only switch features on when the right provider and regulatory approvals are in place.", "road-h")}
+          <div class="actions">${button({ label: "Talk to us about partnering", href: `mailto:${site.email}?subject=Partnering%20with%20DALI`, kind: "secondary" })}</div>
+        </div>
+        ${roadmap()}
+      </div>
+    </section>
+
+    <section class="section" id="trust" aria-labelledby="trust-h">
+      <div class="wrap">
+        ${sectionHead("Why businesses can trust DALI", "Clear about what is live, careful with money", null, "trust-h")}
+        <ul class="trust-grid">
+          <li class="card"><span class="tile-icon accent-emerald">${icons.shield}</span><h3>Paid means paid</h3><p>A booking or invoice is only marked paid when the payment provider confirms it.</p></li>
+          <li class="card"><span class="tile-icon accent-violet">${icons.bolt}</span><h3>Not a bank</h3><p>DALI Pay is not a bank and does not hold customer funds. Card payments are processed by Stripe.</p></li>
+          <li class="card"><span class="tile-icon accent-blue">${icons.lock}</span><h3>Registered for data protection</h3><p>We are registered with the Information Commissioner's Office, number ${site.ico}.</p></li>
+          <li class="card"><span class="tile-icon accent-gold">${icons.spark}</span><h3>Honest labels</h3><p>Every feature is marked Live, Early Access, Available After Approval or Future, so you know exactly what you are getting.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="get-started" aria-labelledby="start-h">
+      <div class="wrap">
+        <div class="card band band-hero">
+          <div>
+            <p class="eyebrow">Get started</p>
+            <h2 id="start-h">Take your first booking with a deposit</h2>
+            <p>Join Book &amp; Pay Early Access, sign up to DALI Pay for free or start watching your competitors with DALI Intel. Questions? Email <a href="mailto:${site.email}">${site.email}</a>. We'll use your email address only to reply, and we'll delete it if you ask.</p>
+          </div>
+          <div class="actions">
+            ${button({ label: "Join Early Access", href: "https://pay.dali-ai.co.uk/register" })}
+            ${button({ label: "Sign up to DALI Pay", href: "https://pay.dali-ai.co.uk/register", kind: "secondary" })}
+            ${button({ label: "Try DALI Intel", href: "https://app.dali-ai.co.uk/", kind: "ghost" })}
+          </div>
+        </div>
+      </div>
+    </section>
+    <script type="application/json" id="legacy-anchors">${JSON.stringify(site.legacyAnchors)}</script>`;
+  return page({
+    title: "DALI AI Systems | Book & Pay, DALI Pay and DALI Intel",
+    description: "DALI AI Systems builds DALI Book & Pay for bookings, deposits and invoices from one link, plus DALI Pay payment requests and DALI Intel competitor monitoring.",
+    path: "/",
+    current: "/",
+    body,
+    jsonld: [
+      { "@context": "https://schema.org", "@type": "Organization", name: "DALI AI Systems", url: site.url, email: site.email, logo: `${site.url}/favicon.svg`, address: { "@type": "PostalAddress", addressLocality: "Oxford", addressCountry: "GB" } },
+      { "@context": "https://schema.org", "@type": "WebSite", name: "DALI AI Systems", url: site.url }
+    ]
+  });
+}
+
+function productPage(p) {
+  const feats = p.features
+    .map(
+      (f) => `<li class="card feature">
+          <p class="feature-top"><strong>${esc(f.title)}</strong>${availPill(f.availability)}</p>
+          <p>${esc(f.body)}</p>
+          ${f.href ? `<a class="text-link"${linkAttrs(f.href)}>Find out more ${icons.arrow}</a>` : ""}
+        </li>`
+    )
+    .join("");
+  const steps = p.steps
+    ? `<section class="section" aria-labelledby="steps-h"><div class="wrap">${sectionHead("Getting started", `Start with ${p.name} in three steps`, null, "steps-h")}<ol class="steps">${p.steps
+        .map((s, i) => `<li class="card"><span class="flow-num">${String(i + 1).padStart(2, "0")}</span><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></li>`)
+        .join("")}</ol></div></section>`
+    : "";
+  const flow = p.showFlow
+    ? `<section class="section" id="how-it-works" aria-labelledby="flow-h"><div class="wrap split split-wide"><div>${sectionHead("How it works", "From first message to final payment", "Seven steps, the same for personal, business and enterprise bookings.", "flow-h")}</div><div class="card flow-card">${flowBlock()}</div></div></section>`
+    : "";
+  const pricing = p.pricing
+    ? `<section class="section" id="${p.pricing.id}" aria-labelledby="pp-h"><div class="wrap">${sectionHead("Pricing", p.pricing.title, p.pricing.intro, "pp-h")}${tiers(p.pricing)}</div></section>`
+    : "";
+  const extra = (p.sections || []).map((k) => (PAY_SECTIONS[k] ? PAY_SECTIONS[k]() : "")).join("");
+  const plat = p.platforms && p.platforms.length
+    ? `<div class="card side-card"><h2 class="side-h">Where it works</h2><ul class="platforms">${platformPills(p.platforms)}</ul></div>`
+    : "";
+  const links = p.links && p.links.length
+    ? `<div class="card side-card"><h2 class="side-h">Useful links</h2><ul class="link-list">${p.links.map((l) => `<li><a${linkAttrs(l.href)}>${esc(l.label)} ${isExternal(l.href) ? icons.external : icons.arrow}</a></li>`).join("")}</ul></div>`
+    : "";
+  const related = (p.related || []).map((s) => bySlug[s]).filter(Boolean);
+  const body = `
+    <section class="hero hero-product accent-${p.accent}" aria-labelledby="hero-h">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/products/">Products</a></li><li aria-current="page">${esc(p.name)}</li></ol></nav>
+        <div class="product-hero">
+          <div>
+            <p class="eyebrow eyebrow-accent">${statusChip(p.status)} <span>${esc(p.access)}</span>${p.flag ? ` <span class="flag">${esc(p.flag)}</span>` : ""}</p>
+            <h1 id="hero-h"><span class="tile-icon tile-lg">${icon(p.icon)}</span>${esc(p.name)}</h1>
+            <p class="hero-tagline">${esc(p.tagline)}</p>
+            <p class="lead">${esc(p.summary)}</p>
+            <div class="actions">${p.ctas.map((c) => button(c)).join("")}</div>
+          </div>
+          <aside class="notice" aria-label="Current status"><p class="notice-h">Where it stands today</p><p>${esc(p.notice)}</p></aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="about-h">
+      <div class="wrap split split-wide">
+        <div>
+          <h2 id="about-h" class="h-sm">About ${esc(p.name)}</h2>
+          ${p.intro.map((t) => `<p class="prose">${esc(t)}</p>`).join("")}
+        </div>
+        <div class="side-stack">${plat}${links}</div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="feat-h">
+      <div class="wrap">
+        ${sectionHead("Features", "What you can use, and when", null, "feat-h")}
+        <ul class="feature-grid">${feats}</ul>
+      </div>
+    </section>
+    ${flow}${steps}${pricing}${extra}
+    ${related.length ? `<section class="section" aria-labelledby="rel-h"><div class="wrap">${sectionHead("Related", "Works well with", null, "rel-h")}${productGrid(related)}</div></section>` : ""}
+    <section class="section" aria-labelledby="cta-h">
+      <div class="wrap"><div class="card band band-hero"><div><h2 id="cta-h">${esc(p.ctas[0].label)}</h2><p>${esc(p.summary)}</p></div><div class="actions">${p.ctas.map((c) => button(c)).join("")}</div></div></div>
+    </section>`;
+  return page({
+    title: `${p.name} | ${p.tagline.replace(/\.$/, "")} | DALI AI Systems`,
+    description: p.metaDescription,
+    path: productUrl(p),
+    current: p.slug === "book-and-pay" ? "/products/book-and-pay/" : "/products/",
+    body,
+    jsonld: [
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${site.url}/` },
+          { "@type": "ListItem", position: 2, name: "Products", item: `${site.url}/products/` },
+          { "@type": "ListItem", position: 3, name: p.name, item: `${site.url}${productUrl(p)}` }
+        ]
+      }
+    ]
+  });
+}
+
+function productsIndex() {
+  const groups = ["live", "in-development", "future"]
+    .map((s) => `<h2 class="group-h">${statusChip(s)} ${esc(STATUS[s])}</h2>${productGrid(products.filter((p) => p.status === s))}`)
+    .join("");
+  const body = `
+    <section class="hero hero-product" aria-labelledby="hero-h">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="eyebrow">Products</p>
+        <h1 id="hero-h">Every DALI product, and where it stands</h1>
+        <p class="lead">Start with what is live today. Products in development and future plans are labelled clearly, with Early Access or interest lists where they are open.</p>
+      </div>
+    </section>
+    <section class="section section-tight" aria-label="Product list"><div class="wrap">${groups}</div></section>
+    <section class="section" aria-labelledby="eco-h"><div class="wrap">${sectionHead("Ecosystem", "How the modules fit together", null, "eco-h")}${ecosystemMap()}</div></section>`;
+  return page({ title: "Products | DALI AI Systems", description: "All DALI AI Systems products: DALI Book & Pay, DALI Pay, DALI Intel and the modules in development, each marked Live, In development or Future.", path: "/products/", current: "/products/", body });
+}
+
+function pricingPage() {
+  const bp = bySlug["book-and-pay"];
+  const body = `
+    <section class="hero hero-product" aria-labelledby="hero-h">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="eyebrow">Pricing</p>
+        <h1 id="hero-h">Clear prices, published before you commit</h1>
+        <p class="lead">Each product has its own pricing. Nothing on this page can be bought yet unless it says so, and you'll always see the final price before you pay.</p>
+      </div>
+    </section>
+    <section class="section section-tight" id="book-and-pay" aria-labelledby="bp-h">
+      <div class="wrap">
+        ${sectionHead("DALI Book & Pay", bp.pricing.title, bp.pricing.intro, "bp-h")}
+        ${tiers(bp.pricing)}
+      </div>
+    </section>
+    <section class="section" id="dali-pay" aria-labelledby="dp-h">
+      <div class="wrap split">
+        ${sectionHead("DALI Pay", "Simple, published commercial bands", "Personal requests have no DALI Pay platform fee. Commercial fees are calculated in pence, taken from the payee, and never added as a customer surcharge. These rates apply to commercial payments only and are shown as Early Access.", "dp-h")}
+        <div class="card">${feeTable()}
+          <p class="fine">No fee shown in a demo transaction is a live charge. Card processing fees are charged by the payment provider.</p>
+          ${button({ label: "Open the pricing calculator", href: "https://pay.dali-ai.co.uk/pricing", kind: "secondary" })}
+        </div>
+      </div>
+    </section>
+    <section class="section" id="dali-intel" aria-labelledby="di-h">
+      <div class="wrap">
+        <div class="card band">
+          <div>
+            <p class="eyebrow">DALI Intel ${statusChip("live")}</p>
+            <h2 id="di-h">Start free, subscribe to run checks</h2>
+            <p>Create an account and add the pages you want to watch without paying. Checking pages, reports, exports and the 7 day digest need a paid subscription, shown in the app before you subscribe.</p>
+          </div>
+          <div class="actions">${button({ label: "Create a DALI Intel account", href: "https://app.dali-ai.co.uk/register" })}</div>
+        </div>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="ent-h">
+      <div class="wrap">
+        <div class="card band">
+          <div><h2 id="ent-h">Larger organisation?</h2><p>DALI Enterprise licensing is a future product. Tell us what you need and we'll be in touch when terms are ready.</p></div>
+          <div class="actions">${button({ label: "Email us about licensing", href: `mailto:${site.email}?subject=DALI%20Enterprise%20licensing`, kind: "secondary" })}</div>
+        </div>
+      </div>
+    </section>`;
+  return page({ title: "Pricing | DALI AI Systems", description: "Pricing for DALI Book & Pay (provisional Early Access plans), DALI Pay commercial fee bands and DALI Intel subscriptions.", path: "/pricing/", current: "/pricing/", body });
+}
+
+function companyPage() {
+  const body = `
+    <section class="hero hero-product" aria-labelledby="hero-h">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="eyebrow">Company</p>
+        <h1 id="hero-h">A small Oxford software business, building carefully</h1>
+        <p class="lead">DALI AI Systems makes software that helps businesses take bookings, get paid and keep an eye on their market. We launch one product at a time and label every feature honestly.</p>
+      </div>
+    </section>
+    <section class="section section-tight" aria-labelledby="details-h">
+      <div class="wrap split">
+        <div>
+          <h2 id="details-h" class="h-sm">Company details</h2>
+          <dl class="details">
+            <div><dt>Trading name</dt><dd>DALI AI Systems</dd></div>
+            <div><dt>Operated by</dt><dd>Dalveer Singh Mattu, sole trader</dd></div>
+            <div><dt>Location</dt><dd>Oxford, United Kingdom</dd></div>
+            <div><dt>ICO registration</dt><dd>${site.ico}</dd></div>
+            <div><dt>Email</dt><dd><a href="mailto:${site.email}">${site.email}</a></dd></div>
+          </dl>
+        </div>
+        <div class="card">
+          <h2 class="side-h">Policies</h2>
+          <ul class="link-list">
+            <li><a href="https://pay.dali-ai.co.uk/privacy" rel="noopener">DALI Pay privacy notice ${icons.external}</a></li>
+            <li><a href="https://app.dali-ai.co.uk/privacy" rel="noopener">DALI Intel privacy policy ${icons.external}</a></li>
+            <li><a href="https://app.dali-ai.co.uk/terms" rel="noopener">DALI Intel terms of service ${icons.external}</a></li>
+          </ul>
+          <p class="fine">This website does not use cookies, analytics or tracking scripts.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="how-h">
+      <div class="wrap">
+        ${sectionHead("How we work", "What you can expect from us", null, "how-h")}
+        <ul class="trust-grid">
+          <li class="card"><h3>Honest status</h3><p>Every product is marked Live, In development or Future. Features waiting on a provider are labelled Available After Approval.</p></li>
+          <li class="card"><h3>No borrowed credibility</h3><p>We name WhatsApp, Stripe, Apple, Google and others only to say which channels and services we use. None of them endorse DALI.</p></li>
+          <li class="card"><h3>Test before live</h3><p>New payment features run in test mode first. Real money only moves once the right approvals and security testing are complete.</p></li>
+          <li class="card"><h3>Your data, your call</h3><p>We use your email address only to reply to you, and we'll delete it if you ask.</p></li>
+        </ul>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="c-h">
+      <div class="wrap"><div class="card band band-hero"><div><h2 id="c-h">Talk to us</h2><p>Questions about a product, partnering or licensing? Email <a href="mailto:${site.email}">${site.email}</a>.</p></div><div class="actions">${button({ label: "Email DALI AI Systems", href: `mailto:${site.email}` })}${button({ label: "Explore Book & Pay", href: "/products/book-and-pay/", kind: "secondary" })}</div></div></div>
+    </section>`;
+  return page({ title: "Company and legal | DALI AI Systems", description: "About DALI AI Systems, a sole trader software business in Oxford. Company details, ICO registration C2087435 and product policies.", path: "/company/", current: "/company/", body });
+}
+
+function notFound() {
+  const body = `
+    <section class="hero hero-product" aria-labelledby="hero-h">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="eyebrow">Page not found</p>
+        <h1 id="hero-h">We couldn't find that page</h1>
+        <p class="lead">It may have moved when we refreshed the site. These pages should help.</p>
+        <div class="actions">${button({ label: "Go to the homepage", href: "/" })}${button({ label: "See all products", href: "/products/", kind: "secondary" })}</div>
+      </div>
+    </section>`;
+  return page({ title: "Page not found | DALI AI Systems", description: "This page could not be found on the DALI AI Systems website. Visit the homepage or browse all DALI products.", path: "/404.html", current: "", body }).replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n  <meta name="viewport"');
+}
+
+/* ---------- generated CSS from data ---------- */
+function generatedCss() {
+  const nodes = products.filter((p) => p.ecosystem);
+  const pos = nodes.map((p, i) => {
+    const { x, y } = ecoPos(i, nodes.length);
+    return `.eco-pos-${i}{left:${x}%;top:${y}%}`;
+  });
+  const n = site.flow.length;
+  const cycle = n * 1.8;
+  return `/* Generated by scripts/build.mjs from data/*.json. Do not edit by hand. */
+@media (min-width: 900px) {
+${pos.join("\n")}
+}
+.flow-step::before{animation:flow-pulse ${cycle}s ease-in-out infinite}
+${site.flow.map((_, i) => `.flow-d${i}::before{animation-delay:${(i * 1.8).toFixed(1)}s}`).join("\n")}
+@keyframes flow-pulse{0%{opacity:0}2%{opacity:1}${(100 / n - 1).toFixed(2)}%{opacity:1}${(100 / n + 1).toFixed(2)}%{opacity:0}100%{opacity:0}}
+`;
+}
+
+/* ---------- write ---------- */
+const outputs = {
+  "index.html": home(),
+  "products/index.html": productsIndex(),
+  "pricing/index.html": pricingPage(),
+  "company/index.html": companyPage(),
+  "404.html": notFound(),
+  "assets/generated.css": generatedCss()
+};
+for (const p of products) outputs[`products/${p.slug}/index.html`] = productPage(p);
+const urls = ["/", "/products/", ...products.map(productUrl), "/pricing/", "/company/"];
+outputs["sitemap.xml"] = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `  <url><loc>${site.url}${u}</loc></url>`).join("\n")}
+</urlset>
+`;
+
+let stale = [];
+for (const [rel, content] of Object.entries(outputs)) {
+  const file = join(root, rel);
+  if (CHECK) {
+    if (!existsSync(file) || readFileSync(file, "utf8") !== content) stale.push(rel);
+    continue;
+  }
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, content);
+}
+if (CHECK) {
+  if (stale.length) {
+    console.error(`Out of date, run "node scripts/build.mjs": ${stale.join(", ")}`);
+    process.exit(1);
+  }
+  console.log(`Build check passed: ${Object.keys(outputs).length} files up to date.`);
+} else {
+  console.log(`Built ${Object.keys(outputs).length} files.`);
+}
