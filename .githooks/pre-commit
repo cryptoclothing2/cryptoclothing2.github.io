@@ -1,0 +1,5 @@
+#!/bin/sh
+# Enable once per clone with: git config core.hooksPath .githooks
+set -e
+node scripts/build.mjs --check
+node scripts/content-check.mjs
