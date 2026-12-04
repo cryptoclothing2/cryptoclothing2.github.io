@@ -1,0 +1,150 @@
+{
+  "name": "DALI AI Systems",
+  "url": "https://www.dali-ai.co.uk",
+  "email": "Support@dali-ai.co.uk",
+  "legalLine": "DALI AI Systems is the trading name of Dalveer Singh Mattu, a sole trader based in Oxford, UK.",
+  "ico": "C2087435",
+  "nav": [
+    {
+      "label": "Book & Pay",
+      "href": "/products/book-and-pay/"
+    },
+    {
+      "label": "Products",
+      "href": "/products/"
+    },
+    {
+      "label": "Pricing",
+      "href": "/pricing/"
+    },
+    {
+      "label": "Company",
+      "href": "/company/"
+    }
+  ],
+  "headerCta": {
+    "label": "Join Early Access",
+    "href": "https://pay.dali-ai.co.uk/register"
+  },
+  "flow": [
+    {
+      "title": "Choose a mode",
+      "body": "Personal, business or enterprise (P2P, P2B or B2B)."
+    },
+    {
+      "title": "Create the booking",
+      "body": "The customer picks a service and a time."
+    },
+    {
+      "title": "Set the deposit",
+      "body": "At least 10% of the price, shown up front."
+    },
+    {
+      "title": "Instant invoice",
+      "body": "Issued the moment the booking is made."
+    },
+    {
+      "title": "Pay securely",
+      "body": "Card payment through Stripe."
+    },
+    {
+      "title": "Confirmation",
+      "body": "Marked paid only when Stripe confirms it."
+    },
+    {
+      "title": "Final payment",
+      "body": "The balance is requested after the appointment."
+    }
+  ],
+  "platforms": {
+    "web": {
+      "label": "Web",
+      "availability": "today"
+    },
+    "ios": {
+      "label": "iOS",
+      "availability": "today",
+      "note": "Installs from Safari. App Store Available After Approval."
+    },
+    "android": {
+      "label": "Android",
+      "availability": "today",
+      "note": "Installs from Chrome. Google Play Available After Approval."
+    },
+    "whatsapp": {
+      "label": "WhatsApp",
+      "availability": "today",
+      "note": "Share links today. Automatic messages Available After Approval."
+    },
+    "telegram": {
+      "label": "Telegram",
+      "availability": "approval"
+    },
+    "teams": {
+      "label": "Teams",
+      "availability": "approval"
+    },
+    "signal": {
+      "label": "Signal",
+      "availability": "future"
+    }
+  },
+  "roadmap": [
+    {
+      "phase": 1,
+      "title": "DALI Book & Pay",
+      "label": "Current priority",
+      "body": "Booking pages, deposits of at least 10%, instant invoices and a live payment timeline for UK businesses.",
+      "product": "book-and-pay",
+      "availability": "early"
+    },
+    {
+      "phase": 2,
+      "title": "Messaging integrations",
+      "label": "Available After Approval",
+      "body": "Book and pay inside WhatsApp, Telegram and Teams, as each provider approves it.",
+      "product": "dali-connect",
+      "availability": "approval"
+    },
+    {
+      "phase": 3,
+      "title": "DALI Pay",
+      "label": "Available After Approval",
+      "body": "One payment layer for personal, business and enterprise payments through regulated partners.",
+      "product": "dali-pay",
+      "availability": "approval"
+    },
+    {
+      "phase": 4,
+      "title": "DALI Digital",
+      "label": "Disabled until approved",
+      "body": "Multi currency and digital asset support through registered partners only.",
+      "product": "dali-digital",
+      "availability": "future"
+    },
+    {
+      "phase": 5,
+      "title": "Enterprise licensing",
+      "label": "Future",
+      "body": "Bookings, approvals and commercial invoicing licensed to larger organisations.",
+      "product": "dali-enterprise",
+      "availability": "future"
+    }
+  ],
+  "legacyAnchors": {
+    "pay": "/products/dali-pay/",
+    "install": "/products/dali-pay/#install",
+    "livetrack": "/products/dali-pay/#livetrack",
+    "signup": "/products/dali-pay/#signup",
+    "pricing": "/pricing/#dali-pay",
+    "invoice-designs": "/products/dali-pay/#invoice-designs",
+    "invoice-emerald": "/products/dali-pay/#invoice-designs",
+    "invoice-crystal": "/products/dali-pay/#invoice-designs",
+    "invoice-gold": "/products/dali-pay/#invoice-designs",
+    "invoice-luxe": "/products/dali-pay/#invoice-designs",
+    "pay-demo": "/products/dali-pay/#demo",
+    "developers": "/products/dali-pay/#developers",
+    "intel": "/products/dali-intel/",
+    "headline-1": "/products/dali-intel/"
+  }
+}
