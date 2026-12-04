@@ -249,18 +249,24 @@ function roadmap() {
 }
 
 function tiers(pr) {
+  const notes = (pr.notes || []).length
+    ? `<div class="card tier-notes"><ul class="ticks">${pr.notes.map((n) => `<li>${icons.check}${esc(n)}</li>`).join("")}</ul></div>`
+    : "";
   return `<ul class="tiers">${pr.tiers
     .map(
       (t) => `<li class="card tier${t.featured ? " tier-featured" : ""}">
           <h3>${esc(t.name)}</h3>
-          <p class="tier-price"><span class="num">${esc(t.price)}</span> <span>${esc(t.period)}</span></p>
+          <p class="tier-price${/^£/.test(t.price) ? "" : " tier-price-text"}"><span class="num">${esc(t.price)}</span> <span>${esc(t.period)}</span></p>
+          ${t.annual ? `<p class="tier-annual">${esc(t.annual)}</p>` : ""}
           <p class="tier-fee">${esc(t.fee)}</p>
           <p class="tier-body">${esc(t.body)}</p>
-          ${availPill("early", "Provisional")}
-          ${button({ ...pr.cta, kind: t.featured ? "primary" : "secondary" }, " btn-block")}
+          ${(t.features || []).length ? `<ul class="tier-features">${t.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+          ${availPill(t.availability || "early", t.label)}
+          ${button({ ...(t.cta || pr.cta), kind: (t.cta && t.cta.kind) || (t.featured ? "primary" : "secondary") }, " btn-block")}
         </li>`
     )
     .join("")}</ul>
+      ${notes}
       <p class="fine">${esc(pr.footnote)}</p>`;
 }
 
@@ -297,19 +303,15 @@ function phoneMock() {
 }
 
 /* ---------- DALI Pay legacy sections, ported from the previous homepage ---------- */
-const FEE_BANDS = [
-  ["First £100.00", "5%"],
-  ["£100.00 to £500.00", "4%"],
-  ["£500.00 to £1,000.00", "3.5%"],
-  ["£1,000.00 to £5,000.00", "3%"],
-  ["£5,000.00 to £10,000.00", "2.5%"],
-  ["Above £10,000.00", "2%"]
-];
 function feeTable() {
+  const rows = bySlug["book-and-pay"].pricing.tiers
+    .filter((t) => !/^Partners$/.test(t.name))
+    .map((t) => `<tr><td>${esc(t.name)}</td><td class="num">${esc(t.price === "Contact us" ? "Contact us" : t.price + " a month")}</td><td class="num">${esc(t.fee)}</td></tr>`)
+    .join("");
   return `<div class="table-wrap"><table class="fee-table">
-          <caption>Early Access commercial fee schedule</caption>
-          <thead><tr><th scope="col">Portion of payment</th><th scope="col">Marginal rate</th></tr></thead>
-          <tbody>${FEE_BANDS.map(([a, b]) => `<tr><td>${a}</td><td class="num">${b}</td></tr>`).join("")}</tbody>
+          <caption>DALI fee by plan, Early Access</caption>
+          <thead><tr><th scope="col">Plan</th><th scope="col">Monthly price</th><th scope="col">DALI fee</th></tr></thead>
+          <tbody>${rows}</tbody>
         </table></div>`;
 }
 const PAY_SECTIONS = {
@@ -322,7 +324,7 @@ const PAY_SECTIONS = {
             <li>${icons.check}No compulsory paid subscription to register.</li>
             <li>${icons.check}Free access to the public demo. No real money moves in the demo.</li>
             <li>${icons.check}Personal requests are a free test feature. No real money moves.</li>
-            <li>${icons.check}Business invoicing is in Early Access, with published commercial fee bands.</li>
+            <li>${icons.check}Business invoicing is in Early Access, with the same plan fees as Book &amp; Pay.</li>
           </ul>
           <div class="actions">${button({ label: "Sign up free", href: "https://pay.dali-ai.co.uk/register" })}${button({ label: "Try before you join", href: "https://pay.dali-ai.co.uk/demo", kind: "secondary" })}</div>
         </div>
@@ -356,10 +358,10 @@ const PAY_SECTIONS = {
   fees: () => `
     <section class="section" id="fees" aria-labelledby="fees-h">
       <div class="wrap split">
-        ${sectionHead("Pricing", "Simple, published commercial bands", "Personal requests have no DALI Pay platform fee. Commercial fees are calculated in pence, taken from the payee, and never added as a customer surcharge. These rates apply to commercial payments only and are shown as Early Access.", "fees-h")}
+        ${sectionHead("Pricing", "Business invoicing is included in every plan", "Personal requests are free. Business invoices use the same plans as Book & Pay, with the DALI fee taken from the payee and never added as a customer surcharge. Card processing is paid by the business to Stripe. Standalone universal DALI Pay is Available After Approval, and no price is shown for it.", "fees-h")}
         <div class="card">${feeTable()}
-          <p class="fine">Use the fee calculator on the pricing page to see an example. No fee shown in a demo transaction is a live charge.</p>
-          ${button({ label: "Open the pricing calculator", href: "https://pay.dali-ai.co.uk/pricing", kind: "secondary" })}
+          <p class="fine">Paid plans are in Early Access. Prices are final. DALI AI Systems is not VAT registered, so no VAT is added. No fee shown in a demo transaction is a live charge.</p>
+          ${button({ label: "Open the fee calculator", href: "https://pay.dali-ai.co.uk/pricing", kind: "secondary" })}
         </div>
       </div>
     </section>`,
@@ -463,7 +465,7 @@ function home() {
 
     <section class="section" id="plans" aria-labelledby="plans-h">
       <div class="wrap">
-        ${sectionHead("Book & Pay plans", "Pay less per booking as you grow", bp.pricing.intro, "plans-h")}
+        ${sectionHead("Book & Pay plans", "Pay less per payment as you grow", bp.pricing.intro, "plans-h")}
         ${tiers(bp.pricing)}
       </div>
     </section>
@@ -646,10 +648,10 @@ function pricingPage() {
     </section>
     <section class="section" id="dali-pay" aria-labelledby="dp-h">
       <div class="wrap split">
-        ${sectionHead("DALI Pay", "Simple, published commercial bands", "Personal requests have no DALI Pay platform fee. Commercial fees are calculated in pence, taken from the payee, and never added as a customer surcharge. These rates apply to commercial payments only and are shown as Early Access.", "dp-h")}
+        ${sectionHead("DALI Pay", "Business invoicing is included in every plan", "Personal requests are free. Business invoices use the same plans as Book & Pay, with the DALI fee taken from the payee and never added as a customer surcharge. Card processing is paid by the business to Stripe. Standalone universal DALI Pay is Available After Approval, and no price is shown for it.", "dp-h")}
         <div class="card">${feeTable()}
-          <p class="fine">No fee shown in a demo transaction is a live charge. Card processing fees are charged by the payment provider.</p>
-          ${button({ label: "Open the pricing calculator", href: "https://pay.dali-ai.co.uk/pricing", kind: "secondary" })}
+          <p class="fine">Prices are final. DALI AI Systems is not VAT registered, so no VAT is added. No fee shown in a demo transaction is a live charge.</p>
+          ${button({ label: "Open the fee calculator", href: "https://pay.dali-ai.co.uk/pricing", kind: "secondary" })}
         </div>
       </div>
     </section>
@@ -673,7 +675,7 @@ function pricingPage() {
         </div>
       </div>
     </section>`;
-  return page({ title: "Pricing | DALI AI Systems", description: "Pricing for DALI Book & Pay (provisional Early Access plans), DALI Pay commercial fee bands and DALI Intel subscriptions.", path: "/pricing/", current: "/pricing/", body });
+  return page({ title: "Pricing | DALI AI Systems", description: "Pricing for DALI Book & Pay and DALI Pay business invoicing: Starter, Pro, Business, Enterprise and Partners, plus DALI Intel subscriptions. Paid plans are in Early Access.", path: "/pricing/", current: "/pricing/", body });
 }
 
 function companyPage() {

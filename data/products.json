@@ -83,44 +83,110 @@
       "showFlow": true,
       "pricing": {
         "id": "book-and-pay-plans",
-        "title": "Book & Pay plans",
-        "intro": "Provisional prices for Early Access. Subscriptions are not on sale yet and nobody is charged. The DALI fee is a percentage of each deposit taken. Card processing fees are charged separately by the payment provider.",
+        "title": "One plan ladder for bookings, deposits and invoices",
+        "intro": "The same plans cover Book & Pay deposits and DALI Pay business invoicing. The DALI fee is a percentage of each payment collected. Card processing is paid by the business to Stripe. Paid plans are in Early Access, so nobody is charged yet.",
         "tiers": [
           {
-            "name": "DALI Starter",
+            "name": "Starter",
             "price": "£0",
             "period": "a month",
-            "fee": "5% of each deposit",
-            "body": "For trying Book & Pay with your first customers."
+            "fee": "3% of each payment collected, capped at £10 per payment",
+            "body": "For trying Book & Pay with your first customers. You only pay when you are paid.",
+            "features": [
+              "Booking pages, deposits and invoices",
+              "Share links in WhatsApp chats",
+              "Email confirmations included"
+            ],
+            "availability": "early",
+            "cta": {
+              "label": "Join Early Access",
+              "href": "https://pay.dali-ai.co.uk/register"
+            }
           },
           {
-            "name": "DALI Professional",
-            "price": "£19.99",
+            "name": "Pro",
+            "price": "£19",
             "period": "a month",
-            "fee": "3% of each deposit",
-            "body": "For a busy diary that needs a lower fee per booking.",
-            "featured": true
+            "annual": "or £190 a year, two months free",
+            "fee": "0.5% of each payment collected",
+            "body": "For a busy diary that wants a much lower fee per payment.",
+            "featured": true,
+            "features": [
+              "150 message credits a month",
+              "Lower fee on every payment",
+              "Email confirmations included"
+            ],
+            "availability": "early",
+            "cta": {
+              "label": "Join Early Access",
+              "href": "https://pay.dali-ai.co.uk/register"
+            }
           },
           {
-            "name": "DALI Premium",
-            "price": "£49.99",
+            "name": "Business",
+            "price": "£49",
             "period": "a month",
-            "fee": "1.5% of each deposit",
-            "body": "For established businesses taking regular deposits."
+            "annual": "or £490 a year, two months free",
+            "fee": "0.25% of each payment collected",
+            "body": "For small and growing teams. One flat price, not a price per seat.",
+            "features": [
+              "Up to 10 users",
+              "600 message credits a month",
+              "Lowest standard fee"
+            ],
+            "availability": "early",
+            "cta": {
+              "label": "Join Early Access",
+              "href": "https://pay.dali-ai.co.uk/register"
+            }
           },
           {
-            "name": "DALI Signature",
-            "price": "£99.99",
-            "period": "a month",
-            "fee": "1% of each deposit",
-            "body": "For high volume teams that want the lowest fee."
+            "name": "Enterprise",
+            "price": "Contact us",
+            "period": "guide from £149 a month",
+            "fee": "Fee from 0.25%, agreed with you",
+            "body": "For businesses with several locations and larger organisations.",
+            "features": [
+              "Multi location features",
+              "Terms agreed with you"
+            ],
+            "availability": "approval",
+            "label": "Available After Approval",
+            "cta": {
+              "label": "Email us about Enterprise",
+              "href": "mailto:support@dali-ai.co.uk?subject=DALI%20Enterprise",
+              "kind": "secondary"
+            }
+          },
+          {
+            "name": "Partners",
+            "price": "Contact us",
+            "period": "for agencies and accountants",
+            "fee": "20% recurring commission for 12 months",
+            "body": "For agencies, resellers and accountants who bring businesses to DALI.",
+            "features": [
+              "Commission on each paid plan you refer"
+            ],
+            "availability": "approval",
+            "label": "Contact us",
+            "cta": {
+              "label": "Email us about partnering",
+              "href": "mailto:support@dali-ai.co.uk?subject=DALI%20Partners",
+              "kind": "secondary"
+            }
           }
+        ],
+        "notes": [
+          "Card processing is paid by the business to Stripe. Stripe sets its own rates, which start at 1.5% plus 20p for a standard UK card.",
+          "Message credits cost £5 per 100. A WhatsApp message uses 1 credit and an SMS uses 2. Email is included. Automated reminders are Available After Approval.",
+          "Personal payment requests are free.",
+          "Standalone universal DALI Pay is Available After Approval, and no price is shown for it."
         ],
         "cta": {
           "label": "Join Early Access",
           "href": "https://pay.dali-ai.co.uk/register"
         },
-        "footnote": "Prices are provisional and shown in pounds sterling. Final prices, VAT treatment and refund terms will be confirmed before any plan opens."
+        "footnote": "Paid plans are in Early Access. Real subscription billing starts later, so there is no checkout for paid plans yet. Prices are final. DALI AI Systems is not VAT registered, so no VAT is added."
       },
       "platforms": [
         "web",

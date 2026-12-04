@@ -44,6 +44,7 @@ const RULES = [
   { id: "whatsapp-partner", re: /\bWhatsApp partner\b/i, msg: "Implies a WhatsApp partnership." },
   { id: "send-money-whatsapp", re: /\bsend money on WhatsApp\b/i, msg: "Implies sending money through WhatsApp." },
   { id: "whatsapp-initiated", re: /\bWhatsApp-initiated\b/i, msg: "Implies a WhatsApp payment product." },
+  { id: "retired-pricing", re: /£49\.99|£99\.99|\bDALI (Professional|Premium|Signature)\b|\b5% of each deposit\b/, msg: "Retired Book & Pay or DALI Pay price. The plan ladder is Starter, Pro, Business, Enterprise and Partners." },
   { id: "store-claim", re: /\b(download (it )?on the App Store|available (now )?on the App Store|get it on Google Play|available (now )?on Google Play|now on the App Store|now on Google Play)\b/i, msg: "App Store or Google Play availability claim." },
   { id: "company-claim", re: /\b(Ltd|Limited|company (number|no\.?)|registered in England)\b/, msg: "Company status claim. The Ltd is not incorporated yet; add to ALLOW only once it is." }
 ];

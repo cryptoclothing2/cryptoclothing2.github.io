@@ -283,7 +283,7 @@ p { margin: 0; }
 .card-more { margin-top: auto; padding-top: 8px; display: inline-flex; align-items: center; gap: 6px; font-weight: 650; color: rgb(var(--dp-emerald-fg)); }
 
 /* Tiers */
-.tiers { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.tiers { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .tier { display: flex; flex-direction: column; gap: 10px; }
 .tier .btn { margin-top: auto; }
 .tier .pill { align-self: flex-start; margin-bottom: 8px; }
@@ -389,3 +389,13 @@ p { margin: 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .flow-d0::before { opacity: 1; }
 }
+.tier-annual { margin: -4px 0 0; font-size: 0.85rem; color: rgb(var(--dp-muted)); }
+.tier-features { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 6px; color: rgb(var(--dp-soft)); font-size: 0.9rem; }
+.tier-features li { position: relative; padding-left: 18px; }
+.tier-features li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--dp-emerald)); }
+.tier-notes { margin-top: 16px; }
+.tier-fee { font-size: 0.95rem; }
+.tier-price-text { flex-direction: column; gap: 2px; }
+.tier-price-text .num { font-size: 1.6rem; line-height: 1.2; }
+.tier-price-text span:last-child { font-size: 0.85rem; }
+.tier .pill { white-space: normal; max-width: 100%; }
