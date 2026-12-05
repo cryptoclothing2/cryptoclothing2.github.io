@@ -115,6 +115,7 @@ p { margin: 0; }
 .pill-test { color: rgb(var(--dp-gold-fg)); background: rgb(var(--dp-gold) / 0.12); box-shadow: inset 0 0 0 1px rgb(var(--dp-gold) / 0.3); }
 .pill-approval { color: rgb(var(--dp-violet-fg)); background: rgb(var(--dp-violet) / 0.16); box-shadow: inset 0 0 0 1px rgb(var(--dp-violet) / 0.38); }
 .pill-future { color: rgb(var(--dp-soft)); background: rgb(255 255 255 / 0.05); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); }
+.pill-request { color: rgb(var(--dp-gold-fg)); background: rgb(var(--dp-gold) / 0.12); box-shadow: inset 0 0 0 1px rgb(var(--dp-gold) / 0.3); }
 .flag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 750; letter-spacing: 0.04em; color: #04130d; background: linear-gradient(180deg, rgb(var(--dp-emerald-fg)), rgb(var(--dp-teal))); vertical-align: middle; white-space: nowrap; }
 
 /* Text */

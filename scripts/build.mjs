@@ -318,8 +318,8 @@ function phoneMock() {
               <li>Balance after appointment</li>
             </ol>
             <div class="ph-card"><p class="ph-row"><span>Invoice INV-0042</span><span class="ph-issued">Issued</span></p><p class="ph-row ph-muted"><span>Balance after appointment</span><span class="num">£96.00</span></p></div>
-            <p class="ph-pay">Pay deposit <span class="num">£24.00</span></p>
-            <p class="ph-test">Illustrative example in test mode</p>
+            <p class="ph-pay">Pay Deposit <span class="num">£24.00</span></p>
+            <p class="ph-test">Illustrative Example In Test Mode</p>
           </div>
         </div>
         <div class="float-chat" aria-hidden="true">
@@ -332,11 +332,11 @@ function phoneMock() {
 function feeTable() {
   const rows = bySlug["book-and-pay"].pricing.tiers
     .filter((t) => !/^Partners$/.test(t.name))
-    .map((t) => `<tr><td>${esc(t.name)}</td><td class="num">${esc(t.price === "Contact us" ? "Contact us" : t.price + " a month")}</td><td class="num">${esc(t.fee)}</td></tr>`)
+    .map((t) => `<tr><td>${esc(t.name)}</td><td class="num">${esc(t.price === "Contact Us" ? "Contact Us" : t.price + " a month")}</td><td class="num">${esc(t.fee)}</td></tr>`)
     .join("");
   return `<div class="table-wrap"><table class="fee-table">
-          <caption>DALI fee by plan, Early Access</caption>
-          <thead><tr><th scope="col">Plan</th><th scope="col">Monthly price</th><th scope="col">DALI fee</th></tr></thead>
+          <caption>DALI Fee By Plan, Early Access</caption>
+          <thead><tr><th scope="col">Plan</th><th scope="col">Monthly Price</th><th scope="col">DALI Fee</th></tr></thead>
           <tbody>${rows}</tbody>
         </table></div>`;
 }
@@ -352,7 +352,7 @@ const PAY_SECTIONS = {
             <li>${icons.check}Personal requests are a free test feature. No real money moves.</li>
             <li>${icons.check}Business invoicing is in Early Access, with the same plan fees as Book &amp; Pay.</li>
           </ul>
-          <div class="actions">${button({ label: "Sign up free", href: "https://pay.dali-ai.co.uk/register" })}${button({ label: "Try before you join", href: "https://pay.dali-ai.co.uk/demo", kind: "secondary" })}</div>
+          <div class="actions">${button({ label: "Sign Up Free", href: "https://pay.dali-ai.co.uk/register" })}${button({ label: "Try Before You Join", href: "https://pay.dali-ai.co.uk/demo", kind: "secondary" })}</div>
         </div>
       </div>
     </section>`,
@@ -362,10 +362,10 @@ const PAY_SECTIONS = {
         ${sectionHead("Install DALI PAY", "Install DALI PAY free, straight from our website", "No app store needed. DALI PAY installs on iPhone, iPad, Android phones and tablets, and computers. It opens full screen like any other app and stays up to date by itself.", "install-h")}
         <ul class="install-grid">
           <li class="card install-step" data-device="ios"><span class="tile-icon">${icons.phone}</span><h3>iPhone and iPad</h3><ol><li>Open pay.dali-ai.co.uk/install in Safari.</li><li>Tap the Share button, then Add to Home Screen.</li><li>Tap Add.</li></ol></li>
-          <li class="card install-step" data-device="android"><span class="tile-icon">${icons.phone}</span><h3>Android</h3><ol><li>Open pay.dali-ai.co.uk/install in Chrome.</li><li>Tap Install DALI PAY free and confirm.</li><li>Prefer an app file? Download the signed Android app (APK) from the install page.</li></ol></li>
-          <li class="card install-step" data-device="desktop"><span class="tile-icon">${icons.laptop}</span><h3>Computer</h3><ol><li>Open pay.dali-ai.co.uk/install in Chrome or Edge.</li><li>Click Install DALI PAY free, or the install icon in the address bar.</li><li>On a Mac with Safari, choose File, then Add to Dock.</li></ol></li>
+          <li class="card install-step" data-device="android"><span class="tile-icon">${icons.phone}</span><h3>Android</h3><ol><li>Open pay.dali-ai.co.uk/install in Chrome.</li><li>Tap Install DALI PAY Free and confirm.</li><li>Prefer an app file? Download the signed Android app (APK) from the install page.</li></ol></li>
+          <li class="card install-step" data-device="desktop"><span class="tile-icon">${icons.laptop}</span><h3>Computer</h3><ol><li>Open pay.dali-ai.co.uk/install in Chrome or Edge.</li><li>Click Install DALI PAY Free, or the install icon in the address bar.</li><li>On a Mac with Safari, choose File, then Add to Dock.</li></ol></li>
         </ul>
-        <div class="actions">${button({ label: "Install DALI PAY free", href: "https://pay.dali-ai.co.uk/install" })}</div>
+        <div class="actions">${button({ label: "Install DALI PAY Free", href: "https://pay.dali-ai.co.uk/install" })}</div>
         <p class="fine">Google Play and the App Store: Available After Approval. Notifications are optional and never show amounts or names.</p>
       </div>
     </section>`,
@@ -374,7 +374,7 @@ const PAY_SECTIONS = {
       <div class="wrap split">
         ${sectionHead("DALI PAY LiveTrack", "Don't just send money. Know where it is.", "Follow a payment from the request to confirmed receipt. LiveTrack only moves on when a verified provider event arrives. Returning from a bank app is not, on its own, proof of payment.", "livetrack-h")}
         <figure class="card tracker">
-          <figcaption class="eyebrow">Illustrative example</figcaption>
+          <figcaption class="eyebrow">Illustrative Example</figcaption>
           <p class="tracker-amount num">£100.00</p>
           <ol class="tracker-steps"><li class="done">Requested</li><li class="done">Authorised</li><li class="now">On its way</li><li>Received</li></ol>
           ${button({ label: "Explore DALI PAY LiveTrack", href: "https://pay.dali-ai.co.uk/livetrack", kind: "secondary" }, " btn-block")}
@@ -387,23 +387,23 @@ const PAY_SECTIONS = {
         ${sectionHead("Pricing", "Business invoicing is included in each plan", "Personal requests are free. Business invoices use the same plans as Book & Pay, with the DALI fee taken from the payee and never added as a customer surcharge. Card processing is paid by the business to Stripe. Standalone universal DALI PAY is Available After Approval, and no price is shown for it.", "fees-h")}
         <div class="card">${feeTable()}
           <p class="fine">Paid plans are in Early Access. Prices are final. DALI AI Systems is not VAT registered, so no VAT is added. No fee shown in a demo transaction is a real charge.</p>
-          ${button({ label: "Open the fee calculator", href: "https://pay.dali-ai.co.uk/pricing", kind: "secondary" })}
+          ${button({ label: "Open The Fee Calculator", href: "https://pay.dali-ai.co.uk/pricing", kind: "secondary" })}
         </div>
       </div>
     </section>`,
   gallery: () => `
     <section class="section" id="invoice-designs" aria-labelledby="gallery-h">
       <div class="wrap">
-        ${sectionHead("Invoicing", "Your business deserves more than an ordinary invoice", "Make each invoice an extension of your brand. These are design concepts for premium DALI PAY invoices. Custom premium designs are Available After Approval and are not on sale yet.", "gallery-h")}
+        ${sectionHead("Invoicing", "Your business deserves more than an ordinary invoice", "These are design concepts for DALI PAY invoices. Request a bespoke invoice design and you'll receive 3, 4 or 5 concepts, depending on your package. Designs are created by hand. There is no invoice editor, builder, generator or template.", "gallery-h")}
         <ul class="gallery">${[
-          ["invoice-emerald", "Dark emerald"],
-          ["invoice-crystal", "Bright crystal"],
-          ["invoice-gold", "Gold and emerald"],
-          ["invoice-luxe", "Executive luxe"]
+          ["invoice-emerald", "Dark Emerald"],
+          ["invoice-crystal", "Bright Crystal"],
+          ["invoice-gold", "Gold And Emerald"],
+          ["invoice-luxe", "Executive Luxe"]
         ]
-          .map(([f, n]) => `<li><a class="gallery-item" href="/media/${f}.jpg"><img src="/media/${f}.jpg" alt="${n} invoice design concept" loading="lazy" decoding="async" width="900" height="1200"><span>${n} <span class="fine">Design concept</span></span></a></li>`)
+          .map(([f, n]) => `<li><a class="gallery-item" href="/media/${f}.jpg"><img src="/media/${f}.jpg" alt="${n} invoice design concept" loading="lazy" decoding="async" width="900" height="1200"><span>${n} <span class="fine">Design Concept</span></span></a></li>`)
           .join("")}</ul>
-        <div class="actions">${button({ label: "Create my business invoice", href: "https://pay.dali-ai.co.uk/business" })}</div>
+        <div class="actions">${button({ label: "Create My Business Invoice", href: "https://pay.dali-ai.co.uk/business" })}${button({ label: "Request A Bespoke Invoice Design", href: "https://pay.dali-ai.co.uk/bespoke", kind: "secondary" })}</div>
       </div>
     </section>`,
   demo: () => `
@@ -418,10 +418,10 @@ const PAY_SECTIONS = {
             <p class="tracker-amount num">£25.00</p>
             <p class="fine">From Amelia Carter. Reference DEMO-001</p>
           </div>
-          <button type="button" class="btn btn-secondary btn-block" id="journey-review">Review payment</button>
-          <button type="button" class="btn btn-secondary btn-block" id="journey-auth">Simulate bank authorisation</button>
+          <button type="button" class="btn btn-secondary btn-block" id="journey-review">Review Payment</button>
+          <button type="button" class="btn btn-secondary btn-block" id="journey-auth">Simulate Bank Authorisation</button>
           <p class="journey-confirm" id="journey-confirm" tabindex="-1">${icons.check}Demo payment confirmed. No actual money moved.</p>
-          ${button({ label: "Try the free public demo", href: "https://pay.dali-ai.co.uk/demo", kind: "ghost" }, " btn-block")}
+          ${button({ label: "Try The Free Public Demo", href: "https://pay.dali-ai.co.uk/demo", kind: "ghost" }, " btn-block")}
         </div>
       </div>
     </section>`,
@@ -434,7 +434,7 @@ const PAY_SECTIONS = {
             <h2 id="dev-h">Build with DALI PAY</h2>
             <p>Explore payment orchestration, invoicing integrations and developer tools. The developer API is not available yet. Join the waiting list or read the public pages, and contact us if you are planning an integration.</p>
           </div>
-          <div class="actions">${button({ label: "Join the waiting list", href: "https://pay.dali-ai.co.uk/waitlist" })}${button({ label: "Developer information", href: "https://pay.dali-ai.co.uk/developers", kind: "secondary" })}${button({ label: "Contact DALI PAY", href: "https://pay.dali-ai.co.uk/contact", kind: "ghost" })}</div>
+          <div class="actions">${button({ label: "Join The Waiting List", href: "https://pay.dali-ai.co.uk/waitlist" })}${button({ label: "Developer Information", href: "https://pay.dali-ai.co.uk/developers", kind: "secondary" })}${button({ label: "Contact DALI PAY", href: "https://pay.dali-ai.co.uk/contact", kind: "ghost" })}</div>
         </div>
       </div>
     </section>`
@@ -499,7 +499,7 @@ function productPage(p) {
             <p class="lead">${esc(p.summary)}</p>
             <div class="actions">${p.ctas.map((c) => button(c)).join("")}</div>
           </div>
-          <aside class="notice" aria-label="Current status"><p class="notice-h">Where it stands today</p><p>${esc(p.notice)}</p></aside>
+          <aside class="notice" aria-label="Current status"><p class="notice-h">Where It Stands Today</p><p>${esc(p.notice)}</p></aside>
         </div>
       </div>
     </section>
@@ -585,7 +585,7 @@ function pricingPage() {
         ${sectionHead("DALI PAY", "Business invoicing is included in each plan", "Personal requests are free. Business invoices use the same plans as Book & Pay, with the DALI fee taken from the payee and never added as a customer surcharge. Card processing is paid by the business to Stripe. Standalone universal DALI PAY is Available After Approval, and no price is shown for it.", "dp-h")}
         <div class="card">${feeTable()}
           <p class="fine">Prices are final. DALI AI Systems is not VAT registered, so no VAT is added. No fee shown in a demo transaction is a real charge.</p>
-          ${button({ label: "Open the fee calculator", href: "https://pay.dali-ai.co.uk/pricing", kind: "secondary" })}
+          ${button({ label: "Open The Fee Calculator", href: "https://pay.dali-ai.co.uk/pricing", kind: "secondary" })}
         </div>
       </div>
     </section>
@@ -597,7 +597,7 @@ function pricingPage() {
             <h2 id="di-h">Start free, subscribe to run checks</h2>
             <p>Create an account and add the pages you want to watch without paying. Checking pages, reports, exports and the 7 day digest need a paid subscription, shown in the app before you subscribe.</p>
           </div>
-          <div class="actions">${button({ label: "Create a DALI Intel account", href: "https://app.dali-ai.co.uk/register" })}</div>
+          <div class="actions">${button({ label: "Create A DALI Intel Account", href: "https://app.dali-ai.co.uk/register" })}</div>
         </div>
       </div>
     </section>
@@ -605,7 +605,7 @@ function pricingPage() {
       <div class="wrap">
         <div class="card band">
           <div><h2 id="ent-h">Larger organisation?</h2><p>DALI Enterprise licensing is a future product. Tell us what you need and we'll be in touch when terms are ready.</p></div>
-          <div class="actions">${button({ label: "Email us about licensing", href: `mailto:${site.email}?subject=DALI%20Enterprise%20licensing`, kind: "secondary" })}</div>
+          <div class="actions">${button({ label: "Email Us About Licensing", href: `mailto:${site.email}?subject=DALI%20Enterprise%20licensing`, kind: "secondary" })}</div>
         </div>
       </div>
     </section>`;
@@ -670,7 +670,7 @@ function notFound() {
         <p class="eyebrow">Page not found</p>
         <h1 id="hero-h">We couldn't find that page</h1>
         <p class="lead">It may have moved when we refreshed the site. These pages should help.</p>
-        <div class="actions">${button({ label: "Go to the homepage", href: "/" })}${button({ label: "See all products", href: "/products/", kind: "secondary" })}</div>
+        <div class="actions">${button({ label: "Go To The Homepage", href: "/" })}${button({ label: "See All Products", href: "/products/", kind: "secondary" })}</div>
       </div>
     </section>`;
   return page({ title: "Page not found | DALI AI Systems", description: "This page could not be found on the DALI AI Systems website. Visit the homepage or browse all DALI products.", path: "/404.html", current: "", body }).replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n  <meta name="viewport"');

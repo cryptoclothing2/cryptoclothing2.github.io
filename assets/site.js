@@ -63,7 +63,7 @@
     step.classList.add("is-yours");
     var tag = document.createElement("p");
     tag.className = "install-yours";
-    tag.textContent = "Your device";
+    tag.textContent = "Your Device";
     step.insertBefore(tag, step.firstChild);
   }
 
