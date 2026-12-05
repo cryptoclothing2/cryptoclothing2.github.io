@@ -18,6 +18,8 @@ jobs:
         run: node scripts/build.mjs --check
       - name: Content check (dashes, coming soon, AI phrasing, US spelling, claims)
         run: node scripts/content-check.mjs
+      - name: Banned words, dashes and internal links
+        run: node scripts/web3-check.mjs
       - name: British English spelling
         run: |
           npm install --no-save --no-audit --no-fund cspell@10 @cspell/dict-en-gb
