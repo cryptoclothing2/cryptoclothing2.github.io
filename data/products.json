@@ -412,12 +412,12 @@
       "icon": "chat",
       "order": 4,
       "ecosystem": true,
-      "tagline": "Book and pay inside the messaging apps people already use.",
+      "tagline": "Share a booking or payment link into a WhatsApp chat. Payment happens on the DALI page.",
       "summary": "Messaging integrations for Book & Pay and DALI PAY, starting with WhatsApp share links.",
       "metaDescription": "DALI Connect brings Book & Pay links into messaging apps, starting with WhatsApp share links. Further channels are Available After Approval.",
       "intro": [
-        "Most bookings start with a message. DALI Connect puts booking and payment links where the conversation already is, so customers can book and pay without hunting for a website.",
-        "Today you can share Book & Pay and DALI PAY links in any chat, including WhatsApp. Messages sent through the WhatsApp Business Platform and other channels open once each provider approves them."
+        "Most bookings start with a message. DALI Connect lets you share a booking or payment link into a WhatsApp chat. The customer finishes the booking and payment on the DALI page.",
+        "Today you can share Book & Pay and DALI PAY links in WhatsApp. Telegram and Microsoft Teams are Available After Approval. Messages sent through the WhatsApp Business Platform open once Meta approves them."
       ],
       "notice": "Business messages through WhatsApp need Meta approval, which has not been granted yet. Telegram and Microsoft Teams are Available After Approval. Signal is a future option.",
       "ctas": [
@@ -435,7 +435,7 @@
       "features": [
         {
           "title": "WhatsApp Share Links",
-          "body": "Send a booking or payment link in a WhatsApp chat in one tap.",
+          "body": "Share a booking or payment link into a WhatsApp chat. Payment happens on the DALI page.",
           "availability": "early"
         },
         {
@@ -591,8 +591,8 @@
       "order": 7,
       "ecosystem": true,
       "tagline": "Careful sign in, access control and payment checks.",
-      "summary": "Our name for the security framework behind each DALI product: passkeys, multi factor sign in, role based access and signed webhooks.",
-      "metaDescription": "DALI Secure is the security framework behind DALI products, covering passkeys, multi factor sign in, role based access and signed webhooks.",
+      "summary": "Our name for the security framework behind each DALI product: multi factor sign in, role based access and signed webhooks.",
+      "metaDescription": "DALI Secure is the security framework behind DALI products, covering multi factor sign in, role based access and signed webhooks.",
       "intro": [
         "Payment and booking data deserves careful handling. DALI Secure covers how people sign in, what each team member can see and how our systems talk to payment providers.",
         "We are registered with the Information Commissioner's Office, and each product's privacy notice explains what we collect and why."

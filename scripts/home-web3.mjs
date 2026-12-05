@@ -162,10 +162,10 @@ export function homeBody({ site, products, bySlug, productUrl, esc, icons, icon,
           <p class="dds-eyebrow">Flagship Product</p>
           <h2 id="pay-h">DALI PAY</h2>
           <p class="w3-tag">Message. Authorise. Paid.</p>
-          <p class="w3-body">Create a payment request, share the link in any chat and follow it to confirmed receipt with LiveTrack. Business invoicing is in Early Access, and DALI PAY installs from the web on phones and computers.</p>
+          <p class="w3-body">Create a payment request, share the link in WhatsApp and follow it to confirmed receipt with LiveTrack. Business invoicing is in Early Access, and DALI PAY installs from the web on phones and computers.</p>
           <ul class="w3-checks">
             <li>${icons.check}<span><strong>Card Payments Through Stripe.</strong> A payment is only marked paid when Stripe confirms it.</span></li>
-            <li>${icons.check}<span><strong>Shareable Requests.</strong> Send a payment link in WhatsApp, Telegram, Teams or email.</span></li>
+            <li>${icons.check}<span><strong>Shareable Requests.</strong> Share a payment link in WhatsApp or email. Telegram and Microsoft Teams are Available After Approval.</span></li>
             <li>${icons.check}<span><strong>Install From The Web.</strong> Add it to your home screen without an app store.</span></li>
           </ul>
           <div class="actions">
@@ -227,11 +227,11 @@ export function homeBody({ site, products, bySlug, productUrl, esc, icons, icon,
           <p class="w3-body">We are designing payments that start inside the conversations people already have, with approval kept in the payer's own wallet and a clear confirmation for both sides.</p>
           <ul class="w3-platforms">
             <li><strong>WhatsApp</strong>${status("now", "Share Links Now")}</li>
-            <li><strong>Telegram</strong>${status("now", "Share Links Now")}</li>
-            <li><strong>Microsoft Teams</strong>${status("now", "Share Links Now")}</li>
+            <li><strong>Telegram</strong>${status("dev", "Available After Approval")}</li>
+            <li><strong>Microsoft Teams</strong>${status("dev", "Available After Approval")}</li>
             <li><strong>In Chat Payments</strong>${status("dev", "In Development")}</li>
           </ul>
-          <p class="fine">Today you can share DALI PAY links in any chat. Paying inside a messaging platform is in development and depends on each platform's own approval. Platform names identify channels only and do not imply a partnership.</p>
+          <p class="fine">Today you can share DALI PAY links in WhatsApp. Telegram and Microsoft Teams are Available After Approval. Paying inside a messaging platform is in development and depends on each platform's own approval. Platform names identify channels only and do not imply a partnership.</p>
         </div>
         <div class="dds-reveal">${chatDemo()}</div>
       </div>
