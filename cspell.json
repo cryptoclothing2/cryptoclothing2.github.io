@@ -35,7 +35,10 @@
     "subcontractor",
     "subcontractors",
     "waitlist",
-    "Stripe"
+    "Stripe",
+    "cryptoasset",
+    "cryptoassets",
+    "Solana"
   ],
   "import": [
     "@cspell/dict-en-gb/cspell-ext.json"
