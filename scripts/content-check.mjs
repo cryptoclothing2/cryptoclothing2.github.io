@@ -51,6 +51,8 @@ const RULES = [
 
 // Exact phrases allowed even though a rule matches (keep this list short and reviewed).
 const ALLOW = [
+  // Owner supplied homepage supporting headline (web3 directive, 5 Dec 2026).
+  "Intelligent software. Blockchain assisted payments. Seamless digital experiences.",
   "WhatsApp is a trademark of WhatsApp LLC. DALI is not affiliated with or endorsed by WhatsApp or Meta."
 ];
 
