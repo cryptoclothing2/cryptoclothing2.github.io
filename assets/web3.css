@@ -379,3 +379,11 @@ a { color: var(--dds-turquoise); }
   .hv-stage .hv, .hv-stage { transform: none !important; }
   .w3-fx-webgl .w3-aurora { opacity: 0.55; }
 }
+
+/* Journey rebuild (December 2026): conversation story and demo note. */
+.w3-story .w3-cards-4 { counter-reset: none; }
+.w3-story-status { margin-top: 16px; }
+.w3-story-status .w3-card p { margin-top: 10px; color: rgb(var(--dp-soft)); }
+.w3-story .actions { margin-top: 24px; }
+.w3-story .fine { margin-top: 14px; max-width: 80ch; }
+.w3-hero-demo-note { margin-top: 10px; max-width: 52ch; }
