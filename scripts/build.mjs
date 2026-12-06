@@ -445,8 +445,8 @@ function home() {
   const body = homeBody({ site, products, bySlug, productUrl, esc, icons, icon, button, statusChip, ecosystemMap }) + `
     <script type="application/json" id="legacy-anchors">${JSON.stringify(site.legacyAnchors)}</script>`;
   return page({
-    title: "DALI AI Systems | DALI PAY and Connected Financial Software",
-    description: "DALI AI Systems builds DALI PAY and connected financial software. Card payments through Stripe today, with blockchain assisted and messaging payments in development.",
+    title: "DALI PAY | DALI AI Systems",
+    description: "Get paid with DALI PAY. Take card payments through Stripe, share booking and payment links in WhatsApp, and send invoices. Crypto payments are planned, via a regulated provider, and are not available yet.",
     path: "/",
     current: "/",
     body,

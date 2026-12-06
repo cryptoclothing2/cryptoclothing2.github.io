@@ -57,14 +57,24 @@ function heroNetwork() {
 }
 
 function heroVisual() {
-  return `<div class="hv" aria-hidden="true">
+  return `<div class="hv hv-money" aria-hidden="true">
         ${heroNetwork()}
-        <div class="hv-core"><span class="hv-core-ring"></span><span class="hv-core-ring hv-core-ring-2"></span><span class="hv-core-text"><strong>DALI</strong><span>PAY</span></span></div>
-        <div class="hv-orbit">
-          <span class="hv-slot hv-s0">${coin("sol", "SOL", " hv-coin hv-coin-lg")}</span>
-          <span class="hv-slot hv-s1">${coin("btc", "&#8383;", " hv-coin")}</span>
-          <span class="hv-slot hv-s2">${coin("eth", "&#926;", " hv-coin")}</span>
-          <span class="hv-slot hv-s3">${coin("gbp", "&pound;", " hv-coin")}</span>
+        <div class="hv-paycard dds-glass dds-glass-edge">
+          <p class="hv-pay-top"><span class="hv-pay-mark">D</span><span>DALI PAY</span>${status("illustrative", "Illustrative")}</p>
+          <p class="hv-pay-kicker">Payment Request</p>
+          <p class="hv-pay-amount num">&pound;180.00</p>
+          <p class="hv-pay-method">Card Payment Through Stripe</p>
+          <ol class="hv-pay-steps">
+            <li><span>01</span><span>Share A Booking Or Payment Link</span></li>
+            <li><span>02</span><span>Customer Pays By Card</span></li>
+            <li class="is-done"><span>03</span><span>Marked Paid When Stripe Confirms</span></li>
+          </ol>
+        </div>
+        <div class="hv-orbit hv-orbit-lg">
+          <span class="hv-slot hv-s0">${coin("sol", "SOL", " hv-coin hv-coin-xl")}</span>
+          <span class="hv-slot hv-s1">${coin("btc", "&#8383;", " hv-coin hv-coin-lg")}</span>
+          <span class="hv-slot hv-s2">${coin("eth", "&#926;", " hv-coin hv-coin-lg")}</span>
+          <span class="hv-slot hv-s3">${coin("gbp", "&pound;", " hv-coin hv-coin-xl")}</span>
         </div>
       </div>`;
 }
@@ -115,23 +125,36 @@ export function homeBody({ site, products, bySlug, productUrl, esc, icons, icon,
       <div class="w3-hero-bg" aria-hidden="true"><span class="w3-aurora w3-a1"></span><span class="w3-aurora w3-a2"></span><span class="w3-grid"></span></div>
       <div class="wrap w3-hero-grid">
         <div class="w3-hero-copy">
-          <p class="dds-eyebrow">DALI AI SYSTEMS</p>
-          <h1 id="hero-h">Building the infrastructure for a <span class="dds-gradient-text">connected financial future.</span></h1>
-          <p class="w3-sub">Intelligent software. Blockchain assisted payments. Seamless digital experiences.</p>
-          <p class="w3-lead">We build payment and business software for people who run their lives and work from their phones. DALI PAY is our flagship, and our next chapter brings money and conversations closer together.</p>
-          <div class="actions">
-            ${button({ label: "Explore DALI PAY", href: productUrl(pay) }, " dds-btn dds-btn-primary")}
-            ${button({ label: "Open DALI PAY", href: "https://pay.dali-ai.co.uk/", kind: "secondary" }, " dds-btn dds-btn-glass")}
-          </div>
-          <ul class="w3-hero-status" aria-label="Where things stand today">
-            <li>${status("now", "Available Now")}<span>Card payments through Stripe in DALI PAY</span></li>
-            <li>${status("dev", "In Development")}<span>Blockchain and messaging payments</span></li>
-          </ul>
+          <p class="dds-eyebrow">DALI PAY</p>
+          <h1 id="hero-h">Get Paid With <span class="dds-gradient-text">DALI PAY.</span></h1>
+          <p class="w3-sub">Card Payments Through Stripe Today. Crypto Payments: Planned, Via A Regulated Provider.</p>
         </div>
+        <p class="w3-lead w3-hero-lead">Create a booking or payment link, share it in WhatsApp, and take card payments through Stripe. Invoices are part of DALI PAY. Crypto payments are a planned option, via a regulated provider, and are not available yet.</p>
         <figure class="w3-hero-visual">
           ${heroVisual()}
-          <figcaption class="w3-caption">Illustrative network. Card payments are available now. Blockchain, wallet and messaging connections are in development and are not available yet.</figcaption>
+          <figcaption class="w3-caption">Illustrative payment card and coin marks. Card payments through Stripe are available now. Crypto payments are planned, via a regulated provider, and are not available yet. Coin symbols are original DALI illustrations.</figcaption>
         </figure>
+        <div class="w3-hero-more">
+          <div class="actions">
+            ${button({ label: "Open DALI PAY", href: "https://pay.dali-ai.co.uk" }, " dds-btn dds-btn-primary")}
+            ${button({ label: "Explore DALI PAY", href: productUrl(pay), kind: "secondary" }, " dds-btn dds-btn-glass")}
+          </div>
+          <ul class="w3-hero-status" aria-label="Where things stand today">
+            <li>${status("now", "Available Now")}<span>Card payments through Stripe, invoices and WhatsApp share links</span></li>
+            <li>${status("explore", "Planned")}<span>Crypto payments, via a regulated provider</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section w3-brand" id="brand" aria-labelledby="brand-h">
+      <div class="wrap">
+        <div class="w3-head dds-reveal">
+          <p class="dds-eyebrow">DALI AI SYSTEMS</p>
+          <h2 id="brand-h">Building the infrastructure for a <span class="dds-gradient-text">connected financial future.</span></h2>
+          <p class="w3-sub">Intelligent software. Blockchain assisted payments. Seamless digital experiences.</p>
+          <p class="w3-lead">We build payment and business software for people who run their lives and work from their phones. DALI PAY is our flagship, and our next chapter brings money and conversations closer together.</p>
+        </div>
       </div>
     </section>
 
