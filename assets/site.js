@@ -63,7 +63,18 @@
     step.classList.add("is-yours");
     var tag = document.createElement("p");
     tag.className = "install-yours";
-    tag.textContent = "Your device";
+    tag.textContent = "Your Device";
     step.insertBefore(tag, step.firstChild);
+  }
+
+  /* Scroll reveals: content stays visible without JavaScript or with reduced motion. */
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reveals = document.querySelectorAll(".dds-reveal");
+  if (reveals.length && "IntersectionObserver" in window && !reduce) {
+    document.documentElement.classList.add("dds-reveal-ready");
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    reveals.forEach(function (el) { io.observe(el); });
   }
 })();
