@@ -104,8 +104,10 @@ a { color: var(--dds-turquoise); }
 .hv-core-text span { margin-top: 4px; font: 700 clamp(0.6rem, 1.6vw, 0.78rem)/1 var(--dds-mono); letter-spacing: 0.3em; background: var(--dds-grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hv-orbit { position: absolute; left: 50%; top: 50%; width: 54%; aspect-ratio: 1; margin: -27% 0 0 -27%; border-radius: 50%; animation: dds-spin 36s linear infinite; }
 .hv-slot { position: absolute; width: 0; height: 0; }
-.hv-s0 { left: 50%; top: 0; } .hv-s1 { left: 100%; top: 50%; } .hv-s2 { left: 50%; top: 100%; } .hv-s3 { left: 0; top: 50%; }
-.hv-coin { --dds-coin-size: clamp(34px, 8vw, 50px); position: absolute; transform: translate(-50%, -50%); animation: dds-spin-rev 36s linear infinite; }
+/* Six coins, 60 degrees apart. Each coin counter-turns with the orbit (dds-spin-rev), so its symbol self-levels. */
+.hv-s0 { left: 50%; top: 0; } .hv-s1 { left: 93.3%; top: 25%; } .hv-s2 { left: 93.3%; top: 75%; }
+.hv-s3 { left: 50%; top: 100%; } .hv-s4 { left: 6.7%; top: 75%; } .hv-s5 { left: 6.7%; top: 25%; }
+.hv-coin { --dds-coin-size: clamp(34px, 8vw, 50px); position: absolute; translate: -50% -50%; animation: dds-spin-rev 36s linear infinite; }
 .hv-coin-lg { --dds-coin-size: clamp(42px, 10vw, 64px); }
 .hv-coin-xl { --dds-coin-size: clamp(52px, 12vw, 84px); }
 .hv-coin span { display: block; }
@@ -379,3 +381,15 @@ a { color: var(--dds-turquoise); }
   .hv-stage .hv, .hv-stage { transform: none !important; }
   .w3-fx-webgl .w3-aurora { opacity: 0.55; }
 }
+
+/* Journey rebuild (December 2026): conversation story and demo note. */
+.w3-story .w3-cards-4 { counter-reset: none; }
+.w3-story-status { margin-top: 16px; }
+.w3-story-status .w3-card p { margin-top: 10px; color: rgb(var(--dp-soft)); }
+.w3-story .actions { margin-top: 24px; }
+.w3-story .fine { margin-top: 14px; max-width: 80ch; }
+.w3-hero-demo-note { margin-top: 10px; max-width: 52ch; }
+
+/* Universal DALI D mark (December 2026). Replaces the lettered "D" squares. */
+img.dds-mark { background: none !important; object-fit: contain; padding: 0; border-radius: 0; }
+.logo-mark { display: block; flex: none; }
