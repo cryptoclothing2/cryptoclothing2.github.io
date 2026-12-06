@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { icons, logo } from "./icons.mjs";
 import { homeBody } from "./home-web3.mjs";
+import { APP_LABEL, APP_URL, BUILD_URL, DEMO_LABEL, DEMO_URL } from "./journey.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const site = JSON.parse(readFileSync(join(root, "data/site.json"), "utf8"));
@@ -109,7 +110,7 @@ function footer() {
         <a class="brand" href="/">${logo}<span class="brand-text">DALI <span>AI SYSTEMS</span></span></a>
         <p>Payment and business software, built in Oxford. Home of DALI PAY.</p>
         <p><a href="mailto:${site.email}">${site.email}</a></p>
-        <div class="actions footer-actions">${button({ label: "Open DALI PAY", href: "https://pay.dali-ai.co.uk/" }, " btn-sm")}</div>
+        <div class="actions footer-actions">${button({ label: DEMO_LABEL, href: DEMO_URL }, " btn-sm")}${button({ label: APP_LABEL, href: APP_URL, kind: "secondary" }, " btn-sm")}</div>
       </div>
       <div class="footer-cols">
         <div>
@@ -119,10 +120,11 @@ function footer() {
         <div>
           <h2 class="footer-h">DALI PAY</h2>
           <ul class="footer-list">
-            <li><a href="https://pay.dali-ai.co.uk/" rel="noopener">Open DALI PAY</a></li>
+            <li><a href="${APP_URL}" rel="noopener">${APP_LABEL}</a></li>
             <li><a href="/products/dali-pay/">About DALI PAY</a></li>
             <li><a href="/products/dali-pay/#install">Install From The Web</a></li>
-            <li><a href="https://pay.dali-ai.co.uk/demo" rel="noopener">Free Demo</a></li>
+            <li><a href="${DEMO_URL}" rel="noopener">${DEMO_LABEL}</a></li>
+            <li><a href="${BUILD_URL}" rel="noopener">Build With Us</a></li>
             <li><a href="https://pay.dali-ai.co.uk/privacy" rel="noopener">DALI PAY Privacy</a></li>
           </ul>
         </div>
@@ -352,7 +354,7 @@ const PAY_SECTIONS = {
             <li>${icons.check}Personal requests are a free test feature. No real money moves.</li>
             <li>${icons.check}Business invoicing is in Early Access, with the same plan fees as Book &amp; Pay.</li>
           </ul>
-          <div class="actions">${button({ label: "Sign Up Free", href: "https://pay.dali-ai.co.uk/register" })}${button({ label: "Try Before You Join", href: "https://pay.dali-ai.co.uk/demo", kind: "secondary" })}</div>
+          <div class="actions">${button({ label: "Sign Up Free", href: "https://pay.dali-ai.co.uk/register" })}${button({ label: DEMO_LABEL, href: DEMO_URL, kind: "secondary" })}</div>
         </div>
       </div>
     </section>`,
@@ -403,7 +405,7 @@ const PAY_SECTIONS = {
         ]
           .map(([f, n]) => `<li><a class="gallery-item" href="/media/${f}.jpg"><img src="/media/${f}.jpg" alt="${n} invoice design concept" loading="lazy" decoding="async" width="900" height="1200"><span>${n} <span class="fine">Design Concept</span></span></a></li>`)
           .join("")}</ul>
-        <div class="actions">${button({ label: "Create My Business Invoice", href: "https://pay.dali-ai.co.uk/business" })}${button({ label: "Request A Bespoke Invoice Design", href: "https://pay.dali-ai.co.uk/bespoke", kind: "secondary" })}</div>
+        <div class="actions">${button({ label: "Create My Business Invoice", href: "https://pay.dali-ai.co.uk/login?next=%2Fapp%2Finvoices" })}${button({ label: "Request A Bespoke Invoice Design", href: "https://pay.dali-ai.co.uk/bespoke", kind: "secondary" })}</div>
       </div>
     </section>`,
   demo: () => `
@@ -421,7 +423,7 @@ const PAY_SECTIONS = {
           <button type="button" class="btn btn-secondary btn-block" id="journey-review">Review Payment</button>
           <button type="button" class="btn btn-secondary btn-block" id="journey-auth">Simulate Bank Authorisation</button>
           <p class="journey-confirm" id="journey-confirm" tabindex="-1">${icons.check}Demo payment confirmed. No actual money moved.</p>
-          ${button({ label: "Try The Free Public Demo", href: "https://pay.dali-ai.co.uk/demo", kind: "ghost" }, " btn-block")}
+          ${button({ label: DEMO_LABEL, href: DEMO_URL, kind: "ghost" }, " btn-block")}
         </div>
       </div>
     </section>`,
@@ -706,6 +708,41 @@ const outputs = {
   "assets/generated.css": generatedCss()
 };
 for (const p of products) outputs[`products/${p.slug}/index.html`] = productPage(p);
+
+/* Old or guessed addresses go to the closest relevant page, never just the homepage.
+   GitHub Pages has no server redirects, so each is a small noindex page with a
+   meta refresh, a canonical link and a plain link for anyone without refresh. */
+const REDIRECTS = {
+  "demo": [DEMO_URL, "the DALI PAY free demo"],
+  "free-demo": [DEMO_URL, "the DALI PAY free demo"],
+  "app": [APP_URL, "the DALI PAY app"],
+  "pay": ["/products/dali-pay/", "DALI PAY"],
+  "dali-pay": ["/products/dali-pay/", "DALI PAY"],
+  "book-and-pay": ["/products/book-and-pay/", "DALI Book &amp; Pay"],
+  "intel": ["/products/dali-intel/", "DALI Intel"],
+  "dali-intel": ["/products/dali-intel/", "DALI Intel"],
+  "about": ["/company/", "Company and legal"],
+  "contact": ["/company/", "Company and legal"],
+  "privacy": ["/company/", "Company and legal"],
+  "build-with-us": ["/#build-with-us", "Build With Us"]
+};
+for (const [from, [to, name]] of Object.entries(REDIRECTS)) {
+  const abs = to.startsWith("http") ? to : site.url + to;
+  outputs[`${from}/index.html`] = `<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=${esc(to)}">
+<link rel="canonical" href="${esc(abs)}">
+<title>Moved | DALI AI Systems</title>
+<style>body{background:#05060b;color:#f3f5ff;font:16px/1.6 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0}a{color:#2ee6d6}</style>
+</head>
+<body><p>This page has moved to <a href="${esc(to)}">${name}</a>.</p></body>
+</html>
+`;
+}
 const urls = ["/", "/products/", ...products.map(productUrl), "/pricing/", "/company/"];
 outputs["sitemap.xml"] = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

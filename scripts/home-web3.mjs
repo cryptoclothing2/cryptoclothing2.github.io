@@ -3,6 +3,8 @@
 // Rules for copy here: describe only what works today as available; label
 // demos "Illustrative"; mark everything else In Development or Exploring.
 
+import { APP_LABEL, APP_URL, BUILD_URL, DEMO_LABEL, DEMO_URL } from "./journey.mjs";
+
 const coin = (kind, label, extra = "") => `<span class="dds-coin dds-coin-${kind}${extra}" aria-hidden="true"><span>${label}</span></span>`;
 const status = (kind, label) => `<span class="dds-status dds-status-${kind}">${label}</span>`;
 
@@ -137,14 +139,41 @@ export function homeBody({ site, products, bySlug, productUrl, esc, icons, icon,
         </figure>
         <div class="w3-hero-more">
           <div class="actions">
-            ${button({ label: "Open DALI PAY", href: "https://pay.dali-ai.co.uk" }, " dds-btn dds-btn-primary")}
-            ${button({ label: "Explore DALI PAY", href: productUrl(pay), kind: "secondary" }, " dds-btn dds-btn-glass")}
+            ${button({ label: DEMO_LABEL, href: DEMO_URL }, " dds-btn dds-btn-primary")}
+            ${button({ label: APP_LABEL, href: APP_URL, kind: "secondary" }, " dds-btn dds-btn-glass")}
+            ${button({ label: "Explore DALI PAY", href: productUrl(pay), kind: "ghost" })}
           </div>
+          <p class="fine w3-hero-demo-note">The free demo is the DALI PAY app with a simulated £5,000,000 Demo Account. No sign up, card or payment needed.</p>
           <ul class="w3-hero-status" aria-label="Where things stand today">
             <li>${status("now", "Available Now")}<span>Invoice card payments through Stripe and WhatsApp share links</span></li>
             <li>${status("dev", "Early Access")}<span>Booking deposits, in test mode</span></li>
           </ul>
         </div>
+      </div>
+    </section>
+
+    <section class="section w3-story" id="from-a-conversation" aria-labelledby="story-h">
+      <div class="wrap">
+        <div class="w3-head dds-reveal">
+          <p class="dds-eyebrow">What We Are Building</p>
+          <h2 id="story-h">Send And Request Crypto <span class="dds-gradient-text">From A Conversation</span></h2>
+          <p class="w3-lead">DALI PAY is building send and request for crypto from conversations, starting with Solana. It is being built for WhatsApp, Telegram and Microsoft Teams. Crypto payments are not available yet, so you can try how it is designed to work as a simulated demo.</p>
+        </div>
+        <ol class="w3-cards w3-cards-4">
+          <li class="w3-card dds-glass dds-reveal"><span class="w3-ico w3-ico-tur">${icons.chat}</span><h3>1. Conversation</h3><p>Start a send or a request from the chat you are already in.</p>${status("illustrative", "Simulated In The Demo")}</li>
+          <li class="w3-card dds-glass dds-reveal"><span class="w3-ico w3-ico-lav">${icons.check}</span><h3>2. Review</h3><p>Check the recipient and the exact amount before anything happens.</p>${status("illustrative", "Simulated In The Demo")}</li>
+          <li class="w3-card dds-glass dds-reveal"><span class="w3-ico w3-ico-vio">${icons.shield || icons.check}</span><h3>3. Approve Securely</h3><p>Approve on your own device with a passkey. DALI PAY never asks for a password in chat.</p>${status("illustrative", "Simulated In The Demo")}</li>
+          <li class="w3-card dds-glass dds-reveal"><span class="w3-ico w3-ico-mint">${icons.check}</span><h3>4. Outcome</h3><p>See the result and a receipt in the conversation.</p>${status("illustrative", "Simulated In The Demo")}</li>
+        </ol>
+        <ul class="w3-cards w3-cards-3 w3-story-status">
+          <li class="w3-card dds-glass dds-reveal">${status("now", "Works Today")}<p>Invoice card payments through Stripe for the approved business, and WhatsApp share links for payment requests.</p></li>
+          <li class="w3-card dds-glass dds-reveal">${status("illustrative", "Simulated In The Demo")}<p>The £5,000,000 Demo Account, the conversations, Solana sends and requests, secure approval and receipts.</p></li>
+          <li class="w3-card dds-glass dds-reveal">${status("dev", "Being Built")}<p>Send and request crypto from conversations, starting with Solana. Ethereum and Bitcoin are being explored.</p></li>
+        </ul>
+        <div class="actions">
+          ${button({ label: DEMO_LABEL, href: DEMO_URL }, " dds-btn dds-btn-primary")}
+        </div>
+        <p class="fine">WhatsApp, Telegram and Microsoft Teams are trademarks of their owners. DALI is independent of WhatsApp, Meta, Telegram and Microsoft and has no partnership with them. Solana, Ethereum and Bitcoin names identify those technologies only.</p>
       </div>
     </section>
 
@@ -189,13 +218,13 @@ export function homeBody({ site, products, bySlug, productUrl, esc, icons, icon,
           <p class="w3-body">Create a payment request, share the link in WhatsApp and follow it to confirmed receipt with LiveTrack. Business invoicing is in Early Access, and DALI PAY installs from the web on phones and computers.</p>
           <ul class="w3-checks">
             <li>${icons.check}<span><strong>Card Payments Through Stripe.</strong> A payment is only marked paid when Stripe confirms it.</span></li>
-            <li>${icons.check}<span><strong>Shareable Requests.</strong> Share a payment link in WhatsApp or email. Telegram and Microsoft Teams are Available After Approval.</span></li>
+            <li>${icons.check}<span><strong>Shareable Requests.</strong> Share a payment link in WhatsApp or email. DALI PAY is being built for Telegram and Microsoft Teams too.</span></li>
             <li>${icons.check}<span><strong>Install From The Web.</strong> Add it to your home screen without an app store.</span></li>
           </ul>
           <div class="actions">
             ${button({ label: "Explore DALI PAY", href: productUrl(pay) }, " dds-btn dds-btn-primary")}
             ${button({ label: "Install DALI PAY", href: `${productUrl(pay)}#install`, kind: "secondary" }, " dds-btn dds-btn-glass")}
-            ${button({ label: "Try The Demo", href: "https://pay.dali-ai.co.uk/demo", kind: "ghost" })}
+            ${button({ label: DEMO_LABEL, href: DEMO_URL, kind: "ghost" })}
           </div>
           <p class="fine">DALI PAY is not a bank and does not hold customer funds. Card payments are processed by Stripe.</p>
         </div>
@@ -338,6 +367,24 @@ export function homeBody({ site, products, bySlug, productUrl, esc, icons, icon,
       </div>
     </section>
 
+    <section class="section w3-build" id="build-with-us" aria-labelledby="bwu-h">
+      <div class="wrap">
+        <div class="w3-cta dds-glass dds-glass-edge dds-reveal">
+          <div class="w3-cta-glow" aria-hidden="true"></div>
+          <div>
+            <p class="dds-eyebrow">Build With Us</p>
+            <h2 id="bwu-h">Come Try What We&rsquo;re Building</h2>
+            <p>If you can see DALI PAY working for your customers, your community or your business, we&rsquo;d love to hear from you. We&rsquo;re looking for people who can help us take the next step, whether that&rsquo;s through feedback, a pilot, a partnership or funding. Come see where we&rsquo;re going and tell us what we could build together.</p>
+          </div>
+          <div class="actions">
+            ${button({ label: "Build With Us", href: BUILD_URL }, " dds-btn dds-btn-primary")}
+            ${button({ label: DEMO_LABEL, href: DEMO_URL, kind: "secondary" }, " dds-btn dds-btn-glass")}
+            <a class="btn btn-ghost" href="mailto:${site.email}?subject=Build%20With%20Us">Email Us</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="get-started" aria-labelledby="start-h">
       <span id="plans" class="anchor" aria-hidden="true"></span>
       <div class="wrap">
@@ -346,12 +393,12 @@ export function homeBody({ site, products, bySlug, productUrl, esc, icons, icon,
           <div>
             <p class="dds-eyebrow">Get Started</p>
             <h2 id="start-h">Start With DALI PAY Today</h2>
-            <p>Create a free DALI PAY account, join ${esc(bp.name)} Early Access or try ${esc(intel.name)}. Questions or partnership ideas? Email <a href="mailto:${site.email}">${site.email}</a>. We use your email address only to reply.</p>
+            <p>Try the free demo, create a free DALI PAY account, join ${esc(bp.name)} Early Access or <a href="https://app.dali-ai.co.uk/" rel="noopener">try ${esc(intel.name)}</a>. Questions or partnership ideas? Email <a href="mailto:${site.email}">${site.email}</a>. We use your email address only to reply.</p>
           </div>
           <div class="actions">
-            ${button({ label: "Open DALI PAY", href: "https://pay.dali-ai.co.uk/" }, " dds-btn dds-btn-primary")}
-            ${button({ label: "Join Early Access", href: "https://pay.dali-ai.co.uk/register", kind: "secondary" }, " dds-btn dds-btn-glass")}
-            ${button({ label: "Try DALI Intel", href: "https://app.dali-ai.co.uk/", kind: "ghost" })}
+            ${button({ label: DEMO_LABEL, href: DEMO_URL }, " dds-btn dds-btn-primary")}
+            ${button({ label: APP_LABEL, href: APP_URL, kind: "secondary" }, " dds-btn dds-btn-glass")}
+            ${button({ label: "Join Early Access", href: "https://pay.dali-ai.co.uk/register", kind: "ghost" })}
           </div>
         </div>
       </div>
