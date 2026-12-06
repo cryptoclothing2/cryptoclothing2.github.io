@@ -1,0 +1,146 @@
+/* Site-wide mapping onto the shared DALI UI kit (assets/ui-kit/tokens.css), plus the
+   3D coin universe used in the homepage hero. Page glow comes from body.dk-app. */
+
+.dk-app h1, .dk-app h2, .dk-app h3, .dk-app .display {
+  font-family: var(--font-display), var(--dk-font-display), inherit;
+  letter-spacing: -0.03em;
+}
+.site-header {
+  background: rgb(5 9 19 / 0.78);
+  box-shadow: 0 10px 40px -28px rgb(47 107 255 / 0.55);
+}
+.site-footer {
+  background:
+    radial-gradient(40rem 18rem at 0% 100%, rgb(47 107 255 / 0.12), transparent 60%),
+    radial-gradient(36rem 16rem at 100% 100%, rgb(139 92 246 / 0.12), transparent 60%),
+    rgb(5 9 19 / 0.92);
+}
+.btn-primary, .dds-btn-primary {
+  color: #05060b;
+  background-image: var(--dk-gradient, var(--dds-grad-signature));
+  box-shadow: 0 10px 30px -12px rgb(47 243 255 / 0.55), 0 1px 0 rgb(255 255 255 / 0.4) inset;
+}
+.btn-primary:hover, .dds-btn-primary:hover {
+  color: #05060b;
+  filter: brightness(1.08);
+  box-shadow: 0 16px 40px -14px rgb(138 61 255 / 0.7), 0 1px 0 rgb(255 255 255 / 0.4) inset;
+}
+.tier-featured {
+  border-color: transparent;
+  box-shadow: var(--dk-shadow-hero, 0 0 40px -12px rgb(47 243 255 / 0.35));
+  background:
+    radial-gradient(120% 70% at 0% 0%, rgb(47 243 255 / 0.14), transparent 60%),
+    radial-gradient(90% 80% at 100% 0%, rgb(138 61 255 / 0.16), transparent 60%),
+    linear-gradient(180deg, rgb(14 23 48 / 0.95), rgb(11 16 48 / 0.96));
+}
+.tier-fee { color: #7ff0c9; }
+.tier-price .num {
+  font-family: var(--font-display), inherit;
+  background: var(--dk-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.tier-features li::before {
+  background: linear-gradient(135deg, #2ff3ff, #8a3dff);
+}
+.card-more { color: #a5f3fc; }
+.btn-ghost { color: #c4b5fd; border-color: rgb(138 61 255 / 0.4); }
+.btn-ghost:hover { color: #f4f7ff; background: rgb(138 61 255 / 0.14); }
+.nav a[aria-current="page"] {
+  background: linear-gradient(90deg, rgba(47,107,255,.3), rgba(139,92,246,.2));
+  box-shadow: inset 0 0 0 1px rgba(91,140,255,.4);
+}
+
+.card, .w3-card, .tier {
+  position: relative;
+  isolation: isolate;
+}
+.card::before, .w3-card::before, .tier::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(120deg, rgba(91, 140, 255, 0.7), rgba(139, 92, 246, 0.55), rgba(34, 211, 238, 0.5));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tile-icon, .eco-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  color: #f4f7ff;
+  box-shadow: 0 8px 18px -10px rgba(63, 107, 255, 0.8), inset 0 0 0 1px rgba(255,255,255,.18);
+  background: linear-gradient(160deg, #7aa0ff, #3f6bff 60%, #6a4dff);
+}
+.products .card:nth-child(5n+1) .tile-icon,
+.w3-cards > li:nth-child(5n+1) .tile-icon { background: linear-gradient(160deg, #7aa0ff, #3f6bff); }
+.products .card:nth-child(5n+2) .tile-icon,
+.w3-cards > li:nth-child(5n+2) .tile-icon { background: linear-gradient(160deg, #c084fc, #7c3aed); }
+.products .card:nth-child(5n+3) .tile-icon,
+.w3-cards > li:nth-child(5n+3) .tile-icon { background: linear-gradient(160deg, #5eead4, #0f9f9c); }
+.products .card:nth-child(5n+4) .tile-icon,
+.w3-cards > li:nth-child(5n+4) .tile-icon { background: linear-gradient(160deg, #67e8f9, #0891b2); }
+.products .card:nth-child(5n+5) .tile-icon,
+.w3-cards > li:nth-child(5n+5) .tile-icon { background: linear-gradient(160deg, #f0abfc, #a21caf); }
+.tile-icon, .eco-icon { transition: transform .2s ease; }
+a:hover .tile-icon, a:hover .eco-icon, .card:hover .tile-icon { transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) {
+  .tile-icon, .eco-icon, .btn-primary, .btn-secondary { transition: none; }
+}
+
+/* Universe: six coins on two tilted orbits around the D symbol. */
+.dali-universe { --tilt: 68deg; --yaw: -14deg; position: relative; width: 100%; height: 460px; min-height: 340px; perspective: 1400px; overflow: hidden; border-radius: 28px; }
+.dali-universe-glow { position: absolute; inset: 0; background: radial-gradient(closest-side at 50% 50%, rgba(138,61,255,.32), rgba(47,243,255,.08) 55%, transparent 75%); animation: dali-pulse 6s ease-in-out infinite; }
+.dali-stage { position: absolute; inset: 0; transform-style: preserve-3d; }
+.dali-centre { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) translateZ(0); z-index: 2; }
+.dali-centre img { width: var(--symbol, 160px); height: auto; display: block; filter: drop-shadow(0 0 28px rgba(47,243,255,.35)) drop-shadow(0 0 48px rgba(138,61,255,.4)); }
+.dali-plane { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(var(--tilt)) rotateZ(var(--yaw)); transform-origin: 0 0; }
+.dali-trail { position: absolute; left: 0; top: 0; display: block; width: calc(var(--r) * 2 * var(--u, 900px)); height: calc(var(--r) * 2 * var(--u, 900px)); transform: translate(-50%, -50%); border-radius: 999px; border: 2px solid rgba(47,243,255,.35); box-shadow: 0 0 18px rgba(47,243,255,.25), inset 0 0 18px rgba(138,61,255,.2); }
+.dali-trail.is-outer { border-color: rgba(224,60,240,.3); box-shadow: 0 0 18px rgba(224,60,240,.2); }
+.dali-orbit { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; transform-origin: 0 0; transform: rotateZ(var(--phase)); animation: dali-orbit var(--dur) linear infinite; animation-delay: var(--delay); }
+.dali-arm { width: 0; height: 0; transform-style: preserve-3d; transform-origin: 0 0; transform: translateX(calc(var(--r) * var(--u, 900px))); }
+.dali-level { width: 0; height: 0; transform-style: preserve-3d; transform-origin: 0 0; transform: rotateZ(calc(-1 * var(--phase))) rotateZ(calc(-1 * var(--yaw))) rotateX(calc(-1 * var(--tilt))); animation: dali-level var(--dur) linear infinite; animation-delay: var(--delay); }
+.dali-orbit.is-active, .dali-orbit.is-active .dali-level, .dali-universe.is-paused .dali-orbit, .dali-universe.is-paused .dali-level, .dali-universe.is-paused * { animation-play-state: paused; }
+@keyframes dali-orbit { from { transform: rotateZ(0deg); } to { transform: rotateZ(360deg); } }
+@keyframes dali-level { from { transform: rotateZ(0deg) rotateZ(calc(-1 * var(--yaw))) rotateX(calc(-1 * var(--tilt))); } to { transform: rotateZ(-360deg) rotateZ(calc(-1 * var(--yaw))) rotateX(calc(-1 * var(--tilt))); } }
+@keyframes dali-pulse { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+.dali-coin-button { display: block; transform: translate(-50%, -50%); border-radius: 999px; cursor: pointer; background: none; border: 0; padding: 36px; pointer-events: none; }
+.dali-coin-button .dali-coin { pointer-events: auto; }
+.dali-coin-button:focus-visible { outline: 2px solid #2ff3ff; outline-offset: 4px; }
+.dali-coin { position: relative; display: block; border-radius: 999px; transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s ease; box-shadow: 0 0 18px 2px var(--glow); }
+.dali-orbit.is-active .dali-coin, .dali-coin-button:hover .dali-coin { transform: scale(1.18); box-shadow: 0 0 34px 8px var(--glow); }
+.dali-coin-shadow { position: absolute; left: 12%; right: 12%; bottom: -14%; height: 16%; border-radius: 999px; background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent); }
+.dali-coin-body { position: absolute; inset: 0; border-radius: 999px; overflow: hidden; animation: dali-tilt 7s ease-in-out infinite alternate; }
+.dali-coin-edge { position: absolute; inset: 0; border-radius: 999px; background: conic-gradient(from 0deg, transparent 0 20%, rgba(255,255,255,.55) 26%, transparent 34% 70%, rgba(255,255,255,.3) 76%, transparent 84%); -webkit-mask: radial-gradient(closest-side, transparent 80%, #000 82%); mask: radial-gradient(closest-side, transparent 80%, #000 82%); animation: dali-edge 5s linear infinite; }
+.dali-coin-symbol { position: absolute; inset: 16%; display: block; }
+.dali-coin-light { position: absolute; inset: 0; border-radius: 999px; background: radial-gradient(circle at 30% 24%, rgba(255,255,255,.55), transparent 38%); pointer-events: none; animation: dali-shine 7s ease-in-out infinite alternate; }
+.dali-mark { position: absolute; width: 1px; height: 1px; pointer-events: none; }
+@keyframes dali-tilt { from { transform: rotateY(-26deg) rotateX(8deg); } to { transform: rotateY(26deg) rotateX(-6deg); } }
+@keyframes dali-edge { to { transform: rotate(360deg); } }
+@keyframes dali-shine { from { transform: translateX(-6%); opacity: .8; } to { transform: translateX(8%); opacity: 1; } }
+.dali-universe.is-lite .dali-coin-edge, .dali-universe.is-lite .dali-coin-body, .dali-universe.is-lite .dali-coin-light { animation: none; }
+.dali-coin-info { min-height: 3rem; margin-top: .75rem; padding: .75rem 1rem; border-radius: 16px; border: 1px solid rgba(148,163,184,.16); background: rgba(255,255,255,.03); color: #a9b1d6; font-size: 0.9rem; }
+.dali-coin-info strong { color: #eef1ff; font-weight: 650; margin-right: .4rem; }
+.dali-plane, .dali-orbit, .dali-arm, .dali-level { transform-origin: 0 0; }
+.dali-stage, .dali-plane, .dali-trail, .dali-centre, .dali-orbit, .dali-arm, .dali-level, .dali-universe-glow { pointer-events: none; }
+.dali-universe-wrap { width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .dali-orbit, .dali-level, .dali-coin-body, .dali-coin-edge, .dali-coin-light, .dali-universe-glow { animation: none !important; }
+}
+
+.hv-universe, .hv-stage-universe .hv {
+  aspect-ratio: auto;
+  width: min(100%, 580px);
+  min-height: 420px;
+  height: auto;
+}
+@media (max-width: 720px) {
+  .hv-universe, .hv-stage-universe .hv { min-height: 340px; }
+  .dali-universe { --tilt: 58deg; height: 360px; }
+}

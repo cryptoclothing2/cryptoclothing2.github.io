@@ -1,0 +1,6 @@
+/* www uses the shared DALI UI kit at /assets/ui-kit/tokens.css.
+   Display type stays Inter Tight (already on this site) rather than adding a new Sora file. */
+:root {
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
+}

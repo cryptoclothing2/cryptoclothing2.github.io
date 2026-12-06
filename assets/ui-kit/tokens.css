@@ -1,0 +1,189 @@
+/* Vendored from /workspace/dali-master/brand/ui-kit/tokens.css on 6 Dec 2026. Do not edit in place; copy again when the kit updates. */
+/*
+ * DALI UI kit, 6 Dec 2026. The visual system of the DALI PAY demo (master-identity 77bedc4) as plain CSS,
+ * so the static website, Pay and Intel can all use it. No framework needed.
+ *
+ *   Fonts   Sora (display, big numbers) and Inter (everything else). Both are open licence fonts.
+ *   Mood    deep navy, violet and cyan glow, glass panels with gradient borders, gradient icon tiles.
+ *   Rule    Title Case buttons, no dashes as separators, no registered or trade mark symbols.
+ *
+ * Class prefix dk- for the kit. dali- for the 3D coin universe (same names as the React component).
+ * Wrap a page in <body class="dk-app"> or any container in .dk-app.
+ */
+:root {
+  /* Surfaces */
+  --dk-abyss: #050913;
+  --dk-night: #0a1124;
+  --dk-panel: #0e1730;
+  --dk-card: #0b1030;
+  --dk-line: rgba(148, 163, 184, .16);
+  --dk-line-strong: rgba(148, 163, 184, .3);
+  /* Text (all pass WCAG AA on the surfaces above) */
+  --dk-ink: #f4f7ff;
+  --dk-soft: #dde6f8;
+  --dk-text: #dce4f5;
+  --dk-muted: #8d9bb8;
+  /* Brand colour */
+  --dk-cyan: #2ff3ff; --dk-cyan-300: #a5f3fc; --dk-cyan-400: #5ee7f7;
+  --dk-blue: #3f6bff; --dk-electric: #2f6bff; --dk-electric-300: #8fb0ff;
+  --dk-violet: #8a3dff; --dk-violet-300: #c4b5fd;
+  --dk-magenta: #e03cf0;
+  --dk-emerald: #34e0a8; --dk-emerald-300: #7ff0c9;
+  --dk-amber: #ffb020; --dk-amber-200: #fde68a;
+  --dk-danger-200: #fecaca;
+  /* Gradients */
+  --dk-gradient: linear-gradient(120deg, #2ff3ff 0%, #14c8ff 28%, #3f6bff 52%, #8a3dff 74%, #e03cf0 100%);
+  --dk-gradient-button: linear-gradient(100deg, #2f6bff 0%, #8a3dff 100%);
+  --dk-gradient-border: linear-gradient(120deg, rgba(47,243,255,.75), rgba(63,107,255,.55), rgba(138,61,255,.6), rgba(224,60,240,.7));
+  /* Shape and depth */
+  --dk-radius-xl: 28px; --dk-radius-lg: 20px; --dk-radius-md: 16px; --dk-radius-sm: 12px;
+  --dk-shadow-card: 0 1px 0 rgba(255,255,255,.04) inset, 0 24px 48px -24px rgba(0,0,0,.6);
+  --dk-shadow-glow: 0 0 0 1px rgba(91,140,255,.35), 0 18px 50px -12px rgba(47,107,255,.45);
+  --dk-shadow-hero: 0 0 40px -12px rgba(47,243,255,.35), 0 30px 60px -30px rgba(138,61,255,.5);
+  /* Type */
+  --dk-font-body: var(--font-sans, "Inter"), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --dk-font-display: var(--font-display, "Sora"), var(--font-sans, "Inter"), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Page ----------------------------------------------------------------------------------------- */
+.dk-app {
+  color-scheme: dark;
+  background-color: var(--dk-abyss);
+  color: var(--dk-text);
+  font-family: var(--dk-font-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    radial-gradient(1200px 600px at 10% -10%, rgba(47,107,255,.18), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(139,92,246,.16), transparent 60%),
+    radial-gradient(800px 500px at 50% 120%, rgba(47,243,255,.07), transparent 60%);
+  background-attachment: fixed;
+}
+.dk-app :focus-visible { outline: 2px solid var(--dk-cyan); outline-offset: 2px; }
+.dk-app a { color: inherit; }
+
+/* Type scale: display numbers and headings use Sora, text uses Inter ---------------------------- */
+.dk-display { font-family: var(--dk-font-display); font-weight: 600; font-size: clamp(2.25rem, 5vw, 3rem); line-height: 1.1; color: var(--dk-ink); letter-spacing: -.01em; }
+.dk-h1 { font-family: var(--dk-font-display); font-weight: 600; font-size: clamp(1.9rem, 4vw, 2.25rem); line-height: 1.15; color: var(--dk-ink); }
+.dk-h2 { font-family: var(--dk-font-display); font-weight: 600; font-size: 1.5rem; line-height: 1.25; color: var(--dk-ink); }
+.dk-h3 { font-family: var(--dk-font-display); font-weight: 600; font-size: 1.125rem; line-height: 1.3; color: var(--dk-ink); }
+.dk-body { font-size: 1rem; }
+.dk-small { font-size: .875rem; color: var(--dk-muted); }
+.dk-caption { font-size: .75rem; color: var(--dk-muted); }
+.dk-eyebrow { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .2em; color: var(--dk-cyan-300); }
+.dk-label { font-size: .6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: .16em; color: var(--dk-muted); }
+.dk-gradient-text { background: var(--dk-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dk-num { font-variant-numeric: tabular-nums; }
+
+/* Panels ---------------------------------------------------------------------------------------- */
+.dk-panel { background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); backdrop-filter: blur(10px); border: 1px solid var(--dk-line); border-radius: var(--dk-radius-lg); padding: 1.5rem; box-shadow: var(--dk-shadow-card); }
+.dk-panel--flat { background: rgba(255,255,255,.03); box-shadow: none; }
+.dk-panel--gradient { border: 1px solid transparent; background: linear-gradient(#0b1328, #0b1328) padding-box, var(--dk-gradient-border) border-box; }
+.dk-balance { position: relative; overflow: hidden; border-radius: var(--dk-radius-lg); padding: 1.5rem; border: 1px solid transparent; box-shadow: var(--dk-shadow-hero);
+  background: radial-gradient(600px 260px at 0% 0%, rgba(47,243,255,.14), transparent 60%), radial-gradient(500px 260px at 100% 100%, rgba(224,60,240,.14), transparent 60%), linear-gradient(#0b1030, #0b1030) padding-box, var(--dk-gradient-border) border-box; }
+.dk-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: 1rem 1.25rem; border-radius: var(--dk-radius-lg); border: 1px solid transparent; background: linear-gradient(#0a1129, #0a1129) padding-box, var(--dk-gradient-border) border-box; box-shadow: 0 0 32px -14px rgba(47,243,255,.4); }
+
+/* Layout: sidebar plus main ---------------------------------------------------------------------- */
+.dk-shell { min-height: 100vh; }
+@media (min-width: 768px) { .dk-shell { display: grid; grid-template-columns: 260px minmax(0, 1fr); } }
+.dk-sidebar { background: rgba(10,17,36,.8); backdrop-filter: blur(12px); border-bottom: 1px solid var(--dk-line); }
+@media (min-width: 768px) { .dk-sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; border-bottom: 0; border-right: 1px solid var(--dk-line); } }
+.dk-sidebar-brand { padding: 1.25rem; }
+.dk-sidebar-tag { margin-top: .5rem; font-size: .75rem; color: var(--dk-muted); }
+.dk-nav { display: flex; gap: .25rem; overflow-x: auto; padding: 0 .75rem 1rem; }
+@media (min-width: 768px) { .dk-nav { display: block; overflow: visible; } .dk-nav > * + * { margin-top: .25rem; } }
+.dk-nav-group { display: none; padding: 1rem .75rem .25rem; font-size: .6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: .16em; color: var(--dk-muted); }
+@media (min-width: 768px) { .dk-nav-group { display: block; } }
+.dk-nav-item { display: flex; align-items: center; gap: .5rem; white-space: nowrap; padding: .5rem .75rem; border-radius: var(--dk-radius-sm); font-size: .875rem; color: var(--dk-muted); text-decoration: none; transition: background .2s, color .2s; }
+.dk-nav-item:hover { background: rgba(255,255,255,.05); color: var(--dk-ink); }
+.dk-nav-item.is-active, .dk-nav-item[aria-current="page"] { background: linear-gradient(90deg, rgba(47,107,255,.3), rgba(139,92,246,.2)); color: var(--dk-ink); box-shadow: inset 0 0 0 1px rgba(91,140,255,.4); }
+.dk-nav-item svg { width: 16px; height: 16px; flex: none; }
+.dk-main { min-width: 0; padding: 1.5rem 1rem; }
+@media (min-width: 768px) { .dk-main { padding: 2rem 2.5rem; } }
+.dk-grid-hero { display: grid; gap: 1.5rem; }
+@media (min-width: 1280px) { .dk-grid-hero { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); } }
+.dk-grid-3 { display: grid; gap: 1rem; }
+@media (min-width: 768px) { .dk-grid-3 { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+
+/* Gradient icon tiles and quick actions ------------------------------------------------------- */
+.dk-tile { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: var(--dk-radius-md); color: #fff; background: linear-gradient(135deg, var(--from, #2ff3ff), var(--to, #2f6bff)); box-shadow: 0 8px 24px -8px rgba(47,243,255,.55); outline: 1px solid rgba(255,255,255,.2); outline-offset: -1px; transition: transform .2s; }
+.dk-tile svg { width: 20px; height: 20px; }
+.dk-tile--sm { width: 2.25rem; height: 2.25rem; border-radius: var(--dk-radius-sm); box-shadow: none; }
+.dk-tile--cyan { --from: #2ff3ff; --to: #2f6bff; } .dk-tile--violet { --from: #8a3dff; --to: #e03cf0; }
+.dk-tile--teal { --from: #14d8c4; --to: #2f6bff; } .dk-tile--mint { --from: #34e0a8; --to: #14c8ff; }
+.dk-tile--solana { --from: #9945ff; --to: #14f1a5; } .dk-tile--indigo { --from: #5b8cff; --to: #8a3dff; }
+.dk-tile--blue { --from: #2f6bff; --to: #2ff3ff; } .dk-tile--pink { --from: #e03cf0; --to: #8a3dff; }
+.dk-tile--sky { --from: #14c8ff; --to: #8a3dff; } .dk-tile--amber { --from: #ffb020; --to: #e03cf0; }
+.dk-actions { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: .5rem; }
+@media (min-width: 640px) { .dk-actions { gap: .75rem; } }
+.dk-action { display: flex; flex-direction: column; align-items: center; gap: .375rem; padding: .375rem; border-radius: var(--dk-radius-md); text-align: center; text-decoration: none; font-size: .6875rem; font-weight: 500; line-height: 1.2; color: var(--dk-soft); transition: background .2s; }
+@media (min-width: 640px) { .dk-action { font-size: .75rem; } }
+.dk-action:hover { background: rgba(255,255,255,.05); } .dk-action:hover .dk-tile { transform: scale(1.05); }
+.dk-link-card { display: flex; align-items: center; gap: .75rem; padding: .75rem; border-radius: var(--dk-radius-md); border: 1px solid var(--dk-line); background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); text-decoration: none; transition: border-color .2s, box-shadow .2s; }
+.dk-link-card:hover { border-color: rgba(91,140,255,.6); box-shadow: var(--dk-shadow-glow); }
+.dk-link-card strong { display: block; font-size: .875rem; color: var(--dk-ink); } .dk-link-card span span { display: block; font-size: .75rem; color: var(--dk-muted); }
+
+/* Buttons (labels are Title Case) --------------------------------------------------------------- */
+.dk-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .5rem 1.25rem; border-radius: 999px; border: 1px solid transparent; font: 600 .875rem/1.2 var(--dk-font-body); color: #fff; background: var(--dk-gradient-button); box-shadow: var(--dk-shadow-glow); text-decoration: none; cursor: pointer; transition: filter .2s, transform .2s; }
+.dk-btn:hover { filter: brightness(1.12); }
+.dk-btn:disabled, .dk-btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+.dk-btn--outline { background: rgba(255,255,255,.03); border-color: var(--dk-line-strong); color: var(--dk-soft); box-shadow: none; }
+.dk-btn--outline:hover { border-color: rgba(91,140,255,.6); background: rgba(255,255,255,.06); filter: none; }
+.dk-btn--ghost { background: transparent; color: var(--dk-soft); box-shadow: none; } .dk-btn--ghost:hover { background: rgba(255,255,255,.08); filter: none; }
+.dk-btn--danger { background: rgba(239,68,68,.1); border-color: rgba(248,113,113,.4); color: var(--dk-danger-200); box-shadow: none; }
+.dk-input { width: 100%; min-height: 2.75rem; padding: 0 .75rem; border-radius: var(--dk-radius-sm); border: 1px solid var(--dk-line); background: rgba(255,255,255,.04); color: var(--dk-ink); font: .875rem var(--dk-font-body); }
+.dk-input:focus { outline: none; border-color: #5b8cff; background: rgba(255,255,255,.06); }
+.dk-input::placeholder { color: var(--dk-muted); }
+
+/* Pills ------------------------------------------------------------------------------------------ */
+.dk-pill { display: inline-flex; align-items: center; gap: .25rem; padding: .25rem .625rem; border-radius: 999px; font-size: .75rem; font-weight: 600; background: rgba(255,255,255,.1); color: var(--dk-ink); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+.dk-pill--green { background: rgba(16,201,143,.15); color: var(--dk-emerald-300); box-shadow: inset 0 0 0 1px rgba(52,224,168,.3); }
+.dk-pill--cyan { background: rgba(34,211,238,.15); color: var(--dk-cyan-300); box-shadow: inset 0 0 0 1px rgba(34,211,238,.3); }
+.dk-pill--blue { background: rgba(47,107,255,.15); color: var(--dk-electric-300); box-shadow: inset 0 0 0 1px rgba(91,140,255,.3); }
+.dk-pill--violet { background: rgba(139,92,246,.15); color: var(--dk-violet-300); box-shadow: inset 0 0 0 1px rgba(167,139,250,.3); }
+.dk-pill--amber { background: rgba(251,191,36,.15); color: var(--dk-amber-200); box-shadow: inset 0 0 0 1px rgba(252,211,77,.3); }
+
+/* DALI financial universe: D symbol with six self-levelling coins. Markup: see react/DaliUniverse.tsx
+   and universe.js. Layers are documented in README.md. --------------------------------------- */
+.dali-universe { --tilt: 68deg; position: relative; perspective: 1400px; overflow: hidden; border-radius: 28px; }
+.dali-universe-glow { position: absolute; inset: 0; background: radial-gradient(closest-side at 50% 50%, rgba(138,61,255,.32), rgba(47,243,255,.08) 55%, transparent 75%); animation: dali-pulse 6s ease-in-out infinite; }
+.dali-stage { position: absolute; inset: 0; transform-style: preserve-3d; }
+.dali-centre { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) translateZ(0); }
+.dali-plane { --yaw: -14deg; position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(var(--tilt)) rotateZ(var(--yaw)); }
+.dali-trail { position: absolute; left: 0; top: 0; display: block; width: calc(var(--r) * 2 * var(--u, 900px)); height: calc(var(--r) * 2 * var(--u, 900px)); transform: translate(-50%, -50%); border-radius: 999px; border: 2px solid rgba(47,243,255,.35); box-shadow: 0 0 18px rgba(47,243,255,.25), inset 0 0 18px rgba(138,61,255,.2); }
+.dali-trail.is-outer { border-color: rgba(224,60,240,.3); box-shadow: 0 0 18px rgba(224,60,240,.2); }
+.dali-orbit { position: absolute; left: 0; top: 0; transform-style: preserve-3d; transform: rotateZ(var(--phase)); animation: dali-orbit var(--dur) linear infinite; animation-delay: var(--delay); }
+.dali-arm { transform-style: preserve-3d; transform: translateX(calc(var(--r) * var(--u, 900px))); }
+.dali-level { transform-style: preserve-3d; transform: rotateZ(calc(-1 * var(--phase))) rotateZ(calc(-1 * var(--yaw))) rotateX(calc(-1 * var(--tilt))); animation: dali-level var(--dur) linear infinite; animation-delay: var(--delay); }
+.dali-orbit.is-active, .dali-orbit.is-active .dali-level, .dali-universe.is-paused .dali-orbit, .dali-universe.is-paused .dali-level, .dali-universe.is-paused * { animation-play-state: paused; }
+@keyframes dali-orbit { from { transform: rotateZ(0deg); } to { transform: rotateZ(360deg); } }
+@keyframes dali-level { from { transform: rotateZ(0deg) rotateZ(calc(-1 * var(--yaw))) rotateX(calc(-1 * var(--tilt))); } to { transform: rotateZ(-360deg) rotateZ(calc(-1 * var(--yaw))) rotateX(calc(-1 * var(--tilt))); } }
+@keyframes dali-pulse { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+.dali-coin-button { display: block; transform: translate(-50%, -50%); border-radius: 999px; cursor: pointer; background: none; border: 0; padding: 36px; pointer-events: none; }
+.dali-coin-button .dali-coin { pointer-events: auto; }
+.dali-coin-button:focus-visible { outline: 2px solid #2ff3ff; outline-offset: 4px; }
+.dali-coin { position: relative; display: block; border-radius: 999px; transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s ease; box-shadow: 0 0 18px 2px var(--glow); }
+.dali-orbit.is-active .dali-coin, .dali-coin-button:hover .dali-coin { transform: scale(1.18); box-shadow: 0 0 34px 8px var(--glow); }
+.dali-coin-shadow { position: absolute; left: 12%; right: 12%; bottom: -14%; height: 16%; border-radius: 999px; background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent); }
+.dali-coin-body { position: absolute; inset: 0; border-radius: 999px; overflow: hidden; animation: dali-tilt 7s ease-in-out infinite alternate; }
+.dali-coin-edge { position: absolute; inset: 0; border-radius: 999px; background: conic-gradient(from 0deg, transparent 0 20%, rgba(255,255,255,.55) 26%, transparent 34% 70%, rgba(255,255,255,.3) 76%, transparent 84%); -webkit-mask: radial-gradient(closest-side, transparent 80%, #000 82%); mask: radial-gradient(closest-side, transparent 80%, #000 82%); animation: dali-edge 5s linear infinite; }
+.dali-coin-symbol { position: absolute; inset: 16%; display: block; }
+.dali-coin-symbol svg { display: block; width: 100%; height: 100%; }
+.dali-coin-light { position: absolute; inset: 0; border-radius: 999px; background: radial-gradient(circle at 30% 24%, rgba(255,255,255,.55), transparent 38%); pointer-events: none; animation: dali-shine 7s ease-in-out infinite alternate; }
+@keyframes dali-tilt { from { transform: rotateY(-26deg) rotateX(8deg); } to { transform: rotateY(26deg) rotateX(-6deg); } }
+@keyframes dali-edge { to { transform: rotate(360deg); } }
+@keyframes dali-shine { from { transform: translateX(-6%); opacity: .8; } to { transform: translateX(8%); opacity: 1; } }
+.dali-universe.is-lite .dali-coin-edge, .dali-universe.is-lite .dali-coin-body, .dali-universe.is-lite .dali-coin-light { animation: none; }
+.dali-plane, .dali-orbit, .dali-arm, .dali-level { transform-origin: 0 0; }
+.dali-orbit, .dali-arm, .dali-level { width: 0; height: 0; }
+.dali-stage, .dali-plane, .dali-trail, .dali-centre, .dali-orbit, .dali-arm, .dali-level, .dali-universe-glow { pointer-events: none; }
+.dali-coin-info { min-height: 3rem; margin-top: .75rem; padding: .75rem 1rem; border-radius: 16px; border: 1px solid rgba(148,163,184,.16); background: rgba(255,255,255,.03); font-size: .875rem; color: var(--dk-muted); }
+.dali-coin-info strong { font-family: var(--dk-font-display); font-size: 1rem; color: var(--dk-ink); margin-right: .75rem; }
+.dali-coin-info a { color: var(--dk-cyan-400); font-weight: 600; text-underline-offset: 4px; margin-left: .75rem; }
+.dali-coin-info .dk-pill { margin-left: .75rem; }
+
+/* Reduced motion: the orbit stops, the coins sit in a still arrangement, everything else stays ---- */
+@media (prefers-reduced-motion: reduce) {
+  .dali-orbit, .dali-level, .dali-coin-body, .dali-coin-edge, .dali-coin-light, .dali-universe-glow { animation: none !important; }
+  .dk-btn, .dk-nav-item, .dk-tile, .dali-coin { transition: none; }
+}
