@@ -1,4 +1,5 @@
-/* Homepage atmosphere for www.dali-ai.co.uk. Progressive enhancement only:
+/* Homepage atmosphere for www.dali-ai.co.uk, shared with pay.dali-ai.co.uk
+   (copied to pay as /fx/fx-home.js; keep the two in step). Progressive enhancement only:
    the page stays readable with JavaScript off and with reduced motion.
    No network requests, storage, sound or tracking. */
 (function () {
@@ -407,4 +408,11 @@
     if (mq.addEventListener) mq.addEventListener("change", onMotionChange);
     else if (mq.addListener) mq.addListener(onMotionChange);
   }
+
+  // For single page apps (pay.dali-ai.co.uk): re-attach after the hero mounts,
+  // detach when it unmounts. Plain pages never need to call these.
+  window.DaliFx = {
+    restart: function () { stop(); if (!reduced()) start(); },
+    stop: stop
+  };
 })();

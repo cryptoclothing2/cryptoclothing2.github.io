@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="DALI">
+  <defs>
+    <linearGradient id="dm-bowl" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#7fe8ff"/>
+      <stop offset="0.45" stop-color="#7f8cff"/>
+      <stop offset="1" stop-color="#b14cff"/>
+    </linearGradient>
+    <linearGradient id="dm-stem" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#9ff4ff"/>
+      <stop offset="1" stop-color="#3ab8ff"/>
+    </linearGradient>
+    <linearGradient id="dm-ring" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b18cff"/>
+      <stop offset="0.55" stop-color="#3ee8e0"/>
+      <stop offset="1" stop-color="#d36bff"/>
+    </linearGradient>
+    <linearGradient id="dm-wave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3ee8e0"/>
+      <stop offset="1" stop-color="#54f5b5"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-12 256 268)">
+    <ellipse cx="256" cy="268" rx="232" ry="68" fill="none" stroke="url(#dm-ring)" stroke-width="10" opacity="0.55"/>
+  </g>
+  <path fill="url(#dm-bowl)" d="M146 112H306C402 112 454 176 454 256C454 336 402 400 306 400H182L210 332H302C352 332 386 300 386 256C386 212 352 180 302 180H196Z"/>
+  <path fill="url(#dm-stem)" d="M176 212H264L202 400H112Z"/>
+  <g fill="none" stroke="url(#dm-wave)" stroke-linecap="round" stroke-width="13">
+    <path d="M268 240A22 22 0 0 1 268 272"/>
+    <path d="M288 222A48 48 0 0 1 288 290"/>
+    <path d="M308 204A74 74 0 0 1 308 308"/>
+  </g>
+  <g transform="rotate(-12 256 268)">
+    <path d="M24 268A232 68 0 0 0 488 268" fill="none" stroke="url(#dm-ring)" stroke-width="10" stroke-linecap="round"/>
+  </g>
+</svg>
