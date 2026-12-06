@@ -34,6 +34,12 @@ function button(cta, extra = "") {
 }
 
 /* ---------- layout ---------- */
+// Link preview artwork from the DALI brand kit (brand/ui-kit/og). The date in the file name makes
+// WhatsApp, iMessage and other preview caches fetch new artwork; give new artwork a new date.
+const OG_WIDE = "/assets/og/dali-ai-systems-wide-20261206b.jpg";
+const OG_SQUARE = "/assets/og/dali-ai-systems-square-20261206b.jpg";
+const OG_ALT = "The DALI contactless D logo with six illustrative currency coins in orbit. Welcome to the New Age of Money.";
+
 function head({ title, description, path, jsonld = [], extraScripts = "" }) {
   const url = site.url + path;
   const ld = jsonld.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join("\n  ");
@@ -55,11 +61,21 @@ function head({ title, description, path, jsonld = [], extraScripts = "" }) {
   <meta property="og:url" content="${esc(url)}">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
-  <meta property="og:image" content="${site.url}/assets/og-image.png">
+  <meta property="og:image" content="${site.url}${OG_WIDE}">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="DALI AI Systems: Book & Pay, DALI PAY and DALI Intel">
+  <meta property="og:image:alt" content="${esc(OG_ALT)}">
+  <meta property="og:image" content="${site.url}${OG_SQUARE}">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="1200">
+  <meta property="og:image:alt" content="${esc(OG_ALT)}">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${esc(title)}">
+  <meta name="twitter:description" content="${esc(description)}">
+  <meta name="twitter:image" content="${site.url}${OG_WIDE}">
+  <meta name="twitter:image:alt" content="${esc(OG_ALT)}">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -450,8 +466,9 @@ function home() {
   const body = homeBody({ site, products, bySlug, productUrl, esc, icons, icon, button, statusChip, ecosystemMap }) + `
     <script type="application/json" id="legacy-anchors">${JSON.stringify(site.legacyAnchors)}</script>`;
   return page({
-    title: "DALI PAY | DALI AI Systems",
-    description: "DALI PAY is payments software built for the crypto and Solana era. Get paid with invoice card payments through Stripe and WhatsApp share links. Booking deposits are in Early Access and still run in test mode. Crypto payments are not available yet.",
+    // Owner supplied sharing title and description (branding directive, 6 Dec 2026).
+    title: "DALI PAY | Welcome to the New Age of Money",
+    description: "Discover the next generation of payments. DALI PAY is building a future where cryptocurrency, traditional money and everyday messaging platforms connect seamlessly. Crypto payments are not available yet. Experience our free interactive demo and be part of our journey.",
     path: "/",
     current: "/",
     extraScripts: '<script src="/assets/fx-home.js" defer></script>\n<script src="/assets/universe.js" defer></script>',

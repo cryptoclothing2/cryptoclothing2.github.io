@@ -51,6 +51,8 @@ const RULES = [
 
 // Exact phrases allowed even though a rule matches (keep this list short and reviewed).
 const ALLOW = [
+  // Owner supplied sharing description (branding directive, 6 Dec 2026). Exact text only.
+  "Discover the next generation of payments. DALI PAY is building a future where cryptocurrency, traditional money and everyday messaging platforms connect seamlessly. Crypto payments are not available yet. Experience our free interactive demo and be part of our journey.",
   // Owner supplied homepage supporting headline (web3 directive, 5 Dec 2026).
   "Intelligent software. Blockchain assisted payments. Seamless digital experiences.",
   "WhatsApp is a trademark of WhatsApp LLC. DALI is not affiliated with or endorsed by WhatsApp or Meta."
