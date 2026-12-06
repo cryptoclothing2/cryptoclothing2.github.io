@@ -20,4 +20,4 @@ export const icons = {
   mail: p(`<rect x="3" y="5.5" width="18" height="13" rx="2.5" ${s}/><path d="M3.5 7l8.5 6 8.5-6" ${s}/>`),
   spark: p(`<path d="M12 3l1.8 5.7L19.5 10.5l-5.7 1.8L12 18l-1.8-5.7L4.5 10.5l5.7-1.8z" ${s}/>`)
 };
-export const logo = `<svg class="logo-mark" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="lgm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ADEA8"/><stop offset=".55" stop-color="#7DACFF"/><stop offset="1" stop-color="#B7A0FF"/></linearGradient></defs><path d="M6 4h9.5C23 4 28 9.2 28 16s-5 12-12.5 12H6z" fill="none" stroke="url(#lgm)" stroke-width="2.4"/><circle cx="16" cy="16" r="3.2" fill="url(#lgm)"/><path d="M6 16h6.8" stroke="url(#lgm)" stroke-width="2.4"/></svg>`;
+export const logo = `<img class="logo-mark" src="/assets/dali-mark.svg" width="34" height="34" alt="" aria-hidden="true">`;

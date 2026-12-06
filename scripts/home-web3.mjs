@@ -62,7 +62,7 @@ function heroVisual() {
   return `<div class="hv hv-money" aria-hidden="true">
         ${heroNetwork()}
         <div class="hv-paycard dds-glass dds-glass-edge">
-          <p class="hv-pay-top"><span class="hv-pay-mark">D</span><span>DALI PAY</span>${status("illustrative", "Illustrative")}</p>
+          <p class="hv-pay-top"><img class="hv-pay-mark dds-mark" src="/assets/dali-mark.svg" alt="" aria-hidden="true"><span>DALI PAY</span>${status("illustrative", "Illustrative")}</p>
           <p class="hv-pay-kicker">Payment Request</p>
           <p class="hv-pay-amount num">&pound;180.00</p>
           <p class="hv-pay-method">Card Payment Through Stripe</p>
@@ -74,9 +74,11 @@ function heroVisual() {
         </div>
         <div class="hv-orbit hv-orbit-lg">
           <span class="hv-slot hv-s0">${coin("sol", "SOL", " hv-coin hv-coin-xl")}</span>
-          <span class="hv-slot hv-s1">${coin("btc", "&#8383;", " hv-coin hv-coin-lg")}</span>
-          <span class="hv-slot hv-s2">${coin("eth", "&#926;", " hv-coin hv-coin-lg")}</span>
-          <span class="hv-slot hv-s3">${coin("gbp", "&pound;", " hv-coin hv-coin-xl")}</span>
+          <span class="hv-slot hv-s1">${coin("eth", "&#926;", " hv-coin hv-coin-lg")}</span>
+          <span class="hv-slot hv-s2">${coin("gbp", "&pound;", " hv-coin hv-coin-xl")}</span>
+          <span class="hv-slot hv-s3">${coin("btc", "&#8383;", " hv-coin hv-coin-lg")}</span>
+          <span class="hv-slot hv-s4">${coin("eur", "&euro;", " hv-coin hv-coin-lg")}</span>
+          <span class="hv-slot hv-s5">${coin("usd", "$", " hv-coin hv-coin-lg")}</span>
         </div>
       </div>`;
 }
@@ -95,7 +97,7 @@ function chatDemo() {
           <p class="cd-top"><span class="cd-avatar">S</span><span><strong>Sam</strong><span>Group chat</span></span>${status("illustrative", "Illustrative")}</p>
           <p class="cd-bubble cd-in cd-b0">Can you send your share for the tickets?</p>
           <div class="cd-card cd-b1">
-            <p class="cd-card-top"><span class="cd-mark">D</span> DALI PAY request</p>
+            <p class="cd-card-top"><img class="cd-mark dds-mark" src="/assets/dali-mark.svg" alt="" aria-hidden="true"> DALI PAY request</p>
             <p class="cd-amount num">£25.00</p>
             <p class="cd-meta"><span>To Sam</span><span>Network: Solana</span></p>
           </div>
@@ -230,7 +232,7 @@ export function homeBody({ site, products, bySlug, productUrl, esc, icons, icon,
         </div>
         <div class="w3-pay-visual dds-reveal" aria-hidden="true">
           <div class="pv-card dds-glass">
-            <p class="pv-top"><span class="pv-mark">D</span><span>DALI PAY</span>${status("illustrative", "Illustrative")}</p>
+            <p class="pv-top"><img class="pv-mark dds-mark" src="/assets/dali-mark.svg" alt="" aria-hidden="true"><span>DALI PAY</span>${status("illustrative", "Illustrative")}</p>
             <p class="pv-label">Payment request</p>
             <p class="pv-amount num">£180.00</p>
             <p class="pv-for">Website design deposit</p>

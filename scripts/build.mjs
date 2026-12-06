@@ -61,6 +61,8 @@ function head({ title, description, path, jsonld = [], extraScripts = "" }) {
   <meta property="og:image:alt" content="DALI AI Systems: Book & Pay, DALI PAY and DALI Intel">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preload" href="/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css">
@@ -302,7 +304,7 @@ function phoneMock() {
   return `<div class="phone" aria-hidden="true">
           <div class="phone-notch"></div>
           <div class="phone-screen">
-            <p class="ph-brand"><span class="ph-logo">D</span> DALI <span>BOOK &amp; PAY</span></p>
+            <p class="ph-brand"><img class="ph-logo dds-mark" src="/assets/dali-mark.svg" alt="" aria-hidden="true"> DALI <span>BOOK &amp; PAY</span></p>
             <div class="ph-card ph-hero">
               <p class="ph-eyebrow">Book online</p>
               <p class="ph-title">Studio Nine Hair</p>
@@ -454,7 +456,7 @@ function home() {
     extraScripts: '<script src="/assets/fx-home.js" defer></script>',
     body,
     jsonld: [
-      { "@context": "https://schema.org", "@type": "Organization", name: "DALI AI Systems", url: site.url, email: site.email, logo: `${site.url}/favicon.svg`, address: { "@type": "PostalAddress", addressLocality: "Oxford", addressCountry: "GB" } },
+      { "@context": "https://schema.org", "@type": "Organization", name: "DALI AI Systems", url: site.url, email: site.email, logo: `${site.url}/assets/icon-512.png`, address: { "@type": "PostalAddress", addressLocality: "Oxford", addressCountry: "GB" } },
       { "@context": "https://schema.org", "@type": "WebSite", name: "DALI AI Systems", url: site.url }
     ]
   });
