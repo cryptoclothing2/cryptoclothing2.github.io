@@ -3,3 +3,4 @@
 set -e
 node scripts/build.mjs --check
 node scripts/content-check.mjs
+node scripts/web3-check.mjs
