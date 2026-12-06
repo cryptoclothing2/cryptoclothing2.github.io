@@ -27,13 +27,17 @@
   <link rel="stylesheet" href="/assets/site.css">
   <link rel="stylesheet" href="/assets/dali-design-system.css">
   <link rel="stylesheet" href="/assets/web3.css">
+  <link rel="stylesheet" href="/assets/ui-kit/tokens.css">
+  <link rel="stylesheet" href="/assets/dali-brand-tokens.css">
+  <link rel="stylesheet" href="/assets/dali-universe.css">
   <link rel="stylesheet" href="/assets/generated.css">
   <script src="/assets/site.js" defer></script>
   <script src="/assets/fx-home.js" defer></script>
+<script src="/assets/universe.js" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"DALI AI Systems","url":"https://www.dali-ai.co.uk","email":"Support@dali-ai.co.uk","logo":"https://www.dali-ai.co.uk/favicon.svg","address":{"@type":"PostalAddress","addressLocality":"Oxford","addressCountry":"GB"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"DALI AI Systems","url":"https://www.dali-ai.co.uk"}</script>
 </head>
-<body>
+<body class="dk-app">
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
@@ -42,12 +46,12 @@
         <ul class="nav-list"><li><a href="/products/dali-pay/">DALI PAY</a></li><li><a href="/products/book-and-pay/">Book &amp; Pay</a></li><li><a href="/products/">Products</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/company/">Company</a></li></ul>
       </nav>
       <div class="header-actions">
-        <a class="btn btn-primary btn-sm header-cta" href="https://pay.dali-ai.co.uk/register" rel="noopener"><span>Join Early Access</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn btn-primary btn-sm header-cta" href="https://pay.dali-ai.co.uk/demo" rel="noopener"><span>Try The Free Demo</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <details class="menu">
           <summary aria-label="Open menu"><span class="menu-bars" aria-hidden="true"></span><span class="menu-label">Menu</span></summary>
           <div class="menu-panel">
             <ul><li><a href="/products/dali-pay/">DALI PAY</a></li><li><a href="/products/book-and-pay/">Book &amp; Pay</a></li><li><a href="/products/">Products</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/company/">Company</a></li></ul>
-            <a class="btn btn-primary btn-block" href="https://pay.dali-ai.co.uk/register" rel="noopener"><span>Join Early Access</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="btn btn-primary btn-block" href="https://pay.dali-ai.co.uk/demo" rel="noopener"><span>Try The Free Demo</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           </div>
         </details>
       </div>
@@ -66,99 +70,157 @@
         </div>
         <p class="w3-lead w3-hero-lead">Share a payment link in WhatsApp and take invoice card payments through Stripe, for the approved business. Booking deposits are in Early Access and still run in test mode.</p>
         <figure class="w3-hero-visual">
-          <div class="hv-stage"><div class="hv hv-money" aria-hidden="true">
-        <svg class="hn" viewBox="0 0 600 560" role="presentation" aria-hidden="true" focusable="false">
-      <defs>
-        <radialGradient id="hn-core" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#2ee6d6" stop-opacity=".55"/><stop offset=".55" stop-color="#9b5cff" stop-opacity=".22"/><stop offset="1" stop-color="#9b5cff" stop-opacity="0"/></radialGradient>
-        <linearGradient id="hn-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b18cff"/><stop offset=".6" stop-color="#3ee8e0"/><stop offset="1" stop-color="#54f5b5"/></linearGradient>
-      </defs>
-      <path class="hn-meshline" d="M150 90 L440 520 M460 60 L140 520 M560 280 L40 280 M440 520 L220 180 M140 520 L390 190 M40 280 L400 380 M220 180 L200 380 M390 190 L150 90 M400 380 L460 60 M200 380 L560 280"/>
-      <circle class="hn-mesh hn-m0" cx="150" cy="90" r="2.2"/><circle class="hn-mesh hn-m1" cx="460" cy="60" r="2.2"/><circle class="hn-mesh hn-m2" cx="560" cy="280" r="2.2"/><circle class="hn-mesh hn-m3" cx="440" cy="520" r="2.2"/><circle class="hn-mesh hn-m0" cx="140" cy="520" r="2.2"/><circle class="hn-mesh hn-m1" cx="40" cy="280" r="2.2"/><circle class="hn-mesh hn-m2" cx="220" cy="180" r="2.2"/><circle class="hn-mesh hn-m3" cx="390" cy="190" r="2.2"/><circle class="hn-mesh hn-m0" cx="400" cy="380" r="2.2"/><circle class="hn-mesh hn-m1" cx="200" cy="380" r="2.2"/>
-      <ellipse class="hn-orbit" cx="300" cy="280" rx="236" ry="226"/>
-      <ellipse class="hn-orbit hn-orbit-2" cx="300" cy="280" rx="150" ry="144"/>
-      <path class="hn-ring" d="M300 64 L516 170 M516 170 L516 398 M516 398 L300 500 M300 500 L84 398 M84 398 L84 170 M84 170 L300 64"/>
-      
-      <path id="hn-p-ai" class="hn-link hn-lav" d="M300 280 Q261.1 172.0 300 64"/>
-      <path class="hn-flow hn-lav hn-d0" d="M300 280 Q261.1 172.0 300 64"/>
-      <circle class="hn-pulse hn-lav" r="4"><animateMotion dur="3.20s" begin="0.0s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#hn-p-ai"/></animateMotion></circle>
-      <path id="hn-p-msg" class="hn-link hn-tur" d="M300 280 Q388.2 186.1 516 170"/>
-      <path class="hn-flow hn-tur hn-d1" d="M300 280 Q388.2 186.1 516 170"/>
-      <circle class="hn-pulse hn-tur" r="4"><animateMotion dur="3.65s" begin="0.6s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#hn-p-msg"/></animateMotion></circle>
-      <path id="hn-p-pay" class="hn-link hn-mint" d="M300 280 Q429.2 300.1 516 398"/>
-      <path class="hn-flow hn-mint hn-d2" d="M300 280 Q429.2 300.1 516 398"/>
-      <circle class="hn-pulse hn-mint" r="4"><animateMotion dur="4.10s" begin="1.2s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#hn-p-pay"/></animateMotion></circle>
-      <path id="hn-p-chain" class="hn-link hn-vio" d="M300 280 Q339.6 390.0 300 500"/>
-      <path class="hn-flow hn-vio hn-d3" d="M300 280 Q339.6 390.0 300 500"/>
-      <circle class="hn-pulse hn-vio" r="4"><animateMotion dur="4.55s" begin="1.8s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#hn-p-chain"/></animateMotion></circle>
-      <path id="hn-p-wallet" class="hn-link hn-blue" d="M300 280 Q213.2 377.9 84 398"/>
-      <path class="hn-flow hn-blue hn-d4" d="M300 280 Q213.2 377.9 84 398"/>
-      <circle class="hn-pulse hn-blue" r="4"><animateMotion dur="5.00s" begin="2.4s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#hn-p-wallet"/></animateMotion></circle>
-      <path id="hn-p-id" class="hn-link hn-lav" d="M300 280 Q172.2 263.9 84 170"/>
-      <path class="hn-flow hn-lav hn-d5" d="M300 280 Q172.2 263.9 84 170"/>
-      <circle class="hn-pulse hn-lav" r="4"><animateMotion dur="5.45s" begin="3.0s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#hn-p-id"/></animateMotion></circle>
-      
-      <g class="hn-node hn-lav">
-        <circle class="hn-halo hn-d0" cx="300" cy="64" r="22"/>
-        <circle class="hn-dot" cx="300" cy="64" r="9"/>
-        <text class="hn-label" x="300" y="40" text-anchor="middle">Intelligent Software</text>
-      </g>
-      <g class="hn-node hn-tur">
-        <circle class="hn-halo hn-d1" cx="516" cy="170" r="22"/>
-        <circle class="hn-dot" cx="516" cy="170" r="9"/>
-        <text class="hn-label" x="516" y="146" text-anchor="middle">Messaging</text>
-      </g>
-      <g class="hn-node hn-mint">
-        <circle class="hn-halo hn-d2" cx="516" cy="398" r="22"/>
-        <circle class="hn-dot" cx="516" cy="398" r="9"/>
-        <text class="hn-label" x="516" y="436" text-anchor="middle">Card Payments</text>
-      </g>
-      <g class="hn-node hn-vio">
-        <circle class="hn-halo hn-d3" cx="300" cy="500" r="22"/>
-        <circle class="hn-dot" cx="300" cy="500" r="9"/>
-        <text class="hn-label" x="300" y="538" text-anchor="middle">Blockchain</text>
-      </g>
-      <g class="hn-node hn-blue">
-        <circle class="hn-halo hn-d4" cx="84" cy="398" r="22"/>
-        <circle class="hn-dot" cx="84" cy="398" r="9"/>
-        <text class="hn-label" x="84" y="436" text-anchor="middle">Digital Wallets</text>
-      </g>
-      <g class="hn-node hn-lav">
-        <circle class="hn-halo hn-d5" cx="84" cy="170" r="22"/>
-        <circle class="hn-dot" cx="84" cy="170" r="9"/>
-        <text class="hn-label" x="84" y="146" text-anchor="middle">Verification</text>
-      </g>
-      <circle cx="300" cy="280" r="120" fill="url(#hn-core)"/>
-    </svg>
-        <div class="hv-paycard dds-glass dds-glass-edge">
-          <p class="hv-pay-top"><span class="hv-pay-mark">D</span><span>DALI PAY</span><span class="dds-status dds-status-illustrative">Illustrative</span></p>
-          <p class="hv-pay-kicker">Payment Request</p>
-          <p class="hv-pay-amount num">&pound;180.00</p>
-          <p class="hv-pay-method">Card Payment Through Stripe</p>
-          <ol class="hv-pay-steps">
-            <li><span>01</span><span>Share A Payment Link</span></li>
-            <li><span>02</span><span>Customer Pays By Card</span></li>
-            <li class="is-done"><span>03</span><span>Marked Paid When Stripe Confirms</span></li>
-          </ol>
-        </div>
-        <div class="hv-orbit hv-orbit-lg">
-          <span class="hv-slot hv-s0"><span class="dds-coin dds-coin-sol hv-coin hv-coin-xl" aria-hidden="true"><span>SOL</span></span></span>
-          <span class="hv-slot hv-s1"><span class="dds-coin dds-coin-btc hv-coin hv-coin-lg" aria-hidden="true"><span>&#8383;</span></span></span>
-          <span class="hv-slot hv-s2"><span class="dds-coin dds-coin-eth hv-coin hv-coin-lg" aria-hidden="true"><span>&#926;</span></span></span>
-          <span class="hv-slot hv-s3"><span class="dds-coin dds-coin-gbp hv-coin hv-coin-xl" aria-hidden="true"><span>&pound;</span></span></span>
-        </div>
+          <div class="hv-stage hv-stage-universe"><div class="hv hv-universe">
+        <div class="dali-universe-wrap" data-testid="dali-universe">
+      <div class="dali-universe" style="height:460px;--u:900px" data-universe-stage>
+        <div class="dali-universe-glow" aria-hidden="true"></div>
+        <div class="dali-stage">
+          <div class="dali-plane" aria-hidden="true">
+            <span class="dali-trail" style="--r:0.30"></span>
+            <span class="dali-trail is-outer" style="--r:0.41"></span>
+          </div>
+          <div class="dali-centre"><img src="/assets/dali-symbol.svg?v=2026-12-06" width="180" height="120" alt="" aria-hidden="true"></div>
+          <div class="dali-plane"><div class="dali-orbit" style="--r:0.3;--dur:26s;--phase:0deg;--delay:0s" data-coin-orbit="gbp">
+        <div class="dali-arm"><div class="dali-level">
+          <button type="button" class="dali-coin-button" data-coin-code="GBP" aria-label="British Pound: An illustrative symbol. No prices or rates are shown.">
+            <span class="dali-coin dds-coin dds-coin-gbp" style="width:64px;height:64px;--glow:rgba(63,107,255,.55)" data-coin="gbp">
+      <span class="dali-coin-shadow"></span>
+      <span class="dali-coin-body" style="background:radial-gradient(circle at 32% 28%, #f4f7ff, #8d9bc4 70%);box-shadow:inset 0 0 0 5px #2f6bff, inset 0 -6px 12px rgba(0,0,0,.35)"><span class="dali-coin-edge"></span></span>
+      <span class="dali-coin-symbol" data-testid="coin-symbol-GBP"><svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="70" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="58" fill="#0b1a52" stroke="rgba(0,0,0,.25)" stroke-width="1">£</text></svg>
+        <i data-mark="top" class="dali-mark" style="left:50%;top:8%"></i>
+        <i data-mark="bottom" class="dali-mark" style="left:50%;top:92%"></i>
+        <i data-mark="left" class="dali-mark" style="left:8%;top:50%"></i>
+        <i data-mark="right" class="dali-mark" style="left:92%;top:50%"></i>
+      </span>
+      <span class="dali-coin-light"></span>
+    </span>
+          </button>
+        </div></div>
+      </div><div class="dali-orbit" style="--r:0.3;--dur:26s;--phase:120deg;--delay:-8.666666666666666s" data-coin-orbit="btc">
+        <div class="dali-arm"><div class="dali-level">
+          <button type="button" class="dali-coin-button" data-coin-code="BTC" aria-label="Bitcoin: An illustrative symbol. Crypto payments are not available yet.">
+            <span class="dali-coin dds-coin dds-coin-btc" style="width:70px;height:70px;--glow:rgba(255,176,32,.55)" data-coin="btc">
+      <span class="dali-coin-shadow"></span>
+      <span class="dali-coin-body" style="background:radial-gradient(circle at 32% 28%, #ffe27a, #c27a00 70%);box-shadow:inset 0 0 0 5px #8a5200, inset 0 -6px 12px rgba(0,0,0,.35)"><span class="dali-coin-edge"></span></span>
+      <span class="dali-coin-symbol" data-testid="coin-symbol-BTC"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#fff6d8" stroke="#9a5a00" stroke-width="1.5"><rect x="40" y="16" width="6" height="12" rx="2"/><rect x="52" y="16" width="6" height="12" rx="2"/><rect x="40" y="72" width="6" height="12" rx="2"/><rect x="52" y="72" width="6" height="12" rx="2"/></g><text x="50" y="72" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="58" fill="#fff6d8" stroke="#9a5a00" stroke-width="1.5">B</text></svg>
+        <i data-mark="top" class="dali-mark" style="left:50%;top:8%"></i>
+        <i data-mark="bottom" class="dali-mark" style="left:50%;top:92%"></i>
+        <i data-mark="left" class="dali-mark" style="left:8%;top:50%"></i>
+        <i data-mark="right" class="dali-mark" style="left:92%;top:50%"></i>
+      </span>
+      <span class="dali-coin-light"></span>
+    </span>
+          </button>
+        </div></div>
+      </div><div class="dali-orbit" style="--r:0.3;--dur:26s;--phase:240deg;--delay:-17.333333333333332s" data-coin-orbit="eth">
+        <div class="dali-arm"><div class="dali-level">
+          <button type="button" class="dali-coin-button" data-coin-code="ETH" aria-label="Ethereum: An illustrative symbol. Crypto payments are not available yet.">
+            <span class="dali-coin dds-coin dds-coin-eth" style="width:64px;height:64px;--glow:rgba(122,108,255,.55)" data-coin="eth">
+      <span class="dali-coin-shadow"></span>
+      <span class="dali-coin-body" style="background:radial-gradient(circle at 32% 28%, #eef1ff, #6f78c9 70%);box-shadow:inset 0 0 0 5px #3d3f9e, inset 0 -6px 12px rgba(0,0,0,.35)"><span class="dali-coin-edge"></span></span>
+      <span class="dali-coin-symbol" data-testid="coin-symbol-ETH"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,14 28,52 50,63 72,52" fill="#5d63c9"/><polygon points="50,14 50,63 72,52" fill="#8f7bff"/><polygon points="50,68 28,56 50,88 72,56" fill="#4a4fb0"/><polygon points="50,68 50,88 72,56" fill="#a48bff"/></svg>
+        <i data-mark="top" class="dali-mark" style="left:50%;top:8%"></i>
+        <i data-mark="bottom" class="dali-mark" style="left:50%;top:92%"></i>
+        <i data-mark="left" class="dali-mark" style="left:8%;top:50%"></i>
+        <i data-mark="right" class="dali-mark" style="left:92%;top:50%"></i>
+      </span>
+      <span class="dali-coin-light"></span>
+    </span>
+          </button>
+        </div></div>
+      </div><div class="dali-orbit" style="--r:0.41;--dur:38s;--phase:60deg;--delay:-6.333333333333333s" data-coin-orbit="sol">
+        <div class="dali-arm"><div class="dali-level">
+          <button type="button" class="dali-coin-button" data-coin-code="SOL" aria-label="Solana: An illustrative symbol. Crypto payments are not available yet.">
+            <span class="dali-coin dds-coin dds-coin-sol" style="width:70px;height:70px;--glow:rgba(47,243,255,.5)" data-coin="sol">
+      <span class="dali-coin-shadow"></span>
+      <span class="dali-coin-body" style="background:radial-gradient(circle at 32% 28%, #2a1b5c, #0b0a22 70%);box-shadow:inset 0 0 0 5px #7c3dff, inset 0 -6px 12px rgba(0,0,0,.35)"><span class="dali-coin-edge"></span></span>
+      <span class="dali-coin-symbol" data-testid="coin-symbol-SOL"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="solg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#9945ff"/><stop offset=".5" stop-color="#5a8bff"/><stop offset="1" stop-color="#14f1a5"/></linearGradient></defs><polygon points="32,28 80,28 68,40 20,40" fill="url(#solg)"/><polygon points="20,44 68,44 80,56 32,56" fill="url(#solg)"/><polygon points="32,60 80,60 68,72 20,72" fill="url(#solg)"/></svg>
+        <i data-mark="top" class="dali-mark" style="left:50%;top:8%"></i>
+        <i data-mark="bottom" class="dali-mark" style="left:50%;top:92%"></i>
+        <i data-mark="left" class="dali-mark" style="left:8%;top:50%"></i>
+        <i data-mark="right" class="dali-mark" style="left:92%;top:50%"></i>
+      </span>
+      <span class="dali-coin-light"></span>
+    </span>
+          </button>
+        </div></div>
+      </div><div class="dali-orbit" style="--r:0.41;--dur:38s;--phase:180deg;--delay:-19s" data-coin-orbit="eur">
+        <div class="dali-arm"><div class="dali-level">
+          <button type="button" class="dali-coin-button" data-coin-code="EUR" aria-label="Euro: An illustrative symbol. No prices or rates are shown.">
+            <span class="dali-coin dds-coin dds-coin-eur" style="width:60px;height:60px;--glow:rgba(90,130,255,.5)" data-coin="eur">
+      <span class="dali-coin-shadow"></span>
+      <span class="dali-coin-body" style="background:radial-gradient(circle at 32% 28%, #e9eefc, #3557c9 70%);box-shadow:inset 0 0 0 4px #d6a93a, inset 0 -6px 12px rgba(0,0,0,.35)"><span class="dali-coin-edge"></span></span>
+      <span class="dali-coin-symbol" data-testid="coin-symbol-EUR"><svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="70" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="58" fill="#fff5d6" stroke="rgba(0,0,0,.25)" stroke-width="1">€</text></svg>
+        <i data-mark="top" class="dali-mark" style="left:50%;top:8%"></i>
+        <i data-mark="bottom" class="dali-mark" style="left:50%;top:92%"></i>
+        <i data-mark="left" class="dali-mark" style="left:8%;top:50%"></i>
+        <i data-mark="right" class="dali-mark" style="left:92%;top:50%"></i>
+      </span>
+      <span class="dali-coin-light"></span>
+    </span>
+          </button>
+        </div></div>
+      </div><div class="dali-orbit" style="--r:0.41;--dur:38s;--phase:300deg;--delay:-31.666666666666668s" data-coin-orbit="usd">
+        <div class="dali-arm"><div class="dali-level">
+          <button type="button" class="dali-coin-button" data-coin-code="USD" aria-label="US Dollar: An illustrative symbol. No prices or rates are shown.">
+            <span class="dali-coin dds-coin dds-coin-usd" style="width:60px;height:60px;--glow:rgba(16,201,143,.5)" data-coin="usd">
+      <span class="dali-coin-shadow"></span>
+      <span class="dali-coin-body" style="background:radial-gradient(circle at 32% 28%, #b9f3d6, #0f7a4d 70%);box-shadow:inset 0 0 0 4px #c9b45a, inset 0 -6px 12px rgba(0,0,0,.35)"><span class="dali-coin-edge"></span></span>
+      <span class="dali-coin-symbol" data-testid="coin-symbol-USD"><svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="70" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="58" fill="#f2fff8" stroke="rgba(0,0,0,.25)" stroke-width="1">$</text></svg>
+        <i data-mark="top" class="dali-mark" style="left:50%;top:8%"></i>
+        <i data-mark="bottom" class="dali-mark" style="left:50%;top:92%"></i>
+        <i data-mark="left" class="dali-mark" style="left:8%;top:50%"></i>
+        <i data-mark="right" class="dali-mark" style="left:92%;top:50%"></i>
+      </span>
+      <span class="dali-coin-light"></span>
+    </span>
+          </button>
+        </div></div>
       </div></div>
-          <figcaption class="w3-caption">Illustrative payment card and coin marks. Coin symbols are original DALI illustrations.</figcaption>
+        </div>
+      </div>
+      <div class="dali-coin-info" aria-live="polite" data-testid="coin-info">Coin symbols are original DALI illustrations. No prices or rates are shown. Crypto payments are not available yet.</div>
+    </div>
+      </div></div>
+          <figcaption class="w3-caption">The DALI symbol with six illustrative currency coins. Coin symbols are original DALI illustrations. No prices or rates are shown.</figcaption>
         </figure>
         <div class="w3-hero-more">
           <div class="actions">
-            <a class="btn btn-primary dds-btn dds-btn-primary" href="https://pay.dali-ai.co.uk" rel="noopener"><span>Open DALI PAY</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-            <a class="btn btn-secondary dds-btn dds-btn-glass" href="/products/dali-pay/"><span>Explore DALI PAY</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="btn btn-primary dds-btn dds-btn-primary" href="https://pay.dali-ai.co.uk/demo" rel="noopener"><span>Try The Free Demo</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="btn btn-secondary dds-btn dds-btn-glass" href="https://pay.dali-ai.co.uk/app" rel="noopener"><span>Open DALI PAY</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="btn btn-ghost" href="/products/dali-pay/"><span>Explore DALI PAY</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           </div>
+          <p class="fine w3-hero-demo-note">The free demo is the DALI PAY app with a simulated £5,000,000 Demo Account. No sign up, card or payment needed.</p>
           <ul class="w3-hero-status" aria-label="Where things stand today">
             <li><span class="dds-status dds-status-now">Available Now</span><span>Invoice card payments through Stripe and WhatsApp share links</span></li>
             <li><span class="dds-status dds-status-dev">Early Access</span><span>Booking deposits, in test mode</span></li>
           </ul>
         </div>
+      </div>
+    </section>
+
+    <section class="section w3-story" id="from-a-conversation" aria-labelledby="story-h">
+      <div class="wrap">
+        <div class="w3-head dds-reveal">
+          <p class="dds-eyebrow">What We Are Building</p>
+          <h2 id="story-h">Send And Request Crypto <span class="dds-gradient-text">From A Conversation</span></h2>
+          <p class="w3-lead">DALI PAY is building send and request for crypto from conversations, starting with Solana. It is being built for WhatsApp, Telegram and Microsoft Teams. Crypto payments are not available yet, so you can try how it is designed to work as a simulated demo.</p>
+        </div>
+        <ol class="w3-cards w3-cards-4">
+          <li class="w3-card dds-glass dds-reveal"><span class="w3-ico w3-ico-tur"><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5h16v10H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 9.5h8M8 12.5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>1. Conversation</h3><p>Start a send or a request from the chat you are already in.</p><span class="dds-status dds-status-illustrative">Simulated In The Demo</span></li>
+          <li class="w3-card dds-glass dds-reveal"><span class="w3-ico w3-ico-lav"><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>2. Review</h3><p>Check the recipient and the exact amount before anything happens.</p><span class="dds-status dds-status-illustrative">Simulated In The Demo</span></li>
+          <li class="w3-card dds-glass dds-reveal"><span class="w3-ico w3-ico-vio"><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 4.5 5.8v5.6c0 4.6 3.1 8.3 7.5 9.8 4.4-1.5 7.5-5.2 7.5-9.8V5.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 12l2.4 2.4 4.6-4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>3. Approve Securely</h3><p>Approve on your own device with a passkey. DALI PAY never asks for a password in chat.</p><span class="dds-status dds-status-illustrative">Simulated In The Demo</span></li>
+          <li class="w3-card dds-glass dds-reveal"><span class="w3-ico w3-ico-mint"><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>4. Outcome</h3><p>See the result and a receipt in the conversation.</p><span class="dds-status dds-status-illustrative">Simulated In The Demo</span></li>
+        </ol>
+        <ul class="w3-cards w3-cards-3 w3-story-status">
+          <li class="w3-card dds-glass dds-reveal"><span class="dds-status dds-status-now">Works Today</span><p>Invoice card payments through Stripe for the approved business, and WhatsApp share links for payment requests.</p></li>
+          <li class="w3-card dds-glass dds-reveal"><span class="dds-status dds-status-illustrative">Simulated In The Demo</span><p>The £5,000,000 Demo Account, the conversations, Solana sends and requests, secure approval and receipts.</p></li>
+          <li class="w3-card dds-glass dds-reveal"><span class="dds-status dds-status-dev">Being Built</span><p>Send and request crypto from conversations, starting with Solana. Ethereum and Bitcoin are being explored.</p></li>
+        </ul>
+        <div class="actions">
+          <a class="btn btn-primary dds-btn dds-btn-primary" href="https://pay.dali-ai.co.uk/demo" rel="noopener"><span>Try The Free Demo</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+        <p class="fine">WhatsApp, Telegram and Microsoft Teams are trademarks of their owners. DALI is independent of WhatsApp, Meta, Telegram and Microsoft and has no partnership with them. Solana, Ethereum and Bitcoin names identify those technologies only.</p>
       </div>
     </section>
 
@@ -203,19 +265,19 @@
           <p class="w3-body">Create a payment request, share the link in WhatsApp and follow it to confirmed receipt with LiveTrack. Business invoicing is in Early Access, and DALI PAY installs from the web on phones and computers.</p>
           <ul class="w3-checks">
             <li><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Card Payments Through Stripe.</strong> A payment is only marked paid when Stripe confirms it.</span></li>
-            <li><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Shareable Requests.</strong> Share a payment link in WhatsApp or email. Telegram and Microsoft Teams are Available After Approval.</span></li>
+            <li><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Shareable Requests.</strong> Share a payment link in WhatsApp or email. DALI PAY is being built for Telegram and Microsoft Teams too.</span></li>
             <li><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Install From The Web.</strong> Add it to your home screen without an app store.</span></li>
           </ul>
           <div class="actions">
             <a class="btn btn-primary dds-btn dds-btn-primary" href="/products/dali-pay/"><span>Explore DALI PAY</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             <a class="btn btn-secondary dds-btn dds-btn-glass" href="/products/dali-pay/#install"><span>Install DALI PAY</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-            <a class="btn btn-ghost" href="https://pay.dali-ai.co.uk/demo" rel="noopener"><span>Try The Demo</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="btn btn-ghost" href="https://pay.dali-ai.co.uk/demo" rel="noopener"><span>Try The Free Demo</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           </div>
           <p class="fine">DALI PAY is not a bank and does not hold customer funds. Card payments are processed by Stripe.</p>
         </div>
         <div class="w3-pay-visual dds-reveal" aria-hidden="true">
           <div class="pv-card dds-glass">
-            <p class="pv-top"><span class="pv-mark">D</span><span>DALI PAY</span><span class="dds-status dds-status-illustrative">Illustrative</span></p>
+            <p class="pv-top"><img class="pv-mark dds-mark" src="/assets/dali-symbol-small.svg?v=2026-12-06" alt="" aria-hidden="true"><span>DALI PAY</span><span class="dds-status dds-status-illustrative">Illustrative</span></p>
             <p class="pv-label">Payment request</p>
             <p class="pv-amount num">£180.00</p>
             <p class="pv-for">Website design deposit</p>
@@ -281,7 +343,7 @@
           <p class="cd-top"><span class="cd-avatar">S</span><span><strong>Sam</strong><span>Group chat</span></span><span class="dds-status dds-status-illustrative">Illustrative</span></p>
           <p class="cd-bubble cd-in cd-b0">Can you send your share for the tickets?</p>
           <div class="cd-card cd-b1">
-            <p class="cd-card-top"><span class="cd-mark">D</span> DALI PAY request</p>
+            <p class="cd-card-top"><img class="cd-mark dds-mark" src="/assets/dali-symbol-small.svg?v=2026-12-06" alt="" aria-hidden="true"> DALI PAY request</p>
             <p class="cd-amount num">£25.00</p>
             <p class="cd-meta"><span>To Sam</span><span>Network: Solana</span></p>
           </div>
@@ -454,6 +516,24 @@
       </div>
     </section>
 
+    <section class="section w3-build" id="build-with-us" aria-labelledby="bwu-h">
+      <div class="wrap">
+        <div class="w3-cta dds-glass dds-glass-edge dds-reveal">
+          <div class="w3-cta-glow" aria-hidden="true"></div>
+          <div>
+            <p class="dds-eyebrow">Build With Us</p>
+            <h2 id="bwu-h">Come Try What We&rsquo;re Building</h2>
+            <p>If you can see DALI PAY working for your customers, your community or your business, we&rsquo;d love to hear from you. We&rsquo;re looking for people who can help us take the next step, whether that&rsquo;s through feedback, a pilot, a partnership or funding. Come see where we&rsquo;re going and tell us what we could build together.</p>
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary dds-btn dds-btn-primary" href="https://pay.dali-ai.co.uk/contact?topic=build-with-us" rel="noopener"><span>Build With Us</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="btn btn-secondary dds-btn dds-btn-glass" href="https://pay.dali-ai.co.uk/demo" rel="noopener"><span>Try The Free Demo</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="btn btn-ghost" href="mailto:Support@dali-ai.co.uk?subject=Build%20With%20Us">Email Us</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="get-started" aria-labelledby="start-h">
       <span id="plans" class="anchor" aria-hidden="true"></span>
       <div class="wrap">
@@ -462,12 +542,12 @@
           <div>
             <p class="dds-eyebrow">Get Started</p>
             <h2 id="start-h">Start With DALI PAY Today</h2>
-            <p>Create a free DALI PAY account, join DALI Book &amp; Pay Early Access or try DALI Intel. Questions or partnership ideas? Email <a href="mailto:Support@dali-ai.co.uk">Support@dali-ai.co.uk</a>. We use your email address only to reply.</p>
+            <p>Try the free demo, create a free DALI PAY account, join DALI Book &amp; Pay Early Access or <a href="https://app.dali-ai.co.uk/" rel="noopener">try DALI Intel</a>. Questions or partnership ideas? Email <a href="mailto:Support@dali-ai.co.uk">Support@dali-ai.co.uk</a>. We use your email address only to reply.</p>
           </div>
           <div class="actions">
-            <a class="btn btn-primary dds-btn dds-btn-primary" href="https://pay.dali-ai.co.uk/" rel="noopener"><span>Open DALI PAY</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-            <a class="btn btn-secondary dds-btn dds-btn-glass" href="https://pay.dali-ai.co.uk/register" rel="noopener"><span>Join Early Access</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-            <a class="btn btn-ghost" href="https://app.dali-ai.co.uk/" rel="noopener"><span>Try DALI Intel</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="btn btn-primary dds-btn dds-btn-primary" href="https://pay.dali-ai.co.uk/demo" rel="noopener"><span>Try The Free Demo</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="btn btn-secondary dds-btn dds-btn-glass" href="https://pay.dali-ai.co.uk/app" rel="noopener"><span>Open DALI PAY</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="btn btn-ghost" href="https://pay.dali-ai.co.uk/register" rel="noopener"><span>Join Early Access</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           </div>
         </div>
       </div>
@@ -481,7 +561,7 @@
         <a class="brand" href="/"><img class="logo-mark" src="/assets/dali-symbol.svg?v=2026-12-06" width="45" height="30" alt="" aria-hidden="true"><span class="brand-text">DALI <span>AI SYSTEMS</span></span></a>
         <p>Payment and business software, built in Oxford. Home of DALI PAY.</p>
         <p><a href="mailto:Support@dali-ai.co.uk">Support@dali-ai.co.uk</a></p>
-        <div class="actions footer-actions"><a class="btn btn-primary btn-sm" href="https://pay.dali-ai.co.uk/" rel="noopener"><span>Open DALI PAY</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+        <div class="actions footer-actions"><a class="btn btn-primary btn-sm" href="https://pay.dali-ai.co.uk/demo" rel="noopener"><span>Try The Free Demo</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="btn btn-secondary btn-sm" href="https://pay.dali-ai.co.uk/app" rel="noopener"><span>Open DALI PAY</span><svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
       </div>
       <div class="footer-cols">
         <div>
@@ -491,10 +571,11 @@
         <div>
           <h2 class="footer-h">DALI PAY</h2>
           <ul class="footer-list">
-            <li><a href="https://pay.dali-ai.co.uk/" rel="noopener">Open DALI PAY</a></li>
+            <li><a href="https://pay.dali-ai.co.uk/app" rel="noopener">Open DALI PAY</a></li>
             <li><a href="/products/dali-pay/">About DALI PAY</a></li>
             <li><a href="/products/dali-pay/#install">Install From The Web</a></li>
-            <li><a href="https://pay.dali-ai.co.uk/demo" rel="noopener">Free Demo</a></li>
+            <li><a href="https://pay.dali-ai.co.uk/demo" rel="noopener">Try The Free Demo</a></li>
+            <li><a href="https://pay.dali-ai.co.uk/contact?topic=build-with-us" rel="noopener">Build With Us</a></li>
             <li><a href="https://pay.dali-ai.co.uk/privacy" rel="noopener">DALI PAY Privacy</a></li>
           </ul>
         </div>
