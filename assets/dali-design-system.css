@@ -1,0 +1,183 @@
+/* =====================================================================
+   DALI Design System v1 (shared by www.dali-ai.co.uk and pay.dali-ai.co.uk)
+   ---------------------------------------------------------------------
+   Standalone and dependency free: no fonts, CDNs or scripts are loaded
+   from here. Pages that want the DALI type should self-host Inter,
+   Inter Tight and JetBrains Mono (see /fonts) and keep the font stacks.
+
+   What is in this file
+   1. Tokens       colour, gradient, glass, radius, type, motion, spacing
+   2. Base helpers  .dds-* utility and component classes (opt in)
+   3. Motion        keyframes shared by both sites
+   4. Reduced motion support (always respected)
+
+   Colour values are "inspired by" the wider Web3 palette. They are not
+   any third party's brand colours or marks, and no logos live here.
+   Channel tokens (--dds-*-rgb) are space separated so they work with
+   rgb(var(--dds-violet-rgb) / 0.4).
+   ===================================================================== */
+
+:root {
+  /* 1. Colour: foundations */
+  --dds-obsidian: #05060b;
+  --dds-obsidian-rgb: 5 6 11;
+  --dds-midnight: #0a1024;
+  --dds-midnight-rgb: 10 16 36;
+  --dds-navy: #111a3a;
+  --dds-navy-rgb: 17 26 58;
+  --dds-slate: #1a2448;
+  --dds-slate-rgb: 26 36 72;
+
+  /* Colour: text */
+  --dds-ink: #f3f5ff;
+  --dds-ink-rgb: 243 245 255;
+  --dds-soft: #c4cbe6;
+  --dds-soft-rgb: 196 203 230;
+  --dds-muted: #8a93b8;
+  --dds-muted-rgb: 138 147 184;
+
+  /* Colour: signal palette */
+  --dds-violet: #9b5cff;          /* electric violet */
+  --dds-violet-rgb: 155 92 255;
+  --dds-turquoise: #2ee6d6;       /* Solana inspired turquoise */
+  --dds-turquoise-rgb: 46 230 214;
+  --dds-mint: #43f5ae;            /* neon mint */
+  --dds-mint-rgb: 67 245 174;
+  --dds-lavender: #b9a8ff;        /* soft lavender */
+  --dds-lavender-rgb: 185 168 255;
+  --dds-blue: #3d7bff;            /* electric blue */
+  --dds-blue-rgb: 61 123 255;
+  --dds-orange: #f5a04a;          /* subtle bitcoin inspired orange, accents only */
+  --dds-orange-rgb: 245 160 74;
+  --dds-silver: #cfd6ea;          /* ether inspired silver */
+  --dds-silver-rgb: 207 214 234;
+  --dds-steel: #7d8fe8;           /* ether inspired blue */
+  --dds-steel-rgb: 125 143 232;
+  --dds-danger: #ff6b8a;
+  --dds-danger-rgb: 255 107 138;
+
+  /* Gradients */
+  --dds-grad-signature: linear-gradient(100deg, #b18cff 0%, #7f8cff 30%, #3ee8e0 68%, #54f5b5 100%);
+  --dds-grad-signature-deep: linear-gradient(100deg, #6d3df5 0%, #3d7bff 52%, #14b8a6 100%);
+  --dds-grad-text: linear-gradient(95deg, #d6c8ff 0%, #9b8cff 28%, #4fe6dd 66%, #6ff7bd 100%);
+  --dds-grad-aurora:
+    radial-gradient(48rem 30rem at 12% -6%, rgb(155 92 255 / 0.22), transparent 62%),
+    radial-gradient(42rem 28rem at 92% 6%, rgb(46 230 214 / 0.14), transparent 60%),
+    radial-gradient(36rem 26rem at 60% 110%, rgb(61 123 255 / 0.14), transparent 60%);
+  --dds-grad-hairline: linear-gradient(90deg, transparent, rgb(185 168 255 / 0.55), rgb(46 230 214 / 0.55), transparent);
+
+  /* Glass */
+  --dds-glass-bg: linear-gradient(180deg, rgb(255 255 255 / 0.065), rgb(255 255 255 / 0.02));
+  --dds-glass-border: rgb(255 255 255 / 0.1);
+  --dds-glass-border-hi: rgb(185 168 255 / 0.32);
+  --dds-glass-blur: 16px;
+  --dds-glass-shadow: 0 1px 0 rgb(255 255 255 / 0.07) inset, 0 30px 60px -30px rgb(0 0 0 / 0.85);
+
+  /* Radius */
+  --dds-r-xs: 8px;
+  --dds-r-sm: 12px;
+  --dds-r-md: 16px;
+  --dds-r-lg: 24px;
+  --dds-r-xl: 32px;
+  --dds-r-pill: 999px;
+
+  /* Type */
+  --dds-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --dds-display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --dds-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --dds-fs-hero: clamp(2.35rem, 6.2vw, 4.6rem);
+  --dds-fs-h2: clamp(1.8rem, 3.6vw, 2.75rem);
+  --dds-fs-h3: 1.2rem;
+  --dds-fs-eyebrow: 0.76rem;
+
+  /* Spacing and layout */
+  --dds-wrap: 1200px;
+  --dds-gutter: 20px;
+  --dds-section: clamp(64px, 9vw, 120px);
+
+  /* Motion */
+  --dds-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dds-dur-fast: 160ms;
+  --dds-dur: 320ms;
+  --dds-dur-slow: 700ms;
+}
+
+/* 2. Base helpers (all opt in, prefixed .dds-) ------------------------- */
+.dds-surface { background-color: var(--dds-obsidian); background-image: var(--dds-grad-aurora); color: var(--dds-ink); }
+.dds-glass {
+  position: relative;
+  background: var(--dds-glass-bg);
+  border: 1px solid var(--dds-glass-border);
+  border-radius: var(--dds-r-lg);
+  box-shadow: var(--dds-glass-shadow);
+  -webkit-backdrop-filter: blur(var(--dds-glass-blur)) saturate(140%);
+  backdrop-filter: blur(var(--dds-glass-blur)) saturate(140%);
+}
+.dds-glass-edge::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(140deg, rgb(185 168 255 / 0.5), rgb(255 255 255 / 0.04) 40%, rgb(46 230 214 / 0.35));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.dds-gradient-text { background: var(--dds-grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dds-hairline { height: 1px; border: 0; background: var(--dds-grad-hairline); }
+.dds-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px; margin: 0;
+  font: 700 var(--dds-fs-eyebrow) / 1.2 var(--dds-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--dds-lavender);
+}
+.dds-eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--dds-grad-signature); }
+
+/* Buttons */
+.dds-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 22px;
+  border-radius: var(--dds-r-sm); border: 1px solid transparent; font: 650 0.98rem/1.2 var(--dds-font); text-decoration: none; cursor: pointer;
+  transition: transform var(--dds-dur-fast) var(--dds-ease), box-shadow var(--dds-dur) var(--dds-ease), background-color var(--dds-dur) var(--dds-ease);
+}
+.dds-btn-primary { color: var(--dds-obsidian); background: var(--dds-grad-signature); box-shadow: 0 10px 30px -12px rgb(var(--dds-turquoise-rgb) / 0.6), 0 1px 0 rgb(255 255 255 / 0.4) inset; }
+.dds-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 16px 40px -14px rgb(var(--dds-violet-rgb) / 0.75), 0 1px 0 rgb(255 255 255 / 0.4) inset; color: var(--dds-obsidian); }
+.dds-btn-glass { color: var(--dds-ink); background: rgb(255 255 255 / 0.05); border-color: rgb(255 255 255 / 0.14); }
+.dds-btn-glass:hover { background: rgb(255 255 255 / 0.1); border-color: var(--dds-glass-border-hi); color: var(--dds-ink); transform: translateY(-1px); }
+
+/* Status badges: one vocabulary across both sites */
+.dds-status { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: var(--dds-r-pill); font: 700 0.72rem/1.3 var(--dds-font); letter-spacing: 0.03em; white-space: nowrap; }
+.dds-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.dds-status-now { color: var(--dds-mint); background: rgb(var(--dds-mint-rgb) / 0.12); box-shadow: inset 0 0 0 1px rgb(var(--dds-mint-rgb) / 0.35); }
+.dds-status-dev { color: #8fb4ff; background: rgb(var(--dds-blue-rgb) / 0.14); box-shadow: inset 0 0 0 1px rgb(var(--dds-blue-rgb) / 0.38); }
+.dds-status-explore { color: var(--dds-lavender); background: rgb(var(--dds-lavender-rgb) / 0.1); box-shadow: inset 0 0 0 1px rgb(var(--dds-lavender-rgb) / 0.32); }
+.dds-status-illustrative { color: var(--dds-orange); background: rgb(var(--dds-orange-rgb) / 0.1); box-shadow: inset 0 0 0 1px rgb(var(--dds-orange-rgb) / 0.34); }
+
+/* Coin glyphs: original, simple, no third party logos.
+   Markup: <span class="dds-coin dds-coin-sol"><span>SOL</span></span> */
+.dds-coin {
+  --dds-coin-size: 56px;
+  display: inline-grid; place-items: center; width: var(--dds-coin-size); height: var(--dds-coin-size); border-radius: 50%;
+  font: 800 calc(var(--dds-coin-size) * 0.3)/1 var(--dds-display); letter-spacing: -0.02em; color: var(--dds-obsidian);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35) inset, 0 -6px 12px rgb(0 0 0 / 0.25) inset, 0 12px 28px -10px rgb(0 0 0 / 0.8);
+}
+.dds-coin-btc, .dds-coin-eth, .dds-coin-gbp { font-size: calc(var(--dds-coin-size) * 0.46); }
+.dds-coin-sol { background: radial-gradient(circle at 30% 25%, #fff6, transparent 40%), linear-gradient(135deg, #b18cff, #3ee8e0 70%, #54f5b5); }
+.dds-coin-btc { background: radial-gradient(circle at 30% 25%, #fff7, transparent 40%), linear-gradient(135deg, #ffd29a, #f5a04a 60%, #c2701f); }
+.dds-coin-eth { background: radial-gradient(circle at 30% 25%, #fff8, transparent 40%), linear-gradient(135deg, #eef1fb, #a9b6e8 55%, #6f7fd6); }
+.dds-coin-gbp { background: radial-gradient(circle at 30% 25%, #fff7, transparent 40%), linear-gradient(135deg, #b5f9de, #43f5ae 60%, #12a374); }
+
+/* Scroll reveal: content is visible by default. A script may add
+   .dds-reveal-ready to <html>; elements then fade in once .is-in is set. */
+.dds-reveal-ready .dds-reveal { opacity: 0; transform: translateY(22px); transition: opacity var(--dds-dur-slow) var(--dds-ease), transform var(--dds-dur-slow) var(--dds-ease); }
+.dds-reveal-ready .dds-reveal.is-in { opacity: 1; transform: none; }
+
+/* 3. Motion ------------------------------------------------------------ */
+@keyframes dds-spin { to { transform: rotate(360deg); } }
+@keyframes dds-spin-rev { to { transform: rotate(-360deg); } }
+@keyframes dds-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes dds-pulse { 0%, 100% { opacity: 0.45; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes dds-dash { to { stroke-dashoffset: -200; } }
+@keyframes dds-shimmer { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+@keyframes dds-aurora { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(2%, -2%, 0) scale(1.06); } }
+@keyframes dds-ping { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(2.4); opacity: 0; } }
+@keyframes dds-step { 0%, 12% { opacity: 0.35; } 18%, 100% { opacity: 1; } }
+
+/* 4. Reduced motion ---------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .dds-reveal-ready .dds-reveal { opacity: 1; transform: none; transition: none; }
+  [class*="dds-"], [class*="dds-"]::before, [class*="dds-"]::after { animation: none !important; transition: none !important; }
+}
