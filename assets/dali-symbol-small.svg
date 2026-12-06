@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="200 270 820 660" role="img" aria-label="DALI"><defs>
+<linearGradient id="abody" x1="330" y1="300" x2="1000" y2="900" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#2ff3ff"/><stop offset=".28" stop-color="#14c8ff"/><stop offset=".52" stop-color="#3f6bff"/>
+<stop offset=".74" stop-color="#8a3dff"/><stop offset="1" stop-color="#e03cf0"/></linearGradient>
+<linearGradient id="astem" x1="300" y1="500" x2="560" y2="850" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#3ff8ff"/><stop offset=".55" stop-color="#18b4ff"/><stop offset="1" stop-color="#3a63ff"/></linearGradient>
+<linearGradient id="asheen" x1="0" y1="285" x2="0" y2="620" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="aarc" x1="650" y1="430" x2="790" y2="780" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#3ff8ff"/><stop offset="1" stop-color="#19a8ff"/></linearGradient>
+<linearGradient id="aring" x1="110" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#d04bff"/><stop offset=".22" stop-color="#36e6ff"/><stop offset=".5" stop-color="#2fd0ff"/><stop offset=".75" stop-color="#5a6bff"/><stop offset="1" stop-color="#b04dff"/></linearGradient>
+
+</defs><path d="M462 445 L748 445 C818 445 852 518 852 595 C852 672 818 745 748 745 L530 745 L606 498 L470 498 Z" fill="#05040f"/>
+<path d="M340 285 L752 285 C905 285 1005 425 1005 600 C1005 775 905 915 752 915 L452 915 Q440 915 445 904 L530 745 L748 745 C818 745 852 672 852 595 C852 518 818 445 748 445 L462 445 Q450 445 444 435 L345 297 Q338 285 352 285 Z" fill="url(#abody)"/>
+<path d="M340 285 L752 285 C905 285 1005 425 1005 600 C1005 775 905 915 752 915 L452 915 Q440 915 445 904 L530 745 L748 745 C818 745 852 672 852 595 C852 518 818 445 748 445 L462 445 Q450 445 444 435 L345 297 Q338 285 352 285 Z" fill="url(#asheen)"/>
+<path d="M398 498 L606 498 Q622 498 615 512 L455 838 Q449 850 436 850 L232 850 Q216 850 223 836 L383 510 Q389 498 398 498 Z" fill="url(#astem)"/>
+<path d="M398 498 L606 498 Q622 498 615 512 L455 838 Q449 850 436 850 L232 850 Q216 850 223 836 L383 510 Q389 498 398 498 Z" fill="url(#asheen)" opacity=".8"/>
+<path d="M667.3 563.5 A68 68 0 0 1 667.3 642.5" fill="none" stroke="url(#aarc)" stroke-width="30" stroke-linecap="round"/>
+<path d="M702.3 527.0 A118 118 0 0 1 702.3 679.0" fill="none" stroke="url(#aarc)" stroke-width="30" stroke-linecap="round"/>
+<path d="M741.3 489.6 A172 172 0 0 1 741.3 716.4" fill="none" stroke="url(#aarc)" stroke-width="30" stroke-linecap="round"/></svg>

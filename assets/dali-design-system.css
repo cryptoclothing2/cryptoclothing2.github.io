@@ -154,11 +154,17 @@
   font: 800 calc(var(--dds-coin-size) * 0.3)/1 var(--dds-display); letter-spacing: -0.02em; color: var(--dds-obsidian);
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35) inset, 0 -6px 12px rgb(0 0 0 / 0.25) inset, 0 12px 28px -10px rgb(0 0 0 / 0.8);
 }
-.dds-coin-btc, .dds-coin-eth, .dds-coin-gbp { font-size: calc(var(--dds-coin-size) * 0.46); }
+.dds-coin-btc, .dds-coin-eth, .dds-coin-gbp, .dds-coin-eur, .dds-coin-usd { font-size: calc(var(--dds-coin-size) * 0.46); }
 .dds-coin-sol { background: radial-gradient(circle at 30% 25%, #fff6, transparent 40%), linear-gradient(135deg, #b18cff, #3ee8e0 70%, #54f5b5); }
 .dds-coin-btc { background: radial-gradient(circle at 30% 25%, #fff7, transparent 40%), linear-gradient(135deg, #ffd29a, #f5a04a 60%, #c2701f); }
 .dds-coin-eth { background: radial-gradient(circle at 30% 25%, #fff8, transparent 40%), linear-gradient(135deg, #eef1fb, #a9b6e8 55%, #6f7fd6); }
 .dds-coin-gbp { background: radial-gradient(circle at 30% 25%, #fff7, transparent 40%), linear-gradient(135deg, #b5f9de, #43f5ae 60%, #12a374); }
+.dds-coin-eur { background: radial-gradient(circle at 30% 25%, #fff7, transparent 40%), linear-gradient(135deg, #c9d8ff, #6f9bff 55%, #3d5bd9); }
+.dds-coin-usd { background: radial-gradient(circle at 30% 25%, #fff7, transparent 40%), linear-gradient(135deg, #e6ffd0, #9be36b 55%, #3f9e4a); }
+/* Self-levelling: inside an orbit that turns, .dds-coin-level counter-turns at the same
+   speed so the symbol always stays upright. Set --dds-orbit-dur on the orbit. */
+.dds-orbit { animation: dds-spin var(--dds-orbit-dur, 36s) linear infinite; }
+.dds-orbit .dds-coin-level { animation: dds-spin-rev var(--dds-orbit-dur, 36s) linear infinite; }
 
 /* Scroll reveal: content is visible by default. A script may add
    .dds-reveal-ready to <html>; elements then fade in once .is-in is set. */
