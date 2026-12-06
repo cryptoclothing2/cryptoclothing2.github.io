@@ -1,15 +1,16 @@
 {
   "statusLabels": {
-    "live": "Live",
-    "in-development": "In development",
-    "future": "Future"
+    "live": "Available Now",
+    "in-development": "In Development",
+    "future": "Exploring"
   },
   "availabilityLabels": {
-    "today": "Available today",
+    "today": "Available Today",
     "early": "Early Access",
-    "test": "Test mode",
+    "test": "Test Mode",
     "approval": "Available After Approval",
-    "future": "Future"
+    "future": "Exploring",
+    "request": "On Request"
   },
   "products": [
     {
@@ -24,13 +25,13 @@
       "order": 1,
       "ecosystem": true,
       "tagline": "Bookings, deposits and invoices from one link.",
-      "summary": "Share a booking link, take a deposit by card and send the invoice automatically. Built for UK businesses that work by appointment.",
-      "metaDescription": "DALI Book & Pay lets UK businesses share a booking link, take a card deposit and send the invoice automatically. Join Early Access.",
+      "summary": "Share a booking link, take a deposit by card and issue the invoice straight away. Built for UK businesses that work by appointment.",
+      "metaDescription": "DALI Book & Pay lets UK businesses share a booking link, take a card deposit and issue the invoice straight away. Join Early Access.",
       "intro": [
-        "Customers pick a service and a time, pay a deposit by card and get an invoice straight away. You see every booking, deposit and balance in one dashboard, and your customer can follow each step on a live timeline.",
+        "Customers pick a service and a time, pay a deposit by card and get an invoice straight away. You see each booking, deposit and balance in one dashboard, and your customer can follow each step on a payment timeline.",
         "Book & Pay is our first commercial platform and our current priority. It works for personal plans, small businesses and larger teams from the same account."
       ],
-      "notice": "Book & Pay is in Early Access. Card deposits run in Stripe test mode, so no real money moves yet. Live deposits open once payment provider approvals are complete.",
+      "notice": "Book & Pay is in Early Access. Card deposits run in Stripe test mode, so no real money moves yet. Real deposits open once payment provider approvals are complete.",
       "ctas": [
         {
           "label": "Join Early Access",
@@ -38,44 +39,44 @@
           "kind": "primary"
         },
         {
-          "label": "Try a sample booking page",
+          "label": "Try A Sample Booking Page",
           "href": "https://pay.dali-ai.co.uk/b/oxfordautodetail0yzb7",
           "kind": "secondary"
         }
       ],
       "features": [
         {
-          "title": "Booking pages",
+          "title": "Booking Pages",
           "body": "A page for your services, prices and opening hours that you can share anywhere.",
           "availability": "early"
         },
         {
-          "title": "Card deposits",
+          "title": "Card Deposits",
           "body": "Ask for a deposit of at least 10% when a customer books. Payments are handled by Stripe and run in test mode during Early Access.",
           "availability": "test"
         },
         {
-          "title": "Instant invoices",
-          "body": "Every booking creates an invoice showing the deposit paid and the balance due.",
+          "title": "Instant Invoices",
+          "body": "Each booking creates an invoice showing the deposit paid and the balance due.",
           "availability": "early"
         },
         {
-          "title": "DALI TRUST timeline",
+          "title": "DALI TRUST Timeline",
           "body": "A booking only moves to paid when Stripe confirms the payment, and both sides can see each step.",
           "availability": "early"
         },
         {
-          "title": "Personal, business and enterprise modes",
+          "title": "Personal, Business And Enterprise Modes",
           "body": "Switch between personal plans, a business profile and enterprise use (P2P, P2B and B2B) from one account.",
           "availability": "early"
         },
         {
-          "title": "WhatsApp share links",
-          "body": "Send booking and payment links in WhatsApp today. Automatic WhatsApp messages need Meta approval first.",
+          "title": "WhatsApp Share Links",
+          "body": "Send booking and payment links in WhatsApp today. Business messages sent through WhatsApp need Meta approval first.",
           "availability": "early"
         },
         {
-          "title": "Payouts to your bank",
+          "title": "Payouts To Your Bank",
           "body": "Deposits paid out to your own account through Stripe Connect.",
           "availability": "approval"
         }
@@ -84,7 +85,7 @@
       "pricing": {
         "id": "book-and-pay-plans",
         "title": "One plan ladder for bookings, deposits and invoices",
-        "intro": "The same plans cover Book & Pay deposits and DALI Pay business invoicing. The DALI fee is a percentage of each payment collected. Card processing is paid by the business to Stripe. Paid plans are in Early Access, so nobody is charged yet.",
+        "intro": "The same plans cover Book & Pay deposits and DALI PAY business invoicing. The DALI fee is a percentage of each payment collected. Card processing is paid by the business to Stripe. Paid plans are in Early Access, so nobody is charged yet.",
         "tiers": [
           {
             "name": "Starter",
@@ -113,7 +114,7 @@
             "featured": true,
             "features": [
               "150 message credits a month",
-              "Lower fee on every payment",
+              "Lower fee on each payment",
               "Email confirmations included"
             ],
             "availability": "early",
@@ -142,7 +143,7 @@
           },
           {
             "name": "Enterprise",
-            "price": "Contact us",
+            "price": "Contact Us",
             "period": "guide from £149 a month",
             "fee": "Fee from 0.25%, agreed with you",
             "body": "For businesses with several locations and larger organisations.",
@@ -153,14 +154,14 @@
             "availability": "approval",
             "label": "Available After Approval",
             "cta": {
-              "label": "Email us about Enterprise",
+              "label": "Email Us About Enterprise",
               "href": "mailto:support@dali-ai.co.uk?subject=DALI%20Enterprise",
               "kind": "secondary"
             }
           },
           {
             "name": "Partners",
-            "price": "Contact us",
+            "price": "Contact Us",
             "period": "for agencies and accountants",
             "fee": "20% recurring commission for 12 months",
             "body": "For agencies, resellers and accountants who bring businesses to DALI.",
@@ -168,9 +169,9 @@
               "Commission on each paid plan you refer"
             ],
             "availability": "approval",
-            "label": "Contact us",
+            "label": "Contact Us",
             "cta": {
-              "label": "Email us about partnering",
+              "label": "Email Us About Partnering",
               "href": "mailto:support@dali-ai.co.uk?subject=DALI%20Partners",
               "kind": "secondary"
             }
@@ -180,7 +181,7 @@
           "Card processing is paid by the business to Stripe. Stripe sets its own rates, which start at 1.5% plus 20p for a standard UK card.",
           "Message credits cost £5 per 100. A WhatsApp message uses 1 credit and an SMS uses 2. Email is included. Automated reminders are Available After Approval.",
           "Personal payment requests are free.",
-          "Standalone universal DALI Pay is Available After Approval, and no price is shown for it."
+          "Standalone universal DALI PAY is Available After Approval, and no price is shown for it."
         ],
         "cta": {
           "label": "Join Early Access",
@@ -196,15 +197,15 @@
       ],
       "links": [
         {
-          "label": "Merchant dashboard (sign in)",
+          "label": "Merchant Dashboard (Sign In)",
           "href": "https://pay.dali-ai.co.uk/merchant/book-pay"
         },
         {
-          "label": "Account modes",
+          "label": "Account Modes",
           "href": "https://pay.dali-ai.co.uk/modes"
         },
         {
-          "label": "Personal plans",
+          "label": "Personal Plans",
           "href": "https://pay.dali-ai.co.uk/plans"
         }
       ],
@@ -216,43 +217,43 @@
     },
     {
       "slug": "dali-pay",
-      "name": "DALI Pay",
+      "name": "DALI PAY",
       "short": "Pay",
       "status": "live",
-      "access": "Business invoicing in Early Access",
+      "access": "Business Invoicing In Early Access",
       "accent": "violet",
       "icon": "bolt",
       "order": 2,
       "ecosystem": true,
       "tagline": "Message. Authorise. Paid.",
-      "summary": "Payment requests you can share in a chat, professional invoices and a LiveTrack view of every payment. Installs from the web on phones and computers.",
-      "metaDescription": "DALI Pay: shareable payment requests, professional invoicing and LiveTrack. Create a free account, install from the web or try the public demo.",
+      "summary": "Payment requests you can share in a chat, professional invoices and a LiveTrack view of each payment. Installs from the web on phones and computers.",
+      "metaDescription": "DALI PAY: shareable payment requests, professional invoicing and LiveTrack. Create a free account, install from the web or try the public demo.",
       "intro": [
-        "DALI Pay brings shareable payment requests, professional invoicing and clear payment tracking together. Create a free account, try the public demo or install the web app on your phone.",
-        "DALI Pay is not a bank and does not hold customer funds. Payments are handled by regulated payment providers."
+        "DALI PAY brings shareable payment requests, professional invoicing and clear payment tracking together. Create a free account, try the public demo or install the web app on your phone.",
+        "DALI PAY is not a bank and does not hold customer funds. Payments are handled by regulated payment providers."
       ],
       "notice": "Personal requests are a free test feature and no real money moves. Business invoicing is in Early Access. The developer API is Available After Approval.",
       "ctas": [
         {
-          "label": "Sign up free",
+          "label": "Sign Up Free",
           "href": "https://pay.dali-ai.co.uk/register",
           "kind": "primary"
         },
         {
-          "label": "Try the free demo",
+          "label": "Try The Free Demo",
           "href": "https://pay.dali-ai.co.uk/demo",
           "kind": "secondary"
         }
       ],
       "features": [
         {
-          "title": "Business invoicing",
+          "title": "Business Invoicing",
           "body": "Create professional invoices and payment requests for your customers.",
           "availability": "early",
           "href": "https://pay.dali-ai.co.uk/business"
         },
         {
-          "title": "Personal requests",
+          "title": "Personal Requests",
           "body": "Request money from friends and family and share the link from a chat. A free test feature where no real money moves.",
           "availability": "test",
           "href": "https://pay.dali-ai.co.uk/personal"
@@ -264,15 +265,16 @@
           "href": "https://pay.dali-ai.co.uk/livetrack"
         },
         {
-          "title": "Install from the web",
-          "body": "Add DALI Pay to your home screen on iPhone, iPad, Android or a computer. No app store needed.",
+          "title": "Install From The Web",
+          "body": "Add DALI PAY to your home screen on iPhone, iPad, Android or a computer. No app store needed.",
           "availability": "today",
           "href": "https://pay.dali-ai.co.uk/install"
         },
         {
-          "title": "Premium invoice designs",
-          "body": "Custom invoice designs for your brand.",
-          "availability": "approval"
+          "title": "Bespoke Invoice Designs",
+          "body": "Request a bespoke invoice design and you'll receive 3, 4 or 5 concepts, depending on your package. Designs are created by hand. There is no invoice editor, builder, generator or template.",
+          "availability": "request",
+          "href": "https://pay.dali-ai.co.uk/bespoke"
         },
         {
           "title": "Developer API",
@@ -298,15 +300,15 @@
       ],
       "links": [
         {
-          "label": "DALI Pay pricing and fee calculator",
+          "label": "DALI PAY Pricing And Fee Calculator",
           "href": "https://pay.dali-ai.co.uk/pricing"
         },
         {
-          "label": "Universal payment infrastructure",
+          "label": "Universal Payment Infrastructure",
           "href": "https://pay.dali-ai.co.uk/dali-pay"
         },
         {
-          "label": "DALI Pay privacy",
+          "label": "DALI PAY Privacy",
           "href": "https://pay.dali-ai.co.uk/privacy"
         }
       ],
@@ -336,19 +338,19 @@
       "notice": "Create an account and add the pages you want to watch without paying. Checking pages, reports and exports need a paid subscription.",
       "ctas": [
         {
-          "label": "Create a DALI Intel account",
+          "label": "Create A DALI Intel Account",
           "href": "https://app.dali-ai.co.uk/register",
           "kind": "primary"
         },
         {
-          "label": "Sign in",
+          "label": "Sign In",
           "href": "https://app.dali-ai.co.uk/login",
           "kind": "secondary"
         }
       ],
       "features": [
         {
-          "title": "Change reports",
+          "title": "Change Reports",
           "body": "Added text is highlighted and removed text is struck through, with a link to the page.",
           "availability": "today"
         },
@@ -358,12 +360,12 @@
           "availability": "today"
         },
         {
-          "title": "7 day digest",
+          "title": "7 Day Digest",
           "body": "A digest of the last 7 days of changes on the pages you watch, included with a paid subscription.",
           "availability": "today"
         },
         {
-          "title": "Honest coverage",
+          "title": "Honest Coverage",
           "body": "Pages that can't be checked are listed as not checked, so nothing is silently missed.",
           "availability": "today"
         }
@@ -387,11 +389,11 @@
       ],
       "links": [
         {
-          "label": "DALI Intel terms",
+          "label": "DALI Intel Terms",
           "href": "https://app.dali-ai.co.uk/terms"
         },
         {
-          "label": "DALI Intel privacy",
+          "label": "DALI Intel Privacy",
           "href": "https://app.dali-ai.co.uk/privacy"
         }
       ],
@@ -410,14 +412,14 @@
       "icon": "chat",
       "order": 4,
       "ecosystem": true,
-      "tagline": "Book and pay inside the messaging apps people already use.",
-      "summary": "Messaging integrations for Book & Pay and DALI Pay, starting with WhatsApp share links.",
+      "tagline": "Share a booking or payment link into a WhatsApp chat. Payment happens on the DALI page.",
+      "summary": "Messaging integrations for Book & Pay and DALI PAY, starting with WhatsApp share links.",
       "metaDescription": "DALI Connect brings Book & Pay links into messaging apps, starting with WhatsApp share links. Further channels are Available After Approval.",
       "intro": [
-        "Most bookings start with a message. DALI Connect puts booking and payment links where the conversation already is, so customers can book and pay without hunting for a website.",
-        "Today you can share Book & Pay and DALI Pay links in any chat, including WhatsApp. Automatic messages through the WhatsApp Business Platform and other channels open once each provider approves them."
+        "Most bookings start with a message. DALI Connect lets you share a booking or payment link into a WhatsApp chat. The customer finishes the booking and payment on the DALI page.",
+        "Today you can share Book & Pay and DALI PAY links in WhatsApp. Telegram and Microsoft Teams are Available After Approval. Messages sent through the WhatsApp Business Platform open once Meta approves them."
       ],
-      "notice": "Automatic WhatsApp messages need Meta approval, which has not been granted yet. Telegram and Microsoft Teams are Available After Approval. Signal is a future option.",
+      "notice": "Business messages through WhatsApp need Meta approval, which has not been granted yet. Telegram and Microsoft Teams are Available After Approval. Signal is a future option.",
       "ctas": [
         {
           "label": "Join Book & Pay Early Access",
@@ -425,24 +427,24 @@
           "kind": "primary"
         },
         {
-          "label": "Register your interest",
+          "label": "Register Your Interest",
           "href": "https://pay.dali-ai.co.uk/waitlist",
           "kind": "secondary"
         }
       ],
       "features": [
         {
-          "title": "WhatsApp share links",
-          "body": "Send a booking or payment link in a WhatsApp chat in one tap.",
+          "title": "WhatsApp Share Links",
+          "body": "Share a booking or payment link into a WhatsApp chat. Payment happens on the DALI page.",
           "availability": "early"
         },
         {
-          "title": "Automatic WhatsApp updates",
+          "title": "WhatsApp Business Updates",
           "body": "Booking confirmations and reminders sent for you.",
           "availability": "approval"
         },
         {
-          "title": "Telegram and Teams",
+          "title": "Telegram And Teams",
           "body": "Booking and payment links inside Telegram and Microsoft Teams.",
           "availability": "approval"
         },
@@ -468,19 +470,19 @@
       "name": "DALI Invoice",
       "short": "Invoice",
       "status": "in-development",
-      "access": "Invoices included in Book & Pay",
+      "access": "Invoices Included In Book & Pay",
       "accent": "gold",
       "icon": "invoice",
       "order": 5,
       "ecosystem": true,
       "tagline": "Invoices that are issued, locked and tracked for you.",
-      "summary": "Automatic invoices for every booking today, with an invoice studio for custom designs planned next.",
-      "metaDescription": "DALI Invoice creates an invoice for every Book & Pay booking. A studio for branded invoice designs is in development.",
+      "summary": "An invoice for each booking today. You can also request a bespoke invoice design and receive 3, 4 or 5 concepts, depending on your package.",
+      "metaDescription": "DALI Invoice creates an invoice for each Book & Pay booking. You can request a bespoke invoice design, created by hand, and receive 3, 4 or 5 concepts depending on your package.",
       "intro": [
-        "Every Book & Pay booking already creates an invoice showing the deposit paid and the balance due. Invoices lock when they are issued, so the record your customer sees never changes behind their back.",
-        "The invoice studio will let you design branded invoices and request final payments in a few taps."
+        "Each Book & Pay booking already creates an invoice showing the deposit paid and the balance due. Invoices lock when they are issued, so the record your customer sees never changes behind their back.",
+        "Request a bespoke invoice design and you'll receive 3, 4 or 5 concepts, depending on your package. Designs are created by hand. There is no invoice editor, builder, generator or template."
       ],
-      "notice": "Automatic invoices are part of Book & Pay Early Access. The invoice studio is in development.",
+      "notice": "Booking invoices are part of Book & Pay Early Access. Bespoke invoice designs are created by hand on request.",
       "ctas": [
         {
           "label": "Join Book & Pay Early Access",
@@ -488,31 +490,31 @@
           "kind": "primary"
         },
         {
-          "label": "Ask about a bespoke design",
-          "href": "https://pay.dali-ai.co.uk/contact",
+          "label": "Request A Bespoke Invoice Design",
+          "href": "https://pay.dali-ai.co.uk/bespoke",
           "kind": "secondary"
         }
       ],
       "features": [
         {
-          "title": "Invoice for every booking",
+          "title": "Invoice For Each Booking",
           "body": "Created as soon as the deposit is confirmed.",
           "availability": "early"
         },
         {
-          "title": "Locked on issue",
+          "title": "Locked On Issue",
           "body": "An issued invoice can't be edited, only replaced with a clear record.",
           "availability": "early"
         },
         {
-          "title": "Final payment requests",
+          "title": "Final Payment Requests",
           "body": "Request the balance after the appointment.",
           "availability": "future"
         },
         {
-          "title": "Invoice studio",
-          "body": "Branded designs and layouts for your business.",
-          "availability": "future"
+          "title": "Bespoke Invoice Designs",
+          "body": "Request a bespoke invoice design and you'll receive 3, 4 or 5 concepts, depending on your package. Designs are created by hand. There is no invoice editor, builder, generator or template.",
+          "availability": "request"
         }
       ],
       "platforms": [
@@ -535,15 +537,15 @@
       "ecosystem": true,
       "tagline": "Payment statuses you can rely on.",
       "summary": "Our name for transaction verification. A status only changes when a signed event arrives from the payment provider.",
-      "metaDescription": "DALI Trust is how DALI products verify payments: statuses change only on signed provider events and every change is recorded.",
+      "metaDescription": "DALI Trust is how DALI products verify payments: statuses change only on signed provider events and each change is recorded.",
       "intro": [
         "Returning from a bank app or a card page is not proof of payment. DALI Trust only marks a booking or invoice as paid when a signed event arrives from the payment provider.",
-        "Every status change is recorded, so a business and its customer always see the same history."
+        "Each status change is recorded, so a business and its customer always see the same history."
       ],
       "notice": "DALI Trust is a DALI product name, not an external certification.",
       "ctas": [
         {
-          "label": "See it in Book & Pay",
+          "label": "See It In Book & Pay",
           "href": "https://pay.dali-ai.co.uk/b/oxfordautodetail0yzb7",
           "kind": "primary"
         },
@@ -555,18 +557,18 @@
       ],
       "features": [
         {
-          "title": "Signed provider events",
+          "title": "Signed Provider Events",
           "body": "Statuses change only when the payment provider confirms them.",
           "availability": "early"
         },
         {
-          "title": "Live timeline",
+          "title": "Payment Timeline",
           "body": "Pending, paid, failed, refunded and expired states, each clearly shown.",
           "availability": "early"
         },
         {
-          "title": "Audit history",
-          "body": "Every change to a booking or invoice is recorded.",
+          "title": "Audit History",
+          "body": "Each change to a booking or invoice is recorded.",
           "availability": "early"
         }
       ],
@@ -589,8 +591,8 @@
       "order": 7,
       "ecosystem": true,
       "tagline": "Careful sign in, access control and payment checks.",
-      "summary": "Our name for the security framework behind every DALI product: passkeys, multi factor sign in, role based access and signed webhooks.",
-      "metaDescription": "DALI Secure is the security framework behind DALI products, covering passkeys, multi factor sign in, role based access and signed webhooks.",
+      "summary": "Our name for the security framework behind each DALI product: multi factor sign in, role based access and signed webhooks.",
+      "metaDescription": "DALI Secure is the security framework behind DALI products, covering multi factor sign in, role based access and signed webhooks.",
       "intro": [
         "Payment and booking data deserves careful handling. DALI Secure covers how people sign in, what each team member can see and how our systems talk to payment providers.",
         "We are registered with the Information Commissioner's Office, and each product's privacy notice explains what we collect and why."
@@ -598,29 +600,29 @@
       "notice": "DALI Secure is a DALI product name, not an external certification.",
       "ctas": [
         {
-          "label": "Read the DALI Pay privacy notice",
+          "label": "Read The DALI PAY Privacy Notice",
           "href": "https://pay.dali-ai.co.uk/privacy",
           "kind": "primary"
         },
         {
-          "label": "Company details",
+          "label": "Company Details",
           "href": "/company/",
           "kind": "secondary"
         }
       ],
       "features": [
         {
-          "title": "Multi factor sign in",
+          "title": "Multi Factor Sign In",
           "body": "An extra check at sign in for accounts that need it.",
           "availability": "early"
         },
         {
-          "title": "Role based access",
+          "title": "Role Based Access",
           "body": "Team members see only what their role allows.",
           "availability": "early"
         },
         {
-          "title": "Signed webhooks and rate limits",
+          "title": "Signed Webhooks And Rate Limits",
           "body": "Messages from payment providers are verified before anything changes.",
           "availability": "early"
         },
@@ -658,19 +660,19 @@
       "notice": "DALI Digital is not available and is disabled until approved. DALI does not offer crypto asset services.",
       "ctas": [
         {
-          "label": "Register your interest",
+          "label": "Register Your Interest",
           "href": "https://pay.dali-ai.co.uk/waitlist",
           "kind": "primary"
         }
       ],
       "features": [
         {
-          "title": "Multi currency",
+          "title": "Multi Currency",
           "body": "Accept payments in currencies other than pounds sterling.",
           "availability": "future"
         },
         {
-          "title": "Digital assets",
+          "title": "Digital Assets",
           "body": "Through registered partners only, once approved.",
           "availability": "future"
         }
@@ -695,13 +697,13 @@
       "summary": "Purchase orders, supplier and subcontractor bookings, approvals and commercial invoicing, licensed to larger teams.",
       "metaDescription": "DALI Enterprise is planned licensing of DALI booking and invoicing for larger organisations. Contact us to discuss your requirements.",
       "intro": [
-        "Larger organisations book suppliers and subcontractors, approve spending and pay commercial invoices. DALI Enterprise will bring Book & Pay and DALI Pay to those teams under a licence.",
+        "Larger organisations book suppliers and subcontractors, approve spending and pay commercial invoices. DALI Enterprise will bring Book & Pay and DALI PAY to those teams under a licence.",
         "If you are planning a project, tell us what you need and we'll let you know how DALI could fit."
       ],
       "notice": "DALI Enterprise is a future product. Licensing terms are not available yet.",
       "ctas": [
         {
-          "label": "Email us about licensing",
+          "label": "Email Us About Licensing",
           "href": "mailto:Support@dali-ai.co.uk?subject=DALI%20Enterprise%20licensing",
           "kind": "primary"
         },
@@ -713,17 +715,17 @@
       ],
       "features": [
         {
-          "title": "Supplier and subcontractor bookings",
+          "title": "Supplier And Subcontractor Bookings",
           "body": "Book outside teams with deposits and clear terms.",
           "availability": "future"
         },
         {
-          "title": "Approvals and purchase orders",
+          "title": "Approvals And Purchase Orders",
           "body": "Spending approved before it is committed.",
           "availability": "future"
         },
         {
-          "title": "Commercial invoicing",
+          "title": "Commercial Invoicing",
           "body": "B2B invoices with your organisation's details.",
           "availability": "future"
         }

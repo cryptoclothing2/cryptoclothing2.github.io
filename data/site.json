@@ -6,6 +6,10 @@
   "ico": "C2087435",
   "nav": [
     {
+      "label": "DALI PAY",
+      "href": "/products/dali-pay/"
+    },
+    {
       "label": "Book & Pay",
       "href": "/products/book-and-pay/"
     },
@@ -74,7 +78,7 @@
     "whatsapp": {
       "label": "WhatsApp",
       "availability": "today",
-      "note": "Share links today. Automatic messages Available After Approval."
+      "note": "Share links today. Business messaging Available After Approval."
     },
     "telegram": {
       "label": "Telegram",
@@ -94,7 +98,7 @@
       "phase": 1,
       "title": "DALI Book & Pay",
       "label": "Current priority",
-      "body": "Booking pages, deposits of at least 10%, instant invoices and a live payment timeline for UK businesses.",
+      "body": "Booking pages, deposits of at least 10%, instant invoices and a payment timeline for UK businesses.",
       "product": "book-and-pay",
       "availability": "early"
     },
@@ -108,7 +112,7 @@
     },
     {
       "phase": 3,
-      "title": "DALI Pay",
+      "title": "DALI PAY",
       "label": "Available After Approval",
       "body": "One payment layer for personal, business and enterprise payments through regulated partners.",
       "product": "dali-pay",
