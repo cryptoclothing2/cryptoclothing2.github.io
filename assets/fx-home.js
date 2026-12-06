@@ -261,7 +261,7 @@
       drawFlows(now);
       applyTilt();
     }
-    raf = requestAnimationFrame(frame);
+    if (heroOnscreen || heroAmount() > 0.02) raf = requestAnimationFrame(frame);
   }
 
   function kick() {
