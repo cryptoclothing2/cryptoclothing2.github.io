@@ -308,3 +308,74 @@ a { color: var(--dds-turquoise); }
   .hv-orbit, .hv-coin, .w3-aurora, .pv-card, .pv-float, .w3-coin-xl, .w3-coin-sm { animation: none !important; }
   .cd-phone > *, .cd-step, .cv-block { animation: none !important; opacity: 1; }
 }
+
+
+/* Homepage atmosphere (progressive; CSS aurora remains the no-JS fallback) */
+.w3-fx-aurora {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+.w3-fx-webgl .w3-hero-copy,
+.w3-fx-webgl .w3-hero-lead,
+.w3-fx-webgl .w3-hero-more,
+.w3-fx-webgl .w3-caption {
+  text-shadow: 0 2px 22px rgb(5 8 16 / 0.7);
+}
+.hv-stage {
+  perspective: 920px;
+  transform-style: preserve-3d;
+  width: min(100%, 560px);
+  margin-inline: auto;
+}
+.hv-stage .hv { transform-style: preserve-3d; will-change: transform; }
+.w3-fx-flows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.w3-fx-on .hn { z-index: 0; }
+.w3-fx-on .hv-paycard { z-index: 2; overflow: hidden; }
+.w3-fx-on .hv-orbit { z-index: 3; }
+.w3-fx-on .hv-paycard::after {
+  content: "";
+  position: absolute;
+  inset: -20% -40%;
+  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.16) 50%, transparent 65%);
+  transform: translateX(-30%);
+  animation: w3-sheen 5.8s ease-in-out infinite;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+@keyframes w3-sheen {
+  0% { transform: translateX(-40%) rotate(8deg); opacity: 0; }
+  18% { opacity: 1; }
+  52% { transform: translateX(40%) rotate(8deg); opacity: 0.2; }
+  100% { transform: translateX(40%) rotate(8deg); opacity: 0; }
+}
+.w3-fx-on .w3-hero .dds-gradient-text {
+  background-size: 200% 100%;
+  animation: dds-shimmer 9s ease-in-out infinite;
+}
+.w3-fx-on .hv-coin {
+  filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.45)) drop-shadow(0 0 18px rgb(var(--dds-turquoise-rgb) / 0.28));
+}
+.w3-fx-on .hv-paycard {
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.1) inset, 0 28px 50px -18px rgb(0 0 0 / 0.75), 0 0 40px rgb(var(--dds-violet-rgb) / 0.18);
+}
+.w3-fx-webgl .w3-aurora { opacity: 0; }
+.w3-fx-on .w3-hero-copy { position: relative; z-index: 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  .w3-fx-aurora, .w3-fx-flows { display: none !important; }
+  .hv-paycard::after, .w3-hero .dds-gradient-text { animation: none !important; }
+  .hv-stage .hv, .hv-stage { transform: none !important; }
+  .w3-fx-webgl .w3-aurora { opacity: 0.55; }
+}

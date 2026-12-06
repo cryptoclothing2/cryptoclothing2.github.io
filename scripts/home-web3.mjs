@@ -132,7 +132,7 @@ export function homeBody({ site, products, bySlug, productUrl, esc, icons, icon,
         </div>
         <p class="w3-lead w3-hero-lead">Share a payment link in WhatsApp and take invoice card payments through Stripe, for the approved business. Booking deposits are in Early Access and still run in test mode.</p>
         <figure class="w3-hero-visual">
-          ${heroVisual()}
+          <div class="hv-stage">${heroVisual()}</div>
           <figcaption class="w3-caption">Illustrative payment card and coin marks. Coin symbols are original DALI illustrations.</figcaption>
         </figure>
         <div class="w3-hero-more">

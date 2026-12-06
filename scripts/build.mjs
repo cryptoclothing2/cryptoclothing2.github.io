@@ -33,7 +33,7 @@ function button(cta, extra = "") {
 }
 
 /* ---------- layout ---------- */
-function head({ title, description, path, jsonld = [] }) {
+function head({ title, description, path, jsonld = [], extraScripts = "" }) {
   const url = site.url + path;
   const ld = jsonld.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join("\n  ");
   return `<!DOCTYPE html>
@@ -66,7 +66,7 @@ function head({ title, description, path, jsonld = [] }) {
   <link rel="stylesheet" href="/assets/dali-design-system.css">
   <link rel="stylesheet" href="/assets/web3.css">
   <link rel="stylesheet" href="/assets/generated.css">
-  <script src="/assets/site.js" defer></script>
+  <script src="/assets/site.js" defer></script>${extraScripts ? "\n  "+extraScripts : ""}
   ${ld}
 </head>`;
 }
@@ -158,8 +158,8 @@ const titleCaseHeadings = (html) =>
   html.replace(/(<h[1-3]\b[^>]*>)([\s\S]*?)(<\/h[1-3]>)/g, (_, open, inner, close) =>
     open + inner.replace(/(^|>)([^<]+)/g, (m, lead, text) => lead + text.replace(/(^|[\s(])([a-z][\w']*)/g, (mm, sp, w) => sp + titleCaseWord(w))) + close);
 
-function page({ title, description, path, current, body, jsonld }) {
-  return titleCaseHeadings(head({ title, description, path, jsonld }) + header(current) + `\n  <main id="main">\n${body}\n  </main>` + footer());
+function page({ title, description, path, current, body, jsonld, extraScripts = "" }) {
+  return titleCaseHeadings(head({ title, description, path, jsonld, extraScripts }) + header(current) + `\n  <main id="main">\n${body}\n  </main>` + footer());
 }
 
 /* ---------- shared blocks ---------- */
@@ -449,6 +449,7 @@ function home() {
     description: "DALI PAY is payments software built for the crypto and Solana era. Get paid with invoice card payments through Stripe and WhatsApp share links. Booking deposits are in Early Access and still run in test mode. Crypto payments are not available yet.",
     path: "/",
     current: "/",
+    extraScripts: '<script src="/assets/fx-home.js" defer></script>',
     body,
     jsonld: [
       { "@context": "https://schema.org", "@type": "Organization", name: "DALI AI Systems", url: site.url, email: site.email, logo: `${site.url}/favicon.svg`, address: { "@type": "PostalAddress", addressLocality: "Oxford", addressCountry: "GB" } },
