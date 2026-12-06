@@ -69,6 +69,7 @@ a { color: var(--dds-turquoise); }
 .w3-hero-copy { min-width: 0; }
 .w3-hero h1 { margin-top: 18px; font-size: var(--dds-fs-hero); line-height: 1.04; letter-spacing: -0.035em; max-width: 15ch; }
 .w3-sub { margin-top: 20px; font: 600 clamp(1.05rem, 2.1vw, 1.3rem)/1.45 var(--dds-display); color: var(--dds-ink); }
+.w3-hero-limit { margin-top: 10px; font: 600 0.98rem/1.4 var(--dds-font); color: rgb(var(--dp-soft)); }
 .w3-lead, .w3-body { margin-top: 14px; color: rgb(var(--dp-soft)); font-size: 1.06rem; max-width: 60ch; }
 .w3-hero-status { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 10px; }
 .w3-hero-status li { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 10px; font-size: 0.92rem; color: rgb(var(--dp-soft)); }
@@ -280,8 +281,8 @@ a { color: var(--dds-turquoise); }
   .w3-hero { padding: 20px 0 28px; }
   .w3-hero-grid { display: flex; flex-direction: column; gap: 14px; }
   .w3-hero-copy { order: 1; }
-  .w3-hero-visual { order: 2; }
-  .w3-hero-more { order: 3; }
+  .w3-hero-more { order: 2; }
+  .w3-hero-visual { order: 3; }
   .w3-hero-lead { order: 4; margin-top: 4px; }
   .w3-hero h1 { margin-top: 10px; }
   .w3-hero-copy .w3-sub { margin-top: 10px; }

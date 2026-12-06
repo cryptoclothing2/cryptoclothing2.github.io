@@ -65,7 +65,7 @@ function heroVisual() {
           <p class="hv-pay-amount num">&pound;180.00</p>
           <p class="hv-pay-method">Card Payment Through Stripe</p>
           <ol class="hv-pay-steps">
-            <li><span>01</span><span>Share A Booking Or Payment Link</span></li>
+            <li><span>01</span><span>Share A Payment Link</span></li>
             <li><span>02</span><span>Customer Pays By Card</span></li>
             <li class="is-done"><span>03</span><span>Marked Paid When Stripe Confirms</span></li>
           </ol>
@@ -125,14 +125,15 @@ export function homeBody({ site, products, bySlug, productUrl, esc, icons, icon,
       <div class="w3-hero-bg" aria-hidden="true"><span class="w3-aurora w3-a1"></span><span class="w3-aurora w3-a2"></span><span class="w3-grid"></span></div>
       <div class="wrap w3-hero-grid">
         <div class="w3-hero-copy">
-          <p class="dds-eyebrow">DALI PAY</p>
+          <p class="dds-eyebrow">Crypto. Money. DALI PAY.</p>
           <h1 id="hero-h">Get Paid With <span class="dds-gradient-text">DALI PAY.</span></h1>
-          <p class="w3-sub">Card Payments Through Stripe Today. Crypto Payments: Planned, Via A Regulated Provider.</p>
+          <p class="w3-sub">Payments Software For The Crypto And Solana Era.</p>
+          <p class="w3-hero-limit">Crypto payments are not available yet.</p>
         </div>
-        <p class="w3-lead w3-hero-lead">Create a booking or payment link, share it in WhatsApp, and take card payments through Stripe. Invoices are part of DALI PAY. Crypto payments are a planned option, via a regulated provider, and are not available yet.</p>
+        <p class="w3-lead w3-hero-lead">Share a payment link in WhatsApp and take invoice card payments through Stripe, for the approved business. Booking deposits are in Early Access and still run in test mode.</p>
         <figure class="w3-hero-visual">
           ${heroVisual()}
-          <figcaption class="w3-caption">Illustrative payment card and coin marks. Card payments through Stripe are available now. Crypto payments are planned, via a regulated provider, and are not available yet. Coin symbols are original DALI illustrations.</figcaption>
+          <figcaption class="w3-caption">Illustrative payment card and coin marks. Coin symbols are original DALI illustrations.</figcaption>
         </figure>
         <div class="w3-hero-more">
           <div class="actions">
@@ -140,8 +141,8 @@ export function homeBody({ site, products, bySlug, productUrl, esc, icons, icon,
             ${button({ label: "Explore DALI PAY", href: productUrl(pay), kind: "secondary" }, " dds-btn dds-btn-glass")}
           </div>
           <ul class="w3-hero-status" aria-label="Where things stand today">
-            <li>${status("now", "Available Now")}<span>Card payments through Stripe, invoices and WhatsApp share links</span></li>
-            <li>${status("explore", "Planned")}<span>Crypto payments, via a regulated provider</span></li>
+            <li>${status("now", "Available Now")}<span>Invoice card payments through Stripe and WhatsApp share links</span></li>
+            <li>${status("dev", "Early Access")}<span>Booking deposits, in test mode</span></li>
           </ul>
         </div>
       </div>

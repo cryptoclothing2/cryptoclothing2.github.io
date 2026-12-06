@@ -446,7 +446,7 @@ function home() {
     <script type="application/json" id="legacy-anchors">${JSON.stringify(site.legacyAnchors)}</script>`;
   return page({
     title: "DALI PAY | DALI AI Systems",
-    description: "Get paid with DALI PAY. Take card payments through Stripe, share booking and payment links in WhatsApp, and send invoices. Crypto payments are planned, via a regulated provider, and are not available yet.",
+    description: "DALI PAY is payments software built for the crypto and Solana era. Get paid with invoice card payments through Stripe and WhatsApp share links. Booking deposits are in Early Access and still run in test mode. Crypto payments are not available yet.",
     path: "/",
     current: "/",
     body,
