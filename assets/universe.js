@@ -94,3 +94,20 @@
     });
   });
 })();
+
+/* Pause the Solana network scene (blockchain section) while it is off screen. */
+(function () {
+  function init() {
+    var scene = document.querySelector("[data-chain-scene]");
+    if (!scene) return;
+    var svg = scene.querySelector("svg");
+    if (!("IntersectionObserver" in window)) return;
+    new IntersectionObserver(function (entries) {
+      var off = !entries[0].isIntersecting;
+      scene.classList.toggle("is-paused", off);
+      if (svg && svg.pauseAnimations) { if (off) svg.pauseAnimations(); else svg.unpauseAnimations(); }
+    }, { threshold: 0.05 }).observe(scene);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();

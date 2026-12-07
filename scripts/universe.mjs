@@ -28,7 +28,7 @@ export const COIN_INFO = {
   USD: { name: "US Dollar", status: "An illustrative symbol. No prices or rates are shown." },
 };
 
-function mark(code, ink) {
+export function mark(code, ink) {
   if (code === "ETH") {
     return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,14 28,52 50,63 72,52" fill="#5d63c9"/><polygon points="50,14 50,63 72,52" fill="#8f7bff"/><polygon points="50,68 28,56 50,88 72,56" fill="#4a4fb0"/><polygon points="50,68 50,88 72,56" fill="#a48bff"/></svg>`;
   }
@@ -91,3 +91,56 @@ export function universeHtml({ height = 460 } = {}) {
 }
 
 export { DEFAULT_INFO };
+
+
+/* ---------- Solana network scene (blockchain section of the homepage) ----------
+   A distinct scene from the hero: Solana at the centre, five coins linked by glowing arcs.
+   No inline styles (the site CSP blocks them): positions, sizes and colours are CSS classes. */
+const SCENE = { w: 600, h: 520, cx: 300, cy: 260 };
+const NODES = [
+  { code: "ETH", cls: "cs-n1", x: 300, y: 82 },
+  { code: "BTC", cls: "cs-n2", x: 505, y: 206 },
+  { code: "USD", cls: "cs-n3", x: 426, y: 402 },
+  { code: "EUR", cls: "cs-n4", x: 174, y: 402 },
+  { code: "GBP", cls: "cs-n5", x: 95, y: 206 },
+];
+
+function sceneCoin(code, cls, extra = "") {
+  const f = FACE[code];
+  const inner = mark(code, f.ink).replace(/solg/g, "cs-solg");
+  return `<span class="cs-coin cs-coin-${code.toLowerCase()} ${cls}${extra}" aria-hidden="true"><span class="cs-face">${inner}</span></span>`;
+}
+
+export function chainSceneHtml() {
+  const { cx, cy } = SCENE;
+  const arc = (n, i) => {
+    const mx = (cx + n.x) / 2 + (n.y - cy) * 0.22;
+    const my = (cy + n.y) / 2 - (n.x - cx) * 0.22;
+    return `M${cx} ${cy} Q${mx.toFixed(1)} ${my.toFixed(1)} ${n.x} ${n.y}`;
+  };
+  const ring = NODES.map((n, i) => {
+    const m = NODES[(i + 1) % NODES.length];
+    const mx = (n.x + m.x) / 2 + (((n.x + m.x) / 2) - cx) * 0.16;
+    const my = (n.y + m.y) / 2 + (((n.y + m.y) / 2) - cy) * 0.16;
+    return `${i === 0 ? "M" : "M"}${n.x} ${n.y} Q${mx.toFixed(1)} ${my.toFixed(1)} ${m.x} ${m.y}`;
+  }).join(" ");
+  const links = NODES.map((n, i) => `
+        <path id="cs-p${i}" class="cs-arc" d="${arc(n, i)}"/>
+        <path class="cs-flow cs-d${i}" d="${arc(n, i)}"/>
+        <circle class="cs-pulse" r="4"><animateMotion dur="${(3.4 + i * 0.5).toFixed(1)}s" begin="0s" repeatCount="indefinite"><mpath href="#cs-p${i}"/></animateMotion></circle>`).join("");
+  return `<div class="cs-scene" data-chain-scene aria-hidden="true">
+      <span class="cs-glow"></span>
+      <svg class="cs-svg" viewBox="0 0 ${SCENE.w} ${SCENE.h}" role="presentation" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="cs-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a3dff"/><stop offset=".55" stop-color="#2ff3ff"/><stop offset="1" stop-color="#14f1a5"/></linearGradient>
+        </defs>
+        <ellipse class="cs-orbit" cx="${cx}" cy="${cy}" rx="248" ry="214"/>
+        <ellipse class="cs-orbit cs-orbit-in" cx="${cx}" cy="${cy}" rx="140" ry="120"/>
+        <path class="cs-ring" d="${ring}"/>
+        ${links}
+      </svg>
+      <span class="cs-hub-ring cs-hub-ring-1"></span><span class="cs-hub-ring cs-hub-ring-2"></span>
+      ${sceneCoin("SOL", "cs-hub")}
+      ${NODES.map((n) => sceneCoin(n.code, n.cls)).join("\n      ")}
+    </div>`;
+}

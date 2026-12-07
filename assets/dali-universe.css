@@ -144,3 +144,58 @@ a:hover .tile-icon, a:hover .eco-icon, .card:hover .tile-icon { transform: scale
   .hv-universe, .hv-stage-universe .hv { min-height: 340px; }
   .dali-universe { --tilt: 58deg; height: 360px; }
 }
+
+/* Solana network scene (homepage blockchain section). Decorative; all sizes and positions are classes (CSP safe).
+   Geometry matches the SVG viewBox 600 x 520 in scripts/universe.mjs. */
+.cs-panel { position: relative; isolation: isolate; margin: 0 0 18px; padding: clamp(14px, 3vw, 28px) clamp(10px, 3vw, 28px) 14px; overflow: hidden; border-radius: 28px;
+  background:
+    radial-gradient(60% 70% at 15% 10%, rgb(63 107 255 / .22), transparent 70%),
+    radial-gradient(55% 60% at 90% 15%, rgb(138 61 255 / .28), transparent 70%),
+    radial-gradient(60% 55% at 60% 100%, rgb(20 241 165 / .12), transparent 70%),
+    rgb(8 13 32 / .72); }
+.cs-panel::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(120deg, rgb(47 243 255 / .7), rgb(138 61 255 / .6), rgb(20 241 165 / .5)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; z-index: 3; }
+.cs-panel::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgb(255 255 255 / .035) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .035) 1px, transparent 1px); background-size: 44px 44px; -webkit-mask-image: radial-gradient(60% 70% at 50% 45%, #000, transparent); mask-image: radial-gradient(60% 70% at 50% 45%, #000, transparent); pointer-events: none; z-index: 0; }
+.cs-panel .w3-caption { position: relative; z-index: 2; margin: 6px auto 0; max-width: 46rem; text-align: center; }
+.cs-scene { position: relative; z-index: 1; width: 100%; max-width: 620px; margin: 0 auto; aspect-ratio: 600 / 520; }
+.cs-glow { position: absolute; left: 50%; top: 50%; width: 78%; height: 78%; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgb(138 61 255 / .38), rgb(47 243 255 / .12) 58%, transparent 78%); animation: cs-pulse 6s ease-in-out infinite; }
+.cs-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cs-orbit { fill: none; stroke: rgb(47 243 255 / .26); stroke-width: 1.5; }
+.cs-orbit-in { stroke: rgb(224 60 240 / .26); }
+.cs-ring { fill: none; stroke: rgb(138 61 255 / .34); stroke-width: 1.5; }
+.cs-arc { fill: none; stroke: url(#cs-g); stroke-width: 2.5; opacity: .55; }
+.cs-flow { fill: none; stroke: #bff7ff; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 3 16; opacity: .85; animation: cs-dash 2.8s linear infinite; }
+.cs-d1 { animation-delay: -.5s; } .cs-d2 { animation-delay: -1s; } .cs-d3 { animation-delay: -1.5s; } .cs-d4 { animation-delay: -2s; }
+.cs-pulse { fill: #2ff3ff; filter: drop-shadow(0 0 7px #2ff3ff); }
+.cs-coin { position: absolute; display: block; width: 13.5%; aspect-ratio: 1; translate: -50% -50%; animation: cs-float 7s ease-in-out infinite; }
+.cs-face { position: absolute; inset: 0; display: block; border-radius: 50%; padding: 17%; box-sizing: border-box; background: radial-gradient(circle at 32% 28%, var(--cs-a), var(--cs-b) 70%); box-shadow: inset 0 0 0 4px var(--cs-rim), inset 0 -6px 12px rgb(0 0 0 / .35), 0 0 24px 3px var(--cs-glow); }
+.cs-face::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 24%, rgb(255 255 255 / .5), transparent 38%); pointer-events: none; }
+.cs-face svg { display: block; width: 100%; height: 100%; position: relative; z-index: 1; }
+.cs-coin-btc { --cs-a: #ffe27a; --cs-b: #c27a00; --cs-rim: #8a5200; --cs-glow: rgb(255 176 32 / .55); }
+.cs-coin-eth { --cs-a: #eef1ff; --cs-b: #6f78c9; --cs-rim: #3d3f9e; --cs-glow: rgb(122 108 255 / .55); }
+.cs-coin-sol { --cs-a: #2a1b5c; --cs-b: #0b0a22; --cs-rim: #7c3dff; --cs-glow: rgb(47 243 255 / .55); }
+.cs-coin-gbp { --cs-a: #f4f7ff; --cs-b: #8d9bc4; --cs-rim: #2f6bff; --cs-glow: rgb(63 107 255 / .55); }
+.cs-coin-eur { --cs-a: #e9eefc; --cs-b: #3557c9; --cs-rim: #d6a93a; --cs-glow: rgb(90 130 255 / .5); }
+.cs-coin-usd { --cs-a: #b9f3d6; --cs-b: #0f7a4d; --cs-rim: #c9b45a; --cs-glow: rgb(16 201 143 / .5); }
+.cs-hub { left: 50%; top: 50%; width: 25%; z-index: 2; animation-duration: 8s; }
+.cs-hub .cs-face { box-shadow: inset 0 0 0 6px var(--cs-rim), inset 0 -8px 16px rgb(0 0 0 / .4), 0 0 46px 8px var(--cs-glow), 0 0 90px 16px rgb(138 61 255 / .35); }
+.cs-n1 { left: 50%; top: 15.8%; animation-delay: -1s; }
+.cs-n2 { left: 84.2%; top: 39.6%; animation-delay: -2.5s; animation-duration: 8s; }
+.cs-n3 { left: 71%; top: 77.3%; animation-delay: -4s; }
+.cs-n4 { left: 29%; top: 77.3%; animation-delay: -5.5s; animation-duration: 6.5s; }
+.cs-n5 { left: 15.8%; top: 39.6%; animation-delay: -3s; animation-duration: 7.5s; }
+.cs-hub-ring { position: absolute; left: 50%; top: 50%; width: 25%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 2px solid rgb(47 243 255 / .55); animation: cs-ring 3.6s ease-out infinite; }
+.cs-hub-ring-2 { border-color: rgb(138 61 255 / .6); animation-delay: -1.8s; }
+.cs-scene.is-paused *, .cs-scene.is-paused::before { animation-play-state: paused; }
+@keyframes cs-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes cs-ring { from { transform: scale(1); opacity: .8; } to { transform: scale(2.1); opacity: 0; } }
+@keyframes cs-dash { to { stroke-dashoffset: -19; } }
+@keyframes cs-pulse { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+@media (max-width: 720px) {
+  .cs-coin { width: 15%; }
+  .cs-hub { width: 27%; }
+  .cs-hub-ring { width: 27%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-coin, .cs-glow, .cs-flow, .cs-hub-ring { animation: none !important; }
+  .cs-hub-ring, .cs-pulse { display: none; }
+}

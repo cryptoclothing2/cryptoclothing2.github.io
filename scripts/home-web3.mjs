@@ -5,7 +5,7 @@
 
 import { APP_LABEL, APP_URL, BUILD_URL, DEMO_LABEL, DEMO_URL } from "./journey.mjs";
 
-import { universeHtml } from "./universe.mjs";
+import { universeHtml, chainSceneHtml, DEFAULT_INFO } from "./universe.mjs";
 const coin = (kind, label, extra = "") => `<span class="dds-coin dds-coin-${kind}${extra}" aria-hidden="true"><span>${label}</span></span>`;
 const status = (kind, label) => `<span class="dds-status dds-status-${kind}">${label}</span>`;
 
@@ -239,14 +239,10 @@ export function homeBody({ site, products, bySlug, productUrl, esc, icons, icon,
           <p class="w3-lead">Our first blockchain work focuses on Solana for its speed and low network costs. The architecture is designed to welcome further networks and traditional currencies as the platform grows.</p>
           <p>${status("dev", "In Development")}</p>
         </div>
-        <div class="w3-chain-visual dds-glass dds-reveal">
-          <div class="w3-coins" aria-hidden="true">
-            ${coin("eth", "&#926;", " w3-coin-sm")}
-            ${coin("sol", "SOL", " w3-coin-xl")}
-            ${coin("btc", "&#8383;", " w3-coin-sm")}
-          </div>
-          ${chainVisual()}
-        </div>
+        <figure class="w3-chain-visual cs-panel dds-glass dds-reveal">
+          ${chainSceneHtml()}
+          <figcaption class="w3-caption">${DEFAULT_INFO}</figcaption>
+        </figure>
         <ul class="w3-cards w3-cards-3">
           <li class="w3-card dds-glass dds-reveal"><span class="w3-ico w3-ico-vio">${icons.bolt}</span><h3>Solana First</h3><p>Fast confirmation and small network fees suit day to day payments between people and businesses.</p>${status("dev", "In Development")}</li>
           <li class="w3-card dds-glass dds-reveal"><span class="w3-ico w3-ico-tur">${icons.code}</span><h3>Network Flexible</h3><p>Payments are modelled independently of any one chain, so additional networks can be added without rebuilding.</p>${status("explore", "Exploring")}</li>
