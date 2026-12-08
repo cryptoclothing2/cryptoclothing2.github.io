@@ -187,3 +187,15 @@
   .dds-reveal-ready .dds-reveal { opacity: 1; transform: none; transition: none; }
   [class*="dds-"], [class*="dds-"]::before, [class*="dds-"]::after { animation: none !important; transition: none !important; }
 }
+
+/* DALI ecosystem bar and footer column (PAY / BOOK / INTEL triangle), Dec 2026. */
+.eco-bar{position:relative;z-index:5;border-bottom:1px solid rgba(34,229,255,.18);background:linear-gradient(90deg,rgba(6,10,28,.94),rgba(20,12,48,.9))}
+.eco-bar .wrap{display:flex;align-items:center;gap:.35rem 1rem;flex-wrap:wrap;padding-top:.4rem;padding-bottom:.4rem;font-size:.78rem;font-weight:600;letter-spacing:.04em}
+.eco-bar a{color:#c9d3f5;text-decoration:none;padding:.2rem .55rem;border-radius:999px;transition:color .2s,background .2s}
+.eco-bar a:hover,.eco-bar a:focus-visible{color:#fff;background:rgba(255,255,255,.07)}
+.eco-bar a.eco-www[aria-current="page"]{color:#eef2ff;font-weight:800}
+.eco-bar a.eco-pay{color:#c4b5fd}
+.eco-bar a.eco-book{background:linear-gradient(90deg,#a78bfa,#22d3ee,#f472d6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eco-bar a.eco-intel{color:#22E5FF}
+.eco-sep{width:1px;height:14px;background:rgba(255,255,255,.18)}
+@media (max-width:480px){.eco-bar .wrap{gap:.3rem .3rem;font-size:.7rem;justify-content:space-between;flex-wrap:nowrap;padding-left:.75rem;padding-right:.75rem}.eco-bar a{white-space:nowrap}.eco-bar a{padding:.2rem .45rem}.eco-sep{display:none}}
