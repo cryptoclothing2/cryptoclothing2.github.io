@@ -199,3 +199,94 @@
 .eco-bar a.eco-intel{color:#22E5FF}
 .eco-sep{width:1px;height:14px;background:rgba(255,255,255,.18)}
 @media (max-width:480px){.eco-bar .wrap{gap:.3rem .3rem;font-size:.7rem;justify-content:space-between;flex-wrap:nowrap;padding-left:.75rem;padding-right:.75rem}.eco-bar a{white-space:nowrap}.eco-bar a{padding:.2rem .45rem}.eco-sep{display:none}}
+
+/* DALI BOOK product page */
+.book-grad{background:linear-gradient(90deg,#a78bfa,#22d3ee,#f472d6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.book-cal{position:relative;border-radius:22px;padding:1.25rem;background:linear-gradient(160deg,rgba(167,139,250,.16),rgba(34,211,238,.08) 55%,rgba(244,114,214,.14));box-shadow:inset 0 0 0 1px rgba(167,139,250,.35),0 24px 60px -30px rgba(34,211,238,.55);backdrop-filter:blur(14px)}
+.book-cal-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.45rem;margin:.9rem 0 1rem;font-size:.82rem;text-align:center}
+.book-cal-grid>span:not(.slot){font-weight:700;letter-spacing:.04em;color:#c4b5fd;padding:.2rem 0}
+.book-cal-grid .slot{padding:.55rem .2rem;border-radius:10px;color:#dfe6ff;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.book-cal-grid .slot.on{color:#06121a;font-weight:700;background:linear-gradient(135deg,#22d3ee,#a78bfa);box-shadow:0 0 18px -4px rgba(34,211,238,.8)}
+.book-demo-band{background:linear-gradient(120deg,rgba(167,139,250,.18),rgba(34,211,238,.1),rgba(244,114,214,.16))}
+@media (max-width:480px){.book-cal-grid{gap:.3rem;font-size:.74rem}.book-cal-grid .slot{padding:.45rem .1rem}}
+.book-page .flow-num{color:#06121a;background:linear-gradient(135deg,#22d3ee,#a78bfa)}
+.book-page .flow-step:nth-child(2) .flow-num,.book-page .flow-step:nth-child(4) .flow-num{background:linear-gradient(135deg,#a78bfa,#f472d6)}
+.book-page .flow-step:nth-child(5) .flow-num{background:linear-gradient(135deg,#f472d6,#a78bfa)}
+.book-page .flow-step::before{background:linear-gradient(90deg,rgba(34,211,238,.18),rgba(167,139,250,.18))}
+.book-page .flow-step:not(:last-child)::after{background:rgba(167,139,250,.45)}
+.chip-early-access{color:rgb(var(--dp-violet-fg));background:rgb(var(--dp-violet) / 0.16);box-shadow:inset 0 0 0 1px rgb(var(--dp-violet) / 0.4)}
+.book-motto{font-family:var(--display);font-size:clamp(1.35rem,3vw,1.9rem);font-weight:800;letter-spacing:.02em;margin-top:14px}
+.book-motto+.hero-tagline{margin-top:8px}
+
+/* Main nav: funky aurora "DALI" in DALI PAY / DALI BOOK / DALI INTEL */
+.nav-list a .nav-dali, .menu-panel a .nav-dali{display:inline-block;font-weight:800;letter-spacing:.07em;background:linear-gradient(100deg,#a78bfa 0%,#22d3ee 50%,#f472d6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 6px rgba(34,211,238,.45)) drop-shadow(0 0 10px rgba(167,139,250,.35))}
+.nav-list a:hover .nav-dali, .menu-panel a:hover .nav-dali{filter:drop-shadow(0 0 8px rgba(34,211,238,.7)) drop-shadow(0 0 14px rgba(244,114,214,.45))}
+@supports not ((background-clip:text) or (-webkit-background-clip:text)){.nav-list a .nav-dali,.menu-panel a .nav-dali{color:#c4b5fd;-webkit-text-fill-color:#c4b5fd}}
+
+/* Mobile drop-down: neural-light panel. Transform and opacity only. */
+@property --nav-orbit{syntax:"<angle>";inherits:false;initial-value:0deg}
+.menu-panel{isolation:isolate;overflow:hidden;background:linear-gradient(160deg,rgba(14,12,34,.92),rgba(6,9,22,.94));border-color:transparent;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
+.menu-panel::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:2;background:conic-gradient(from var(--nav-orbit),rgba(167,139,250,0) 0deg,rgba(167,139,250,.15) 40deg,#a78bfa 90deg,#22d3ee 140deg,#f472d6 190deg,rgba(244,114,214,.15) 230deg,rgba(167,139,250,0) 300deg,rgba(167,139,250,0) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;filter:drop-shadow(0 0 6px rgba(34,211,238,.45))}
+.menu-panel::after{content:"";position:absolute;inset:-30%;pointer-events:none;z-index:0;opacity:.55;background-image:radial-gradient(circle,rgba(34,211,238,.55) 1px,transparent 1.6px),radial-gradient(circle,rgba(167,139,250,.5) 1px,transparent 1.6px),radial-gradient(circle,rgba(244,114,214,.45) 1px,transparent 1.6px),linear-gradient(rgba(167,139,250,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.06) 1px,transparent 1px);background-size:74px 74px,110px 110px,92px 92px,22px 22px,22px 22px;background-position:0 0,30px 50px,60px 10px,0 0,0 0}
+.menu-panel>*{position:relative;z-index:1}
+.menu[open] .menu-panel{animation:nav-panel-in .32s cubic-bezier(.2,.8,.2,1) both}
+.menu[open] .menu-panel::before{animation:nav-orbit 3.6s linear infinite}
+.menu[open] .menu-panel::after{animation:nav-drift 18s linear infinite alternate}
+.menu[open] .menu-panel li,.menu[open] .menu-panel>a.btn{animation:nav-item-in .34s cubic-bezier(.2,.8,.2,1) both}
+.menu[open] .menu-panel li:nth-child(1){animation-delay:.02s}
+.menu[open] .menu-panel li:nth-child(2){animation-delay:.06s}
+.menu[open] .menu-panel li:nth-child(3){animation-delay:.1s}
+.menu[open] .menu-panel li:nth-child(4){animation-delay:.14s}
+.menu[open] .menu-panel li:nth-child(5){animation-delay:.18s}
+.menu[open] .menu-panel li:nth-child(6){animation-delay:.22s}
+.menu[open] .menu-panel>a.btn{animation-delay:.26s}
+@keyframes nav-orbit{to{--nav-orbit:360deg}}
+@keyframes nav-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-22px,-16px,0)}}
+@keyframes nav-panel-in{from{opacity:0;transform:translate3d(0,-8px,0) scale(.97)}to{opacity:1;transform:none}}
+@keyframes nav-item-in{from{opacity:0;transform:translate3d(10px,0,0)}to{opacity:1;transform:none}}
+/* Glow sweep on hover or tap for menu items and desktop nav */
+.menu-panel ul a,.nav-list a{position:relative;overflow:hidden;isolation:isolate}
+.menu-panel ul a::before,.nav-list a::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:linear-gradient(105deg,transparent 20%,rgba(34,211,238,.22) 42%,rgba(167,139,250,.28) 52%,rgba(244,114,214,.22) 62%,transparent 80%);transform:translate3d(-110%,0,0);opacity:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.menu-panel ul a:hover::before,.menu-panel ul a:focus-visible::before,.menu-panel ul a:active::before,.nav-list a:hover::before,.nav-list a:focus-visible::before{transform:translate3d(110%,0,0);opacity:1}
+.menu-panel ul a:hover,.menu-panel ul a:focus-visible{color:#fff;box-shadow:inset 0 0 0 1px rgba(167,139,250,.35),0 0 18px -6px rgba(34,211,238,.55)}
+/* Gradient DALI pulse */
+.menu[open] .menu-panel .nav-dali,.nav-list a:hover .nav-dali{animation:nav-dali-pulse 2.4s ease-in-out infinite}
+@keyframes nav-dali-pulse{0%,100%{filter:drop-shadow(0 0 4px rgba(34,211,238,.35)) drop-shadow(0 0 8px rgba(167,139,250,.25));opacity:1}50%{filter:drop-shadow(0 0 10px rgba(34,211,238,.85)) drop-shadow(0 0 16px rgba(244,114,214,.6));opacity:.92}}
+/* Demo button energy shimmer */
+.menu-panel .btn-primary,.header-cta{position:relative;overflow:hidden;isolation:isolate}
+.menu-panel .btn-primary::after,.header-cta::after{content:"";position:absolute;top:-40%;bottom:-40%;left:0;width:45%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55) 45%,rgba(34,211,238,.35) 55%,transparent);transform:translate3d(-160%,0,0) skewX(-18deg);animation:nav-shimmer 3.2s cubic-bezier(.4,0,.2,1) infinite}
+.menu-panel .btn-primary>*,.header-cta>*{position:relative;z-index:1}
+@keyframes nav-shimmer{0%{transform:translate3d(-160%,0,0) skewX(-18deg)}55%,100%{transform:translate3d(420%,0,0) skewX(-18deg)}}
+@media (prefers-reduced-motion:reduce){
+.menu[open] .menu-panel{animation:nav-fade .2s ease both}
+.menu[open] .menu-panel::before,.menu[open] .menu-panel::after,.menu[open] .menu-panel li,.menu[open] .menu-panel>a.btn,.menu[open] .menu-panel .nav-dali,.nav-list a:hover .nav-dali,.menu-panel .btn-primary::after,.header-cta::after{animation:none}
+.menu-panel ul a::before,.nav-list a::before{transition:none;transform:none}
+@keyframes nav-fade{from{opacity:0}to{opacity:1}}
+}
+
+/* "Try Demo" pills beside DALI PAY, DALI BOOK and DALI INTEL in both menus */
+.nav-app{display:flex;align-items:center;gap:2px}
+.nav-app>a:first-child{flex:1 1 auto;min-width:0}
+.nav-demo-pill{display:inline-flex;align-items:center;justify-content:center;flex:none;position:relative;overflow:hidden;isolation:isolate;border-radius:999px;text-decoration:none;white-space:nowrap;font-weight:750;letter-spacing:.05em;text-transform:none;color:#f3f0ff;background:linear-gradient(135deg,rgba(167,139,250,.32),rgba(34,211,238,.2) 55%,rgba(244,114,214,.3));box-shadow:inset 0 0 0 1px rgba(167,139,250,.6),0 0 14px -6px rgba(34,211,238,.8);transition:box-shadow .25s,transform .25s}
+.nav-list .nav-demo-pill{min-height:30px;padding:4px 10px;font-size:.72rem;margin-right:4px}
+.menu-panel .nav-demo-pill{min-height:44px;min-width:92px;padding:8px 16px;font-size:.85rem;margin-right:6px}
+.nav-demo-pill>span{position:relative;z-index:1;background:linear-gradient(100deg,#ddd6fe,#a5f3fc 50%,#fbcfe8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.nav-demo-pill::after{content:"";position:absolute;top:-40%;bottom:-40%;left:0;width:55%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45) 50%,transparent);transform:translate3d(-180%,0,0) skewX(-18deg);animation:nav-shimmer 3.6s cubic-bezier(.4,0,.2,1) infinite}
+.nav-demo-pill:hover,.nav-demo-pill:focus-visible{box-shadow:inset 0 0 0 1px rgba(34,211,238,.9),0 0 22px -4px rgba(244,114,214,.8);transform:translateY(-1px)}
+.menu-panel ul a.nav-demo-pill:hover{color:#f3f0ff}
+@media (prefers-reduced-motion:reduce){.nav-demo-pill::after{animation:none;opacity:0}.nav-demo-pill{transition:none}}
+/* Desktop nav with pills: keep labels on one line; tighten spacing on mid-size screens */
+.nav-list a,.menu-panel ul a,.brand-text{white-space:nowrap}
+.brand{flex:none}
+@media (min-width:900px) and (max-width:1279px){
+.header-inner{gap:12px}
+.nav-list{gap:0}
+.nav-list a{padding-left:8px;padding-right:8px}
+.nav-list .nav-demo-pill{padding-left:8px;padding-right:8px;margin-right:2px}
+}
+/* Keep the header on one line with the new pills: widen the header container only, compact desktop pills, switch to the drop-down below 1200px */
+.site-header .wrap{width:min(100% - 40px,1360px)}
+.nav-list .nav-demo-pill{min-height:28px;padding:3px 9px;font-size:.7rem}
+.header-cta{white-space:nowrap;flex:none}
+@media (min-width:1200px) and (max-width:1439px){.header-inner{gap:14px}.nav-list a{padding-left:8px;padding-right:8px}.nav-list .nav-demo-pill{padding-left:7px;padding-right:7px;margin-right:0}.nav-list .nav-app{gap:0}}
+@media (min-width:900px) and (max-width:1199px){.nav{display:none}.menu{display:block}.header-actions{margin-left:auto}}

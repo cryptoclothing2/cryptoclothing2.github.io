@@ -738,7 +738,7 @@ const REDIRECTS = {
   "app": [APP_URL, "the DALI PAY app"],
   "pay": ["/products/dali-pay/", "DALI PAY"],
   "dali-pay": ["/products/dali-pay/", "DALI PAY"],
-  "book-and-pay": ["/products/book-and-pay/", "DALI Book &amp; Pay"],
+  "book-and-pay": ["/products/dali-book/", "DALI BOOK"],
   "intel": ["/products/dali-intel/", "DALI Intel"],
   "dali-intel": ["/products/dali-intel/", "DALI Intel"],
   "about": ["/company/", "Company and legal"],
