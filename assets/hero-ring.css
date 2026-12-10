@@ -1,0 +1,58 @@
+/* Homepage hero: outer social ring (WhatsApp, TikTok, Telegram, Snapchat, Discord)
+   orbiting around the coin rings, plus a richer finish on the coins. */
+
+.hr-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.dali-trail.hr-trail {
+  border: 1.5px dashed rgba(160, 190, 255, .38);
+  box-shadow: 0 0 22px rgba(91, 140, 255, .22), inset 0 0 26px rgba(138, 61, 255, .14);
+}
+
+
+.hr-badge {
+  position: relative;
+  display: block;
+  width: 42px;
+  height: 42px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  --hr-glow: rgba(120, 160, 255, .55);
+}
+.hr-badge svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 7px var(--hr-glow)) drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
+.hr-rim { fill: none; stroke: rgba(255, 255, 255, .55); stroke-width: 1.6; }
+.hr-whatsapp { --hr-glow: rgba(37, 211, 102, .6); }
+.hr-tiktok { --hr-glow: rgba(254, 44, 85, .5); }
+.hr-tiktok .hr-rim { stroke: rgba(37, 244, 238, .7); }
+.hr-telegram { --hr-glow: rgba(55, 187, 254, .65); }
+.hr-snapchat { --hr-glow: rgba(255, 252, 0, .5); }
+.hr-discord { --hr-glow: rgba(88, 101, 242, .7); }
+
+/* Richer coin finish: polished rim highlight and inner ring, matching Ethereum and Solana. */
+.dali-coin-body::after {
+  content: "";
+  position: absolute;
+  inset: 11%;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, .38);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, .35), 0 1px 1px rgba(0, 0, 0, .18);
+  pointer-events: none;
+}
+.dali-coin { box-shadow: 0 0 22px 3px var(--glow), 0 10px 18px -8px rgba(0, 0, 0, .6); }
+
+@media (max-width: 720px) {
+  .hr-badge { width: 34px; height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hr-orbit, .hr-orbit .dali-level { animation: none !important; }
+}
+
+/* Let the outer ring use the page margins instead of being clipped by the stage. */
+.dali-universe { overflow: visible; }
+
+/* The social ring sits on its own, rounder plane so it circles outside the coins
+   at the top and bottom as well as at the sides. */
+.dali-universe { --hr-tilt: 36deg; }
+.dali-plane.hr-plane { transform: rotateX(var(--hr-tilt, 36deg)) rotateZ(var(--yaw)); }
+.hr-orbit .dali-level { transform: rotateZ(calc(-1 * var(--phase))) rotateZ(calc(-1 * var(--yaw))) rotateX(calc(-1 * var(--hr-tilt, 36deg))); animation-name: hr-level; }
+@keyframes hr-level { from { transform: rotateZ(0deg) rotateZ(calc(-1 * var(--yaw))) rotateX(calc(-1 * var(--hr-tilt, 36deg))); } to { transform: rotateZ(-360deg) rotateZ(calc(-1 * var(--yaw))) rotateX(calc(-1 * var(--hr-tilt, 36deg))); } }
+@media (max-width: 720px) {  }
