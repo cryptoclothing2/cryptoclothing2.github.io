@@ -290,3 +290,23 @@
 .header-cta{white-space:nowrap;flex:none}
 @media (min-width:1200px) and (max-width:1439px){.header-inner{gap:14px}.nav-list a{padding-left:8px;padding-right:8px}.nav-list .nav-demo-pill{padding-left:7px;padding-right:7px;margin-right:0}.nav-list .nav-app{gap:0}}
 @media (min-width:900px) and (max-width:1199px){.nav{display:none}.menu{display:block}.header-actions{margin-left:auto}}
+
+/* DALI INVOICE in the ecosystem bar, matching the pay.dali-ai.co.uk strip. */
+.eco-bar a.eco-invoice{color:#f0abfc}
+@media (max-width:480px){.eco-bar .wrap{gap:.3rem .3rem;font-size:.72rem;padding-left:.5rem;padding-right:.5rem;flex-wrap:wrap;justify-content:center}.eco-bar a{padding:.2rem .45rem;white-space:nowrap}.eco-sep{display:none}}
+
+/* Calmer menu (also in apps-hub.css for pages that load it) */
+.menu-panel::after{display:none}
+.menu[open] .menu-panel::before{animation:none}
+.menu-panel::before{background:linear-gradient(135deg,rgb(167 139 250/.55),rgb(34 211 238/.35) 55%,rgb(244 114 214/.4));filter:none}
+.nav-list a .nav-dali,.menu-panel a .nav-dali{filter:none}
+.menu[open] .menu-panel .nav-dali,.nav-list a:hover .nav-dali{animation:none}
+.nav-demo-pill::after{display:none}
+.nav-demo-pill{background:transparent;box-shadow:inset 0 0 0 1px rgb(34 211 238/.45)}
+.menu-group{margin:14px 6px 4px;font:700 .68rem/1 var(--dds-display,inherit);letter-spacing:.16em;text-transform:uppercase;color:#8b97c9}
+.menu-group:first-child{margin-top:4px}
+.menu-panel{background:linear-gradient(160deg,#0e0c22,#060916)}
+.menu-panel .nav-demo-pill{min-height:36px;min-width:84px;padding:4px 12px;font-size:.8rem}
+.menu-panel li.nav-app{padding:2px 0}
+.nav-list .nav-demo-pill{display:none}
+.nav-list .nav-app{gap:0}

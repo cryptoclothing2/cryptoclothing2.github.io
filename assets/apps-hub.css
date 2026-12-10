@@ -1,0 +1,151 @@
+/* DALI apps hub: homepage app sections, Community Hub, calmer menu.
+   Each animated element starts from its finished state, so reduced motion shows a complete picture. */
+.ah-chips{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.ah-chips a{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;font-size:.82rem;font-weight:650;color:#e6ebff;text-decoration:none;background:rgb(255 255 255/.05);box-shadow:inset 0 0 0 1px rgb(255 255 255/.12);transition:box-shadow .2s,background .2s}
+.ah-chips a:hover,.ah-chips a:focus-visible{background:rgb(255 255 255/.09);box-shadow:inset 0 0 0 1px var(--ac)}
+.ah-chips i{width:8px;height:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 10px var(--ac)}
+.ah-chips small{font-size:.72rem;font-weight:600;color:#aeb8dc}
+.ah-c-pay{--ac:#a78bfa}.ah-c-book{--ac:#f472d6}.ah-c-invoice{--ac:#fbbf24}.ah-c-intel{--ac:#22e5ff}.ah-c-community{--ac:#a3e635}
+
+.ah-app .w3-body{max-width:52ch}
+.ah-app .ah-status{margin-top:16px}
+.ah-app .actions{margin-top:22px}
+.ah-app{--ac:#a78bfa}
+.ah-book{--ac:#f472d6}.ah-invoice{--ac:#fbbf24}.ah-intel{--ac:#22e5ff}.ah-community{--ac:#a3e635}
+.ah-app .w3-tag{background:linear-gradient(100deg,var(--ac),#fff 160%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.ah-vis{position:relative;width:100%;max-width:420px;margin-inline:auto;aspect-ratio:1/.9;border-radius:28px;overflow:hidden;isolation:isolate;
+  background:radial-gradient(120% 90% at 20% 0%,color-mix(in srgb,var(--ac) 26%,transparent),transparent 60%),linear-gradient(160deg,#0d1030,#070918);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 40%,transparent),0 30px 80px -30px color-mix(in srgb,var(--ac) 55%,transparent)}
+.ah-vis::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgb(255 255 255/.04) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255/.04) 1px,transparent 1px);background-size:28px 28px;-webkit-mask:radial-gradient(circle at 50% 50%,#000 20%,transparent 75%);mask:radial-gradient(circle at 50% 50%,#000 20%,transparent 75%)}
+.ah-tag{position:absolute;left:14px;top:12px;font:700 .72rem/1 var(--dds-display,inherit);letter-spacing:.12em;color:#fff;display:flex;align-items:center;gap:8px;z-index:2}
+.ah-tag em{font-style:normal;font-weight:650;letter-spacing:.04em;color:var(--dds-orange,#ffb020);background:rgb(255 176 32/.1);box-shadow:inset 0 0 0 1px rgb(255 176 32/.34);border-radius:999px;padding:3px 8px;font-size:.66rem}
+.ah-paused *,.ah-paused::before,.ah-paused::after{animation-play-state:paused!important}
+
+/* PAY: rings and stepwise confirmation around the existing payment card */
+.ah-pay .w3-pay-visual{position:relative}
+.ah-pay .w3-pay-visual::before{content:"";position:absolute;inset:-6% -4%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgb(124 58 237/.42),rgb(34 211 238/.16) 55%,transparent 78%);animation:ah-payglow 6s ease-in-out infinite}
+@keyframes ah-payglow{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.04)}}
+.ah-ring{position:absolute;left:50%;top:50%;width:62%;aspect-ratio:1;margin:-31% 0 0 -31%;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgb(167 139 250/.5);z-index:-1;animation:ah-ring 6s ease-out infinite backwards}
+.ah-ring:nth-child(2){animation-delay:2s}.ah-ring:nth-child(3){animation-delay:4s}
+.ah-pay .pv-track li::before{animation:ah-step 7s ease-in-out infinite}
+.ah-pay .pv-track li:nth-child(2)::before{animation-delay:1.1s}.ah-pay .pv-track li:nth-child(3)::before{animation-delay:2.2s}.ah-pay .pv-track li:nth-child(4)::before{animation-delay:3.3s}
+.ah-pay .pv-f2{animation:ah-pop 7s ease-in-out infinite backwards}
+@keyframes ah-ring{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+@keyframes ah-step{0%{background:transparent;border-color:rgb(255 255 255/.22);box-shadow:none}10%,82%{background:var(--dds-mint,#2ff3b0);border-color:var(--dds-mint,#2ff3b0);box-shadow:0 0 12px rgb(47 243 176/.6)}94%,100%{background:transparent;border-color:rgb(255 255 255/.22);box-shadow:none}}
+@keyframes ah-pop{0%,40%{opacity:0;transform:translateY(10px) scale(.85)}50%,86%{opacity:1;transform:none}96%,100%{opacity:0;transform:translateY(-6px)}}
+
+/* BOOK: booking calendar with day columns and time rows. A cursor lands on one slot, it is booked, then the deposit and invoice rows appear. Loop 10s. */
+.ah-cal{position:absolute;left:14px;right:14px;top:40px;display:grid;grid-template-columns:42px repeat(5,1fr);grid-template-rows:22px repeat(4,38px);gap:5px}
+.ah-cal b{font-size:.66rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:#b3bde6;text-align:center;align-self:center}
+.ah-cal .ah-cal-t{font-size:.62rem;font-weight:650;color:#8f9bc9;align-self:center;text-align:left;letter-spacing:.02em}
+.ah-cal i{display:flex;align-items:center;justify-content:center;border-radius:9px;font-style:normal;font-size:.66rem;font-weight:700;color:#fff;background:rgb(255 255 255/.055);box-shadow:inset 0 0 0 1px rgb(255 255 255/.06)}
+.ah-cal i.bk-a{background:linear-gradient(135deg,rgb(167 139 250/.75),rgb(124 58 237/.55));box-shadow:inset 0 0 0 1px rgb(196 181 253/.45)}
+.ah-cal i.bk-b{background:linear-gradient(135deg,rgb(34 211 238/.6),rgb(37 99 235/.5));box-shadow:inset 0 0 0 1px rgb(125 234 255/.45)}
+.ah-cal i.bk-c{background:linear-gradient(135deg,rgb(244 114 214/.55),rgb(168 85 247/.5));box-shadow:inset 0 0 0 1px rgb(249 168 212/.4)}
+.ah-cal i.pick{position:relative;color:#fff;background:rgb(255 255 255/.055);box-shadow:inset 0 0 0 1px rgb(244 114 214/.45);animation:ah-booked 10s ease-in-out infinite}
+.ah-cal i.pick::after{content:"";position:absolute;inset:-4px;border-radius:12px;box-shadow:0 0 0 2px #f472d6,0 0 22px 4px rgb(244 114 214/.65);animation:ah-pickglow 10s ease-in-out infinite}
+.ah-cursor{position:absolute;left:78%;top:58%;width:16px;height:16px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);pointer-events:none;background:radial-gradient(circle at 40% 40%,#fff 0 28%,#f472d6 40% 100%);box-shadow:0 0 14px 3px rgb(244 114 214/.8);animation:ah-cursor 10s cubic-bezier(.45,.05,.25,1) infinite backwards}
+.ah-book .ah-rows{position:absolute;left:14px;right:14px;bottom:14px;display:grid;gap:8px}
+.ah-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgb(255 255 255/.07);box-shadow:inset 0 0 0 1px rgb(255 255 255/.1);font-size:.82rem;color:#e8ecff;font-weight:600}
+.ah-row span{margin-left:auto;font-size:.72rem;color:#9ff1d2}
+.ah-row u{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgb(47 243 176/.18);color:#2ff3b0;text-decoration:none;font-size:.75rem}
+.ah-row-1{animation:ah-book-row1 10s ease-out infinite backwards}
+.ah-row-2{animation:ah-book-row2 10s ease-out infinite backwards}
+@keyframes ah-cursor{0%{opacity:0;translate:-150px -90px}8%{opacity:1}26%{opacity:1;translate:0 0}30%{scale:.75}34%,90%{opacity:1;translate:0 0;scale:1}97%,100%{opacity:0}}8%{opacity:1}26%{opacity:1;transform:none scale(1)}30%{transform:scale(.72)}34%,90%{opacity:1;transform:none scale(1)}97%,100%{opacity:0;transform:none scale(1)}}
+@keyframes ah-pickglow{0%,26%{opacity:0;transform:scale(1.25)}32%{opacity:1;transform:scale(1)}60%{opacity:.75}90%{opacity:.85}97%,100%{opacity:0}}
+@keyframes ah-booked{0%,26%{background:rgb(255 255 255/.055);color:transparent}32%,90%{background:linear-gradient(135deg,#f472d6,#a78bfa);color:#fff}97%,100%{background:rgb(255 255 255/.055);color:transparent}}
+@keyframes ah-book-row1{0%,40%{opacity:0;transform:translateY(18px)}48%,90%{opacity:1;transform:none}97%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes ah-book-row2{0%,54%{opacity:0;transform:translateY(18px)}62%,90%{opacity:1;transform:none}97%,100%{opacity:0;transform:translateY(-6px)}}
+
+/* INVOICE: illustrative invoice builds line by line, totals settle, ISSUED stamp lands, gold sheen. Loop 9s. */
+.ah-paper{position:absolute;left:11%;right:11%;top:13%;bottom:9%;border-radius:16px;padding:16px 16px 14px;background:linear-gradient(180deg,#181b40,#0e1130);box-shadow:inset 0 0 0 1px rgb(251 191 36/.42),0 18px 40px -18px rgb(0 0 0/.8);overflow:hidden;display:flex;flex-direction:column}
+.ah-inv-head{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px;font:750 .78rem/1 var(--dds-display,inherit);letter-spacing:.16em;color:#fde68a}
+.ah-inv-no{font-size:.66rem;letter-spacing:.08em;color:#c9b98a}
+.ah-inv-sub{display:flex;justify-content:space-between;margin:0 0 10px;font-size:.68rem;color:#9aa5d3}
+.ah-inv-cols,.ah-inv-row,.ah-inv-sum,.ah-inv-total{display:flex;justify-content:space-between;gap:10px}
+.ah-inv-cols{padding-bottom:6px;border-bottom:1px solid rgb(255 255 255/.12);font-size:.6rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:#8f9bc9}
+.ah-inv-row{padding:8px 0;border-bottom:1px dashed rgb(255 255 255/.1);font-size:.78rem;color:#e3e8ff;animation:ah-inv-in 9s ease-out infinite backwards}
+.ah-inv-row.r2{animation-delay:.35s}
+.ah-inv-row span:last-child{font-variant-numeric:tabular-nums;color:#fef3c7;font-weight:650}
+.ah-inv-sum{margin-top:8px;font-size:.74rem;color:#b9c2ea;animation:ah-inv-in3 9s ease-out infinite backwards}
+.ah-inv-total{margin-top:8px;padding-top:8px;border-top:1px solid rgb(251 191 36/.35);font-size:.86rem;font-weight:750;color:#fff;animation:ah-inv-in4 9s ease-out infinite backwards}
+.ah-inv-total strong{color:#fcd34d;font-size:1rem}
+.ah-stamp{position:absolute;right:14px;top:44%;padding:6px 12px;border-radius:9px;border:2px solid #fbbf24;color:#fcd34d;font:800 .8rem/1 var(--dds-display,inherit);letter-spacing:.16em;transform:rotate(-11deg);background:rgb(20 16 8/.35);text-shadow:0 0 10px rgb(251 191 36/.6);animation:ah-stamp 9s cubic-bezier(.3,1.6,.5,1) infinite backwards}
+.ah-sheen{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgb(251 191 36/.2) 50%,transparent 65%);transform:translateX(-120%);animation:ah-sheen 9s ease-in-out infinite;pointer-events:none}
+@keyframes ah-inv-in{0%,4%{opacity:0;transform:translateX(-14px)}14%,92%{opacity:1;transform:none}98%,100%{opacity:0;transform:translateX(-8px)}}
+@keyframes ah-inv-in3{0%,16%{opacity:0;transform:translateX(-14px)}26%,92%{opacity:1;transform:none}98%,100%{opacity:0;transform:translateX(-8px)}}
+@keyframes ah-inv-in4{0%,26%{opacity:0;transform:translateX(-14px)}36%,92%{opacity:1;transform:none}98%,100%{opacity:0;transform:translateX(-8px)}}
+@keyframes ah-stamp{0%,46%{opacity:0;transform:rotate(-11deg) scale(2.4)}55%,92%{opacity:1;transform:rotate(-11deg) scale(1)}98%,100%{opacity:0;transform:rotate(-11deg) scale(1)}}
+@keyframes ah-sheen{0%,58%{transform:translateX(-120%)}80%,100%{transform:translateX(120%)}}
+
+/* INTEL: radar sweep. When it passes the change blip, the blip flares and a small report card appears. Loop 6s. */
+.ah-radar{position:absolute;left:42%;top:56%;width:70%;aspect-ratio:1;margin:-35% 0 0 -35%;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 22%,rgb(34 229 255/.24) 22.6% 23.2%),linear-gradient(rgb(34 229 255/.12),rgb(34 229 255/.12)) 50% 0/1px 100% no-repeat,linear-gradient(90deg,rgb(34 229 255/.12),rgb(34 229 255/.12)) 0 50%/100% 1px no-repeat;box-shadow:inset 0 0 0 1.5px rgb(34 229 255/.5),0 0 40px -10px rgb(34 229 255/.5)}
+.ah-radar::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgb(34 229 255/.45),rgb(34 229 255/0) 80deg,transparent 80deg);animation:ah-spin 6s linear infinite}
+.ah-radar::after{content:"";position:absolute;left:50%;top:0;bottom:50%;width:2px;background:linear-gradient(#9df5ff,transparent);transform-origin:50% 100%;box-shadow:0 0 10px #22e5ff;animation:ah-spin 6s linear infinite}
+.ah-blip{position:absolute;width:11px;height:11px;border-radius:50%;background:#22e5ff;box-shadow:0 0 14px #22e5ff}
+.ah-blip::after{content:"";position:absolute;inset:-7px;border-radius:50%;box-shadow:0 0 0 1.5px currentColor;color:inherit;opacity:0;animation:ah-flare 6s ease-out infinite backwards}
+.ah-blip.b1{left:68%;top:26%;background:#f472d6;box-shadow:0 0 16px #f472d6;color:#f472d6}
+.ah-blip.b1::after{animation-delay:.9s}
+.ah-blip.b1{animation:ah-core 6s ease-out infinite backwards;animation-delay:.9s}
+.ah-blip.b2{left:30%;top:62%;animation:ah-core 6s ease-out infinite backwards;animation-delay:3.3s}
+.ah-blip.b2::after{color:#22e5ff;animation-delay:3.3s}
+.ah-blip.b3{left:58%;top:76%;animation:ah-core 6s ease-out infinite backwards;animation-delay:4.3s}
+.ah-blip.b3::after{color:#22e5ff;animation-delay:4.3s}
+.ah-report{position:absolute;right:12px;bottom:14px;width:56%;min-width:180px;padding:10px 12px;border-radius:14px;background:linear-gradient(150deg,rgb(9 20 44/.96),rgb(20 12 48/.94));box-shadow:inset 0 0 0 1px rgb(34 229 255/.6),0 14px 34px -12px rgb(34 229 255/.6);animation:ah-report 6s cubic-bezier(.2,.9,.3,1.2) infinite backwards}
+.ah-report p{margin:0}
+.ah-report-h{display:flex;align-items:center;gap:7px;font-size:.78rem;font-weight:800;color:#e9fdff}
+.ah-report-dot{width:8px;height:8px;border-radius:50%;background:#f472d6;box-shadow:0 0 10px #f472d6;animation:ah-dot 1.4s ease-in-out infinite}
+.ah-report-b{margin-top:5px!important;font-size:.7rem;color:#b9d9ff}
+.ah-report-f{margin-top:6px!important;display:inline-block;padding:3px 8px;border-radius:999px;font-size:.62rem;font-weight:750;letter-spacing:.06em;color:#a7f3d0;background:rgb(47 243 176/.12);box-shadow:inset 0 0 0 1px rgb(47 243 176/.4)}
+@keyframes ah-spin{to{transform:rotate(360deg)}}
+@keyframes ah-core{0%{transform:scale(.6);opacity:.5}10%{transform:scale(1.7);opacity:1}30%,100%{transform:scale(1);opacity:.8}}
+@keyframes ah-flare{0%{transform:scale(.4);opacity:0}10%{transform:scale(1);opacity:.9}45%,100%{transform:scale(2.2);opacity:0}}
+@keyframes ah-report{0%,14%{opacity:0;transform:translate(14px,14px) scale(.8)}22%,90%{opacity:1;transform:none}97%,100%{opacity:0;transform:translate(0,6px) scale(.96)}}
+@keyframes ah-dot{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* COMMUNITY: a network of nodes with signals travelling between them */
+.ah-net{position:absolute;inset:0;width:100%;height:100%}
+.ah-net line{stroke:rgb(163 230 53/.45);stroke-width:1.5;stroke-dasharray:4 8;animation:ah-flow 3s linear infinite}
+.ah-net line:nth-child(2n){animation-duration:4.2s;animation-direction:reverse}
+.ah-net circle.n{fill:#10152e;stroke:#a3e635;stroke-width:2;animation:ah-node 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.ah-net circle.n:nth-of-type(2n){stroke:#22e5ff;animation-delay:-1.2s}.ah-net circle.n:nth-of-type(3n){stroke:#f472d6;animation-delay:-2.4s}
+.ah-net circle.hub{fill:#a3e635;opacity:.9}
+.ah-net text{font:800 11px var(--dds-display,sans-serif);letter-spacing:.12em;fill:#10152e}
+@keyframes ah-flow{to{stroke-dashoffset:-48}}
+@keyframes ah-node{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+
+/* Collapsed detail group keeps the long PAY story available without crowding the page */
+.ah-more{margin-top:8px}
+.ah-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;flex-wrap:wrap;width:min(100% - 40px,1180px);margin:0 auto;padding:18px 20px;border-radius:18px;background:rgb(255 255 255/.04);box-shadow:inset 0 0 0 1px rgb(167 139 250/.28);font-weight:700;color:#eef0ff}
+.ah-more>summary::-webkit-details-marker{display:none}
+.ah-more>summary::after{content:"+";margin-left:auto;font-size:1.4rem;line-height:1;color:#22e5ff}
+.ah-more[open]>summary::after{content:"\2212"}
+.ah-more-hint{font-weight:500;font-size:.88rem;color:#aeb8dc}
+.ah-more>summary:focus-visible{outline:2px solid #22e5ff;outline-offset:3px}
+
+/* Community teaser and hub */
+.ah-teaser{display:grid;gap:28px;align-items:center;padding:28px;border-radius:28px}
+.ah-teaser h2{margin-top:12px}
+.ah-hub-grid{display:grid;gap:16px;margin-top:28px}
+.ah-hub-card{padding:22px;border-radius:20px}
+.ah-hub-card h3{margin:10px 0 6px;font-size:1.1rem}
+.ah-hub-card p{color:rgb(var(--dp-soft));margin:0}
+.ah-hub-card .w3-ico{margin-bottom:4px}
+@media (min-width:860px){
+  .ah-teaser{grid-template-columns:1.1fr .9fr;padding:40px 48px}
+  .ah-hub-grid{grid-template-columns:repeat(3,1fr)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .ah-vis *,.ah-vis::before,.ah-ring,.ah-pay .w3-pay-visual::before,.ah-pay .pv-track li::before,.ah-pay .pv-f2,.ah-net *{animation:none!important}
+}
+
+/* Flow layout for BOOK and INVOICE visuals so the calendar and rows (or invoice and stamp) never overlap */
+.ah-vis-flow{aspect-ratio:auto;display:flex;flex-direction:column;gap:14px;padding:14px}
+.ah-vis-flow>.ah-tag{position:static;margin:0 2px}
+.ah-book .ah-cal{position:relative;left:auto;right:auto;top:auto;grid-template-columns:40px repeat(5,1fr);grid-template-rows:20px repeat(4,44px)}
+.ah-book .ah-rows{position:static;left:auto;right:auto;bottom:auto}
+.ah-invoice .ah-paper{position:relative;left:auto;right:auto;top:auto;bottom:auto;min-height:290px;display:flex;flex-direction:column}
+.ah-inv-stampzone{display:flex;justify-content:center;align-items:center;flex:1;min-height:64px;margin-top:6px}
+.ah-invoice .ah-stamp{position:relative;right:auto;top:auto}
