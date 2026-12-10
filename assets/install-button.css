@@ -1,0 +1,4 @@
+/* Install buttons in the menu and the homepage hero. */
+.menu-panel .menu-install { margin: 4px 0 10px; border-color: rgba(34, 211, 238, .45); background: linear-gradient(100deg, rgba(167, 139, 250, .22), rgba(34, 211, 238, .18)); box-shadow: 0 0 18px rgba(34, 211, 238, .18), inset 0 1px 0 rgba(255, 255, 255, .08); }
+.menu-panel .menu-install .ico { width: 18px; height: 18px; }
+.hero-install { border-color: rgba(34, 211, 238, .45); }
