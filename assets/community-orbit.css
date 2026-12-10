@@ -1,0 +1,59 @@
+/* COMMUNITY ORBIT: outer badges for channels, coins, invoices and bookings around the DALI D */
+.co-net .orb{fill:none;stroke:url(#coRing);stroke-opacity:.45;stroke-width:1.2;stroke-dasharray:2 7;animation:co-orbit 9s linear infinite}
+.co-net line.sp{stroke:rgb(34 229 255/.55);stroke-width:1.6;stroke-dasharray:4 8;animation:ah-flow 3s linear infinite}
+.co-net line.sp:nth-of-type(2n){stroke:rgb(168 85 247/.6);animation-duration:4.2s;animation-direction:reverse}
+.co-net line.sp:nth-of-type(3n){stroke:rgb(244 114 214/.55);animation-duration:3.6s}
+.co-net .cn{animation:co-float 4.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.co-net .bd{fill:#0c1030;stroke-width:2}
+.co-net .bd-wa{stroke:#25d366;filter:drop-shadow(0 0 7px rgb(37 211 102/.75))}
+.co-net .bd-tg{stroke:#37bbfe;filter:drop-shadow(0 0 7px rgb(55 187 254/.75))}
+.co-net .bd-sol{stroke:#9945ff;filter:drop-shadow(0 0 7px rgb(20 241 165/.6))}
+.co-net .bd-eth{stroke:#8f9bff;filter:drop-shadow(0 0 7px rgb(143 155 255/.7))}
+.co-net .bd-btc{stroke:#ffb020;filter:drop-shadow(0 0 7px rgb(255 176 32/.75))}
+.co-net .bd-gbp{stroke:#22e5ff;filter:drop-shadow(0 0 7px rgb(34 229 255/.75))}
+.co-net .bd-eur{stroke:#ffd166;filter:drop-shadow(0 0 7px rgb(255 209 102/.7))}
+.co-net .bd-usd{stroke:#34d399;filter:drop-shadow(0 0 7px rgb(52 211 153/.75))}
+.co-net .bd-inv{stroke:#22d3ee;filter:drop-shadow(0 0 7px rgb(34 211 238/.7))}
+.co-net .bd-book{stroke:#f472d6;filter:drop-shadow(0 0 7px rgb(244 114 214/.7))}
+.co-net .core-disc{fill:#070a1f;fill-opacity:.92}
+.co-net .core-ring{fill:none;stroke:url(#coRing);stroke-width:2.2;filter:drop-shadow(0 0 8px rgb(34 229 255/.7))}
+.co-net .core-glow{animation:co-pulse 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.co-net .core image{filter:drop-shadow(0 0 6px rgb(47 243 255/.6))}
+@keyframes co-orbit{to{stroke-dashoffset:-90}}
+@keyframes co-float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.06)}}
+@keyframes co-pulse{0%,100%{transform:scale(.92);opacity:.75}50%{transform:scale(1.12);opacity:1}}
+@media (prefers-reduced-motion:reduce){.co-net *{animation:none!important}}
+
+/* SOLAR SYSTEM: stronger glow, sun corona, gravity hold */
+.co-host{touch-action:pan-y}
+.co-net .halo{fill:none;stroke-width:0;opacity:.9}
+.co-net .cn-wa .halo{fill:rgb(37 211 102/.22)}
+.co-net .cn-tg .halo{fill:rgb(55 187 254/.22)}
+.co-net .cn-sol .halo{fill:rgb(153 69 255/.24)}
+.co-net .cn-eth .halo{fill:rgb(143 155 255/.22)}
+.co-net .cn-btc .halo{fill:rgb(255 176 32/.22)}
+.co-net .cn-gbp .halo{fill:rgb(34 229 255/.22)}
+.co-net .cn-eur .halo{fill:rgb(255 209 102/.2)}
+.co-net .cn-usd .halo{fill:rgb(52 211 153/.22)}
+.co-net .cn-inv .halo{fill:rgb(34 211 238/.22)}
+.co-net .cn-book .halo{fill:rgb(244 114 214/.22)}
+.co-net .halo{animation:co-halo 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.co-net .bd-wa{filter:drop-shadow(0 0 4px #25d366) drop-shadow(0 0 12px rgb(37 211 102/.85))}
+.co-net .bd-tg{filter:drop-shadow(0 0 4px #37bbfe) drop-shadow(0 0 12px rgb(55 187 254/.85))}
+.co-net .bd-sol{filter:drop-shadow(0 0 4px #14f1a5) drop-shadow(0 0 12px rgb(153 69 255/.9))}
+.co-net .bd-eth{filter:drop-shadow(0 0 4px #a5b4ff) drop-shadow(0 0 12px rgb(143 155 255/.85))}
+.co-net .bd-btc{filter:drop-shadow(0 0 4px #ffd166) drop-shadow(0 0 12px rgb(255 176 32/.9))}
+.co-net .bd-gbp{filter:drop-shadow(0 0 4px #7df3ff) drop-shadow(0 0 12px rgb(34 229 255/.9))}
+.co-net .bd-eur{filter:drop-shadow(0 0 4px #ffd166) drop-shadow(0 0 12px rgb(90 130 255/.9))}
+.co-net .bd-usd{filter:drop-shadow(0 0 4px #6ee7b7) drop-shadow(0 0 12px rgb(52 211 153/.9))}
+.co-net .bd-inv{filter:drop-shadow(0 0 4px #67e8f9) drop-shadow(0 0 12px rgb(34 211 238/.85))}
+.co-net .bd-book{filter:drop-shadow(0 0 4px #f9a8d4) drop-shadow(0 0 12px rgb(244 114 214/.85))}
+.co-net .co-planet.is-held .bd{stroke-width:3.2}
+.co-net .co-planet.is-held .halo{opacity:1;fill-opacity:.45}
+.co-net .sun-rays{fill:none;stroke:url(#coRing);stroke-width:1.4;stroke-dasharray:3 9;stroke-opacity:.7;transform-box:fill-box;transform-origin:center;animation:co-spin 18s linear infinite}
+.co-net .sun-rays-2{stroke-dasharray:1 12;stroke-opacity:.45;animation-direction:reverse;animation-duration:26s}
+.co-net .core-ring{stroke-width:2.6;filter:drop-shadow(0 0 6px #22e5ff) drop-shadow(0 0 16px rgb(138 61 255/.8))}
+.co-net .core image{filter:drop-shadow(0 0 5px #2ff3ff) drop-shadow(0 0 14px rgb(90 107 255/.8))}
+@keyframes co-halo{0%,100%{transform:scale(.9);opacity:.55}50%{transform:scale(1.12);opacity:1}}
+@keyframes co-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.co-net *{animation:none!important}}
