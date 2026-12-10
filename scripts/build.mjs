@@ -161,7 +161,7 @@ function footer() {
       </div>
     </div>
     <div class="wrap footer-legal">
-      <p><strong>&copy; ${year} DALI AI Systems (sole trader).</strong> ${esc(site.legalLine)} Registered with the Information Commissioner's Office, registration number ${site.ico}.</p>
+      <p><strong>&copy; ${year} DALI AI Systems Ltd.</strong> ${esc(site.legalLine)} Registered with the Information Commissioner's Office, registration number ${site.ico}.</p>
       <p>DALI PAY is not a bank and does not hold customer funds. Card payments are processed by Stripe. DALI does not offer cryptoasset investment, exchange or custody services, and nothing on this site is an invitation to buy, sell or hold cryptoassets. Blockchain and messaging payment features are in development and are not available.</p>
       <p>Third party names are used for identification only; no partnership or endorsement is implied. Coin symbols on this site are original illustrations, not third party logos. DALI Trust and DALI Secure are DALI product names, not external certifications.</p>
       <p>WhatsApp is a trademark of WhatsApp LLC. DALI is not affiliated with or endorsed by WhatsApp or Meta.</p>
@@ -651,7 +651,7 @@ function companyPage() {
           <h2 id="details-h" class="h-sm">Company details</h2>
           <dl class="details">
             <div><dt>Trading name</dt><dd>DALI AI Systems</dd></div>
-            <div><dt>Operated by</dt><dd>Dalveer Singh Mattu, sole trader</dd></div>
+            <div><dt>Company</dt><dd>DALI AI Systems Ltd</dd></div>
             <div><dt>Location</dt><dd>Oxford, United Kingdom</dd></div>
             <div><dt>ICO registration</dt><dd>${site.ico}</dd></div>
             <div><dt>Email</dt><dd><a href="mailto:${site.email}">${site.email}</a></dd></div>
@@ -682,7 +682,7 @@ function companyPage() {
     <section class="section" aria-labelledby="c-h">
       <div class="wrap"><div class="card band band-hero"><div><h2 id="c-h">Talk to us</h2><p>Questions about a product, partnering or licensing? Email <a href="mailto:${site.email}">${site.email}</a>.</p></div><div class="actions">${button({ label: "Email DALI AI Systems", href: `mailto:${site.email}` })}${button({ label: "Explore Book & Pay", href: "/products/book-and-pay/", kind: "secondary" })}</div></div></div>
     </section>`;
-  return page({ title: "Company and legal | DALI AI Systems", description: "About DALI AI Systems, a sole trader software business in Oxford. Company details, ICO registration C2087435 and product policies.", path: "/company/", current: "/company/", body });
+  return page({ title: "Company and legal | DALI AI Systems", description: "About DALI AI Systems, a software company in Oxford. Company details, ICO registration C2087435 and product policies.", path: "/company/", current: "/company/", body });
 }
 
 function notFound() {
