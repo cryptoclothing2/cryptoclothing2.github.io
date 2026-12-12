@@ -80,3 +80,63 @@
   .na-orbit, .na-phone, .na-chip { animation: none; }
   .pt-area { transition: none; }
 }
+/* Roadmap: exchange direction (Currency Exchange and Crypto Exchange, Planned) */
+.rx-defs { position: absolute; }
+.rx-head { max-width: 760px; margin-inline: auto; }
+.rx-hook { margin: 18px auto 0; max-width: 34ch; font: 700 clamp(1.25rem, 2.6vw, 1.7rem)/1.3 var(--dds-display, inherit); letter-spacing: -0.015em; color: #fff; }
+.rx-head .w3-lead { margin-top: 14px; }
+.rx-cards { list-style: none; margin: clamp(28px, 4vw, 44px) 0 0; padding: 0; display: grid; gap: 18px; }
+.rx-card { position: relative; overflow: hidden; padding: clamp(22px, 3vw, 32px); border-radius: 26px; display: flex; flex-direction: column; }
+.rx-card::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: linear-gradient(90deg, transparent, rgba(34, 211, 238, .8), rgba(167, 139, 250, .8), transparent); }
+.rx-card-cx::after { background: linear-gradient(90deg, transparent, rgba(167, 139, 250, .85), rgba(244, 114, 182, .7), transparent); }
+.rx-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rx-coins-wrap { display: block; }
+.rx-coins { display: block; width: 190px; max-width: 100%; height: 60px; overflow: visible; }
+.rx-coins .bd { fill: #0c1030; stroke-width: 2; }
+.rx-coins .bd-sol { stroke: #9945ff; filter: drop-shadow(0 0 6px rgb(20 241 165 / .55)); }
+.rx-coins .bd-eth { stroke: #8f9bff; filter: drop-shadow(0 0 6px rgb(143 155 255 / .65)); }
+.rx-coins .bd-btc { stroke: #ffb020; filter: drop-shadow(0 0 6px rgb(255 176 32 / .65)); }
+.rx-coins .bd-gbp { stroke: #22e5ff; filter: drop-shadow(0 0 6px rgb(34 229 255 / .65)); }
+.rx-coins .bd-eur { stroke: #ffd166; filter: drop-shadow(0 0 6px rgb(255 209 102 / .6)); }
+.rx-coins .bd-usd { stroke: #34d399; filter: drop-shadow(0 0 6px rgb(52 211 153 / .65)); }
+.rx-swap { transform: translate(33px, 0); }
+.rx-planned { color: #c4b5fd; background: rgb(167 139 250 / .12); box-shadow: inset 0 0 0 1px rgb(167 139 250 / .4); }
+.rx-planned-dot { width: 6px; height: 6px; border-radius: 50%; background: #a78bfa; box-shadow: 0 0 8px #a78bfa; }
+.rx-card h3 { margin: 18px 0 0; font-size: clamp(1.3rem, 2.2vw, 1.55rem); letter-spacing: -0.02em; }
+.rx-card > p { margin: 10px 0 0; color: rgb(var(--dp-soft)); line-height: 1.6; }
+.rx-see { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: auto; padding-top: 22px; }
+.rx-see li { display: grid; gap: 6px; align-content: start; padding: 12px 12px; border-radius: 16px; background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); text-align: center; }
+.rx-see-k { font-weight: 800; font-size: .95rem; color: #fff; }
+.rx-see-v { font-size: .72rem; line-height: 1.3; letter-spacing: .04em; color: #67e8f9; font-weight: 700; }
+.rx-card-cx .rx-see-v { color: #c4b5fd; }
+.rx-model { margin: 18px auto 0; text-align: center; color: rgb(var(--dp-soft)); font-size: .95rem; }
+.rx-invite { margin-top: clamp(24px, 3.5vw, 36px); padding: clamp(22px, 3vw, 32px) clamp(22px, 3.5vw, 40px); border-radius: 26px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+.rx-invite p { margin: 0; max-width: 64ch; color: rgb(var(--dp-soft)); font-size: 1.02rem; line-height: 1.65; }
+.rx-invite .btn { flex: none; }
+@media (min-width: 820px) { .rx-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .rx-card { border-radius: 22px; }
+  .rx-invite { border-radius: 22px; }
+  .rx-invite .btn { width: 100%; justify-content: center; }
+  .rx-see li { padding: 10px 6px; }
+  .rx-see-k { font-size: .86rem; }
+  .rx-see-v { font-size: .66rem; }
+}
+/* Tidy-up: keep coin rows clear of the Planned tag and chip labels on one line */
+.rx-see-v { white-space: nowrap; letter-spacing: .02em; }
+@media (max-width: 560px) {
+  .rx-coins { width: 132px; height: 42px; }
+  .rx-coins { width: 132px; height: 42px; }
+  .rx-see { grid-template-columns: 1fr; gap: 6px; }
+  .rx-see li { grid-template-columns: 1fr 1.4fr; align-items: center; text-align: left; padding: 10px 14px; }
+  .rx-see-v { font-size: .74rem; text-align: right; }
+}
+/* Panels: give "Shown Before You Confirm" room, balanced two-line wrap */
+.rx-see { gap: 10px; }
+.rx-see li { padding: 14px 14px; }
+.rx-see-v { white-space: normal; font-size: .74rem; letter-spacing: .01em; text-wrap: balance; max-width: 13ch; justify-self: center; }
+@media (max-width: 560px) {
+  .rx-see { gap: 6px; }
+  .rx-see li { padding: 11px 14px; }
+  .rx-see-v { max-width: none; justify-self: end; white-space: nowrap; font-size: .76rem; }
+}
