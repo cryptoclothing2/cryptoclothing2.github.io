@@ -7,6 +7,10 @@
   var MAX_ACTIVE = 2;
   var SHINE_MS = 2200;
   var TICK_MS = 380;
+  // The top bar gets its own share of shines so it never waits behind the page.
+  var MAX_TOP = 2;
+  function isTop(el) { return !!el.closest("header, .eco-bar, .eco-strip"); }
+  function count(top) { var n = 0; active.forEach(function (a) { if (isTop(a) === top) n++; }); return n; }
   var visible = new Set();
   var active = new Set();
   var nextAt = new WeakMap();
@@ -36,7 +40,7 @@
     timer = 0;
     if (mq.matches || document.hidden) return;
     var now = performance.now();
-    if (active.size < MAX_ACTIVE) {
+    {
       var ready = [];
       visible.forEach(function (el) {
         if (active.has(el)) return;
@@ -46,7 +50,7 @@
       });
       // Shuffle so the same marks do not always shine first.
       for (var i = ready.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmp = ready[i]; ready[i] = ready[j]; ready[j] = tmp; }
-      while (ready.length && active.size < MAX_ACTIVE) shine(ready.pop(), now);
+      while (ready.length) { var el = ready.pop(); var top = isTop(el); if (count(top) < (top ? MAX_TOP : MAX_ACTIVE)) shine(el, now); }
     }
     schedule();
   }

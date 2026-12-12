@@ -28,3 +28,5 @@ span.dali-mark.dali-shine{animation:dali-shine-sweep 2.2s ease-in-out 1 both}
   from{background-position:135% 0,0 0,20% 50%}
   to{background-position:-35% 0,0 0,20% 50%}}
 @media (prefers-reduced-motion:reduce){span.dali-mark.dali-shine{animation:none}}
+/* Top bar wordmark: bold like every other DALI so the colours and shine read clearly. */
+.brand-text span.dali-mark{font-weight:900}
