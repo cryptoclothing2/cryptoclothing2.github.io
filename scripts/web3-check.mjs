@@ -26,6 +26,20 @@ const RULES = [
   { id: "crypto-promo", re: /\b(buy (sol|solana|bitcoin|btc|eth|ethereum|crypto)|invest in|returns?\b on|guaranteed return|price prediction|to the moon|trade crypto|exchange rate for)\b/i }
 ];
 
+// Owner-approved uses of "Live": the Live status tags on DALI INVOICE and DALI ID
+// (shown as a standalone "Live" label), the sentence on the DALI INVOICE page, and the
+// ecosystem sentence that lists the status labels. LiveTrack is a product name and is
+// not matched by the word rule.
+const ALLOW_LIVE_TEXT = [
+  "INVOICE is live.",
+  "from Available Now and Live to Ready For Partner Launch"
+];
+function allowed(id, t) {
+  if (id !== "banned-word" || !/\blive\b/i.test(t)) return false;
+  if (t === "Live") return true;
+  return ALLOW_LIVE_TEXT.some((a) => t.includes(a));
+}
+
 function visible(src) {
   const attrs = [];
   src.replace(/\s(?:alt|title|aria-label|placeholder|content)="([^"]*)"/gi, (_, v) => { attrs.push(v); return ""; });
@@ -49,7 +63,7 @@ for (const f of files) {
   const src = readFileSync(f, "utf8");
   for (const t of visible(src)) {
     words++;
-    for (const r of RULES) { const m = t.match(r.re); if (m) fail(`${rel}: [${r.id}] "${t.slice(0, 120)}" (matched "${m[0]}")`); }
+    for (const r of RULES) { const m = t.match(r.re); if (m && !allowed(r.id, t)) fail(`${rel}: [${r.id}] "${t.slice(0, 120)}" (matched "${m[0]}")`); }
   }
   if (/(phantom|coinbase|usdc)[^"']*\.(svg|png|jpe?g|webp)/i.test(src)) fail(`${rel}: [third-party-logo] logo file reference found`);
   for (const m of src.matchAll(/\shref="([^"]+)"/g)) {

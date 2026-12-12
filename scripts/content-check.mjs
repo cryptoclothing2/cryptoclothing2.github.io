@@ -58,6 +58,10 @@ const ALLOW = [
   "WhatsApp is a trademark of WhatsApp LLC. DALI is not affiliated with or endorsed by WhatsApp or Meta."
 ];
 
+// DALI AI Systems Ltd is incorporated (owner confirmed 10 Dec 2026), so the company name
+// "DALI AI Systems Ltd" is allowed. Any other Ltd or Limited claim is still flagged.
+const withoutCompanyName = (t) => t.replace(/(?:DALI )?AI Systems Ltd\b/g, "DALI AI Systems");
+
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
@@ -98,7 +102,7 @@ for (const f of files) {
   lines += texts.length;
   for (const t of texts) {
     for (const r of RULES) {
-      const m = t.match(r.re);
+      const m = (r.id === "company-claim" ? withoutCompanyName(t) : t).match(r.re);
       if (m && !ALLOW.some((a) => t.includes(a))) {
         problems++;
         console.error(`${relative(root, f)}: [${r.id}] ${r.msg}\n    "${t.length > 140 ? t.slice(0, 140) + "..." : t}"  (matched "${m[0]}")`);
