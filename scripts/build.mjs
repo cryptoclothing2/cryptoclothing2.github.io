@@ -770,6 +770,15 @@ ${urls.map((u) => `  <url><loc>${site.url}${u}</loc></url>`).join("\n")}
 </urlset>
 `;
 
+/* The published pages are maintained directly (owner-approved edits since 10 Dec 2026:
+   DALI AI Systems Ltd, Trust and Secure removed, the roadmap exchange story, the footer
+   line and the DALI wordmark). scripts/live-pages/ holds those published files, and the
+   build writes them unchanged so it never reverts the live site. */
+for (const rel of Object.keys(outputs)) {
+  const snap = join(root, "scripts/live-pages", rel);
+  if (existsSync(snap)) outputs[rel] = readFileSync(snap, "utf8");
+}
+
 let stale = [];
 for (const [rel, content] of Object.entries(outputs)) {
   const file = join(root, rel);

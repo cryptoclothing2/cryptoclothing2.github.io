@@ -1,32 +1,24 @@
-/* DALI brand wordmark: holographic chrome on the black canvas, wherever DALI is written. */
+/* DALI brand wordmark: static Solana gradient (purple, cyan, green) with a chrome sheen on the black canvas. No animation or filters, so pages stay smooth on phones. */
 .dali-mark{
   --dm-spectrum:linear-gradient(100deg,#9945FF 0%,#7d4dff 14%,#3f86ff 28%,#00C2FF 42%,#13e6c8 54%,#19FB9B 66%,#14F195 78%,#3fd8ff 90%,#9945FF 100%);
   --dm-sheen:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.16) 14%,rgba(255,255,255,0) 34%,rgba(255,255,255,0) 50%,rgba(10,4,40,.3) 58%,rgba(10,4,40,.12) 74%,rgba(255,255,255,.12) 90%,rgba(255,255,255,.38) 100%);
   --dm-glint:linear-gradient(112deg,rgba(255,255,255,0) 41%,rgba(255,255,255,.22) 46.5%,rgba(255,255,255,.98) 50%,rgba(214,248,255,.6) 52.5%,rgba(255,255,255,0) 58.5%);
   background-image:var(--dm-glint),var(--dm-sheen),var(--dm-spectrum);
   background-size:300% 100%,100% 100%,230% 100%;
-  background-position:135% 0,0 0,0% 50%;
+  background-position:58% 0,0 0,20% 50%;
   background-repeat:no-repeat,no-repeat,repeat;
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
-  font-weight:900;letter-spacing:inherit;text-shadow:none;
-  padding:.14em .07em .2em;margin:-.14em -.07em -.2em;
-  filter:drop-shadow(0 1px 0 rgba(153,69,255,.95)) drop-shadow(0 2px 0 rgba(62,24,128,.9)) drop-shadow(0 3px 1px rgba(6,3,24,.7)) drop-shadow(0 0 1px rgba(255,255,255,.7)) drop-shadow(0 0 5px rgba(20,241,149,.55)) drop-shadow(0 0 14px rgba(153,69,255,.45));
-  animation:dali-glint 7s cubic-bezier(.45,.05,.35,1) infinite}
-@keyframes dali-glint{
-  0%,10%{background-position:135% 0,0 0,0% 50%}
-  46%{background-position:-35% 0,0 0,55% 50%}
-  100%{background-position:-35% 0,0 0,100% 50%}}
-@media (prefers-reduced-motion:reduce){.dali-mark{animation:none;background-position:58% 0,0 0,20% 50%}}
-/* Calm, crisp treatment for small print and the ecosystem bar */
-.footer-legal .dali-mark,.fine .dali-mark,.na-fine .dali-mark,.pt-fine .dali-mark,.eco-bar .dali-mark,small .dali-mark{letter-spacing:.02em;filter:drop-shadow(0 0 1px rgba(214,255,238,.75)) drop-shadow(0 0 5px rgba(20,241,149,.45)) drop-shadow(0 0 10px rgba(153,69,255,.35))}
+  font-weight:900;letter-spacing:inherit;text-shadow:none}
+/* Small print and the ecosystem bar */
+.footer-legal .dali-mark,.fine .dali-mark,.na-fine .dali-mark,.pt-fine .dali-mark,.eco-bar .dali-mark,small .dali-mark{letter-spacing:.02em}
 /* Inside gradient primary buttons: deep brand tones so DALI stays readable on the bright fill */
-.dali-mark--on-btn{background-image:linear-gradient(180deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 48%,rgba(0,0,0,.22) 60%,rgba(255,255,255,.12) 100%),linear-gradient(100deg,#2e1065 0%,#4c1d95 30%,#0c4a6e 65%,#134e4a 100%);background-size:100% 100%,200% 100%;background-position:0 0,0 50%;background-repeat:no-repeat;filter:drop-shadow(0 1px 0 rgba(255,255,255,.35));animation:none}
+.dali-mark--on-btn{background-image:linear-gradient(180deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 48%,rgba(0,0,0,.22) 60%,rgba(255,255,255,.12) 100%),linear-gradient(100deg,#2e1065 0%,#4c1d95 30%,#0c4a6e 65%,#134e4a 100%);background-size:100% 100%,200% 100%;background-position:0 0,0 50%;background-repeat:no-repeat}
 @supports not ((background-clip:text) or (-webkit-background-clip:text)){.dali-mark{color:#a78bfa;-webkit-text-fill-color:#a78bfa}.dali-mark--on-btn{color:#2e1065;-webkit-text-fill-color:#2e1065}}
 /* The class name dali-mark is also used by hidden coin markers in dali-universe.css (position:absolute; width/height:1px). Reset those for the wordmark spans only. */
 span.dali-mark{position:static;width:auto;height:auto;pointer-events:auto}
 /* Product page headings are flex rows, which drop the spaces around an inline span. Use inline flow there (the icon already has its own spacing). */
 .hero-product h1{display:block}
 /* The "Just DALI." motto pill styles every span inside it; restore the wordmark there. */
-.na-motto span.dali-mark{padding:.14em .07em .2em;border-radius:0;box-shadow:none;background-image:var(--dm-glint),var(--dm-sheen),var(--dm-spectrum);background-size:300% 100%,100% 100%,230% 100%;background-repeat:no-repeat,no-repeat,repeat;-webkit-background-clip:text;background-clip:text}
-/* The large "Your Favourite DALI Services" heading paints every span with its own gradient; give the brand word the holographic treatment there. */
+.na-motto span.dali-mark{padding:0;border-radius:0;box-shadow:none;background-image:var(--dm-glint),var(--dm-sheen),var(--dm-spectrum);background-size:300% 100%,100% 100%,230% 100%;background-repeat:no-repeat,no-repeat,repeat;-webkit-background-clip:text;background-clip:text}
+/* The large "Your Favourite DALI Services" heading paints every span with its own gradient; give the brand word the Solana treatment there. */
 .na-title span.dali-mark,.pt-title span.dali-mark{width:fit-content;background-image:var(--dm-glint),var(--dm-sheen),var(--dm-spectrum);background-size:300% 100%,100% 100%,230% 100%;background-repeat:no-repeat,no-repeat,repeat;-webkit-background-clip:text;background-clip:text}
