@@ -62,7 +62,7 @@
         visible.add(el);
       } else {
         visible.delete(el);
-        if (active.has(el)) { el.classList.remove("dali-shine"); active.delete(el); }
+        // A shine that has started always finishes its full sweep.
         nextAt.delete(el);
       }
     });
