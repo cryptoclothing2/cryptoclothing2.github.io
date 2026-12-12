@@ -22,3 +22,9 @@ span.dali-mark{position:static;width:auto;height:auto;pointer-events:auto}
 .na-motto span.dali-mark{padding:0;border-radius:0;box-shadow:none;background-image:var(--dm-glint),var(--dm-sheen),var(--dm-spectrum);background-size:300% 100%,100% 100%,230% 100%;background-repeat:no-repeat,no-repeat,repeat;-webkit-background-clip:text;background-clip:text}
 /* The large "Your Favourite DALI Services" heading paints every span with its own gradient; give the brand word the Solana treatment there. */
 .na-title span.dali-mark,.pt-title span.dali-mark{width:fit-content;background-image:var(--dm-glint),var(--dm-sheen),var(--dm-spectrum);background-size:300% 100%,100% 100%,230% 100%;background-repeat:no-repeat,no-repeat,repeat;-webkit-background-clip:text;background-clip:text}
+/* Glass shine: a one-shot sweep, added by assets/dali-shine.js only to DALI words on screen (max 4 at once). */
+span.dali-mark.dali-shine{animation:dali-shine-sweep 2.2s ease-in-out 1 both}
+@keyframes dali-shine-sweep{
+  from{background-position:135% 0,0 0,20% 50%}
+  to{background-position:-35% 0,0 0,20% 50%}}
+@media (prefers-reduced-motion:reduce){span.dali-mark.dali-shine{animation:none}}
