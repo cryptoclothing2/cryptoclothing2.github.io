@@ -31,7 +31,8 @@
 
   function end(e) {
     var el = e.target;
-    if (e.animationName !== "dali-shine-sweep") return;
+    // The living wordmark names its shine dali-shine-glide; accept both so each shine ends and the next one can start.
+    if (e.animationName !== "dali-shine-sweep" && e.animationName !== "dali-shine-glide") return;
     el.classList.remove("dali-shine");
     active.delete(el);
   }
@@ -84,39 +85,4 @@
     else schedule();
   });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
-})();
-
-/* DALI living wordmark seeding (separate from the shine scheduler above, which is untouched).
-   Sets a duration, a negative start delay, a palette, a direction and a static fallback phase once per DALI word. No animation loop: the colour drift is pure CSS. */
-(function () {
-  if (!("IntersectionObserver" in window)) return;
-  var root = document.documentElement;
-  if (!(window.CSS && CSS.registerProperty)) { root.classList.add("dm-legacy"); return; }
-  var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var seed = (typeof window.DM_SEED === "number" ? window.DM_SEED : crypto.getRandomValues(new Uint32Array(1))[0]) >>> 0;
-  function rnd() { seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
-  var base = Math.floor(rnd() * 3), n = 0, seen = new WeakSet();
-  var io = new IntersectionObserver(function (es) {
-    es.forEach(function (e) { e.target.classList.toggle("dm-off", !e.isIntersecting); });
-  }, { rootMargin: "120px" });
-  function setup(el) {
-    var dur = 38 + rnd() * 32;
-    el.style.setProperty("--dm-dur", dur.toFixed(1) + "s");
-    el.style.setProperty("--dm-delay", "-" + (rnd() * dur).toFixed(2) + "s");
-    el.style.setProperty("--dm-x", (rnd() * 200).toFixed(1) + "%");
-    el.style.setProperty("--dm-dir", rnd() < 0.35 ? "reverse" : "normal");
-    el.setAttribute("data-dm", "abc".charAt((base + n++) % 3));
-    if (parseFloat(getComputedStyle(el).fontSize) >= 28) el.classList.add("dm-glow");
-    io.observe(el);
-  }
-  function scan() {
-    document.querySelectorAll("span.dali-mark").forEach(function (el) {
-      if (seen.has(el) || el.classList.contains("dali-mark--on-btn") || el.closest('a[aria-current="page"]')) return;
-      seen.add(el); setup(el);
-    });
-  }
-  function apply() { root.classList.toggle("dm-on", !mq.matches); }
-  scan(); apply();
-  if (mq.addEventListener) mq.addEventListener("change", apply);
-  window.addEventListener("load", scan);
 })();

@@ -38,28 +38,20 @@ span.dali-mark.dali-shine{animation:dali-shine-sweep 2.2s ease-in-out 1 both}
 .site-header a.brand .brand-text span:not(.dali-mark){font-size:9.5px;letter-spacing:.2em;font-weight:600}
 @media (min-width:900px){.site-header a.brand img.logo-mark{height:54px}.site-header a.brand .brand-text{font-size:13px}.site-header a.brand .brand-text span:not(.dali-mark){font-size:11px}}
 
-/* ===== Living DALI wordmark (centralised; the same block lives in www assets/dali-mark.css and PAY globals.css) =====
-   Layer 1 colour: the spectrum layer drifts exactly one repeating tile, so the loop is seamless (first and last stops match).
-   Layer 2 drift: speed, direction and starting phase are set once per word by a tiny seeding script (no rAF).
-   Layer 3 twinkle: the existing glass shine, unchanged in look and timing, now animates --dm-g instead of background-position.
-   Layer 4 glow: a very faint halo that reads the same palette and position, only on large words. */
-@property --dm-x{syntax:"<percentage>";inherits:true;initial-value:20%}
+/* ===== Purple To Turquoise DALI Loop (owner, 13 Dec 2026) =====
+   Restores the earlier bright DALI wordmark (11 Dec 2026): purple, sliding to turquoise, then back to purple the same way.
+   Every DALI word uses the same gradient, the same timing and no offset, so they all change together. No white in the colour cycle.
+   The glass shine stays a separate glint layer that rests off the word, so it only shows while a shine sweeps fully across. */
+@property --dm-x{syntax:"<percentage>";inherits:false;initial-value:0%}
 @property --dm-g{syntax:"<percentage>";inherits:false;initial-value:-35%}
-span.dali-mark{--dm-pal-a:linear-gradient(100deg,#9945FF 0%,#4b78ff 12.5%,#00C2FF 25%,#1fd9d0 37.5%,#14F195 50%,#7dfbd8 62.5%,#c4b0ff 75%,#f59ad0 87.5%,#9945FF 100%);--dm-pal-b:linear-gradient(100deg,#00C2FF 0%,#6ff0ff 12.5%,#efeaff 25%,#d3d8e6 37.5%,#c4b0ff 50%,#8a5cff 62.5%,#4b78ff 75%,#1fd9d0 87.5%,#00C2FF 100%);--dm-pal-c:linear-gradient(100deg,#14F195 0%,#7dfbd8 12.5%,#6ff0ff 25%,#4b78ff 37.5%,#8a5cff 50%,#f59ad0 62.5%,#c4b0ff 75%,#efeaff 87.5%,#14F195 100%)}
-@supports (background:linear-gradient(in oklab,red,blue)){span.dali-mark{--dm-pal-a:linear-gradient(100deg in oklab,#9945FF 0%,#4b78ff 12.5%,#00C2FF 25%,#1fd9d0 37.5%,#14F195 50%,#7dfbd8 62.5%,#c4b0ff 75%,#f59ad0 87.5%,#9945FF 100%);--dm-pal-b:linear-gradient(100deg in oklab,#00C2FF 0%,#6ff0ff 12.5%,#efeaff 25%,#d3d8e6 37.5%,#c4b0ff 50%,#8a5cff 62.5%,#4b78ff 75%,#1fd9d0 87.5%,#00C2FF 100%);--dm-pal-c:linear-gradient(100deg in oklab,#14F195 0%,#7dfbd8 12.5%,#6ff0ff 25%,#4b78ff 37.5%,#8a5cff 50%,#f59ad0 62.5%,#c4b0ff 75%,#efeaff 87.5%,#14F195 100%)}}
-span.dali-mark[data-dm="a"]{--dm-spectrum:var(--dm-pal-a)}
-span.dali-mark[data-dm="b"]{--dm-spectrum:var(--dm-pal-b)}
-span.dali-mark[data-dm="c"]{--dm-spectrum:var(--dm-pal-c)}
-@keyframes dm-drift{from{--dm-x:0%}to{--dm-x:200%}}
+span.dali-mark:not(.dali-mark--on-btn){--dm-spectrum:linear-gradient(100deg,#a78bfa 0%,#7c5cff 22%,#22d3ee 48%,#34f5c5 62%,#f472b6 82%,#fbbf24 100%);
+  background-image:var(--dm-glint),var(--dm-spectrum);background-size:300% 100%,200% 100%;background-position:var(--dm-g,-35%) 0,var(--dm-x,0%) 50%;background-repeat:no-repeat,repeat;
+  animation:dali-shimmer 8s ease-in-out infinite alternate}
+span.dali-mark.dali-shine:not(.dali-mark--on-btn){animation:dali-shimmer 8s ease-in-out infinite alternate,dali-shine-glide 2.2s ease-in-out 1 both}
+.na-motto span.dali-mark:not(.dali-mark--on-btn),.na-title span.dali-mark:not(.dali-mark--on-btn),.pt-title span.dali-mark:not(.dali-mark--on-btn){background-image:var(--dm-glint),var(--dm-spectrum);background-size:300% 100%,200% 100%;background-repeat:no-repeat,repeat}
+@keyframes dali-shimmer{from{--dm-x:0%}to{--dm-x:100%}}
 @keyframes dali-shine-glide{from{--dm-g:135%}to{--dm-g:-35%}}
-html.dm-on span.dali-mark:not(.dali-mark--on-btn){animation:dm-drift var(--dm-dur,44s) linear var(--dm-delay,0s) infinite var(--dm-dir,normal) var(--dm-ps,running)}
-html.dm-on span.dali-mark.dali-shine:not(.dali-mark--on-btn){animation:dm-drift var(--dm-dur,44s) linear var(--dm-delay,0s) infinite var(--dm-dir,normal) var(--dm-ps,running),dali-shine-glide 2.2s ease-in-out 0s 1 normal both running}
-span.dali-mark.dm-off{--dm-ps:paused}
-span.dali-mark.dm-glow{position:relative;isolation:isolate}
-span.dali-mark.dm-glow::before{content:"";position:absolute;inset:-.3em -.45em;z-index:-1;pointer-events:none;background-image:var(--dm-spectrum);background-size:200% 100%;background-position:var(--dm-x,20%) 50%;-webkit-mask-image:radial-gradient(closest-side,#000 0,transparent 100%);mask-image:radial-gradient(closest-side,#000 0,transparent 100%);opacity:.12}
-html.dm-legacy span.dali-mark{background-position:-35% 0,0 0,20% 50%}
-html.dm-legacy span.dali-mark.dali-shine{animation:dali-shine-sweep 2.2s ease-in-out 1 both}
-@media (prefers-reduced-motion:reduce){html.dm-on span.dali-mark,html.dm-on span.dali-mark.dali-shine{animation:none}}
+@media (prefers-reduced-motion:reduce){span.dali-mark:not(.dali-mark--on-btn),span.dali-mark.dali-shine:not(.dali-mark--on-btn){animation:none;--dm-x:0%;--dm-g:-35%}}
 
 /* Flowing Solana buttons (owner, 13 Dec 2026): Try Demo pills and main CTA buttons. Transform-only animation, loaded last on every page except Pricing, which loads dali-pricing.css after this file and repeats the Start Free part. */
 .nav-demo-pill,.btn-primary,.btn-start-free,.menu-panel .menu-install{position:relative;overflow:hidden;isolation:isolate;background-color:#8a4dff;background-image:none;border-color:rgba(255,255,255,.38);color:#fff;
