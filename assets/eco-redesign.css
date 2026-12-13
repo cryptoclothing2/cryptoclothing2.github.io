@@ -114,3 +114,82 @@
   .eco.card::before,.eco-id-orbit,.eco-id-node,.eco-coin-face,.eco-core-ring-2,.eco .chip-dot,.eco .flag::before{animation:none}
   .eco-node a::after{display:none}
 }
+/* Ecosystem orb: the D symbol logo replaces the "DALI AI Systems" text (preview 13 Dec 2026). */
+.eco-core .eco-core-logo{width:62%;height:auto;display:block;position:relative;z-index:1;filter:drop-shadow(0 0 18px rgba(47,243,255,.35)) drop-shadow(0 0 30px rgba(138,61,255,.4))}
+/* Ecosystem orb lockup: D symbol with "DALI AI Systems" underneath (owner, 13 Dec 2026). */
+.eco-core .eco-core-lockup{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;position:relative;z-index:1;max-width:86%}
+.eco-core .eco-core-lockup .eco-core-logo{width:74px}
+.eco-core .eco-core-name{display:block;white-space:nowrap;font-family:var(--display, inherit);font-weight:600;font-size:.66rem;line-height:1;letter-spacing:.2em;text-transform:uppercase;color:#e6e9f2;text-shadow:0 0 14px rgba(190,205,255,.22);padding-left:.2em}
+.eco-core .eco-core-name .dali-mark{letter-spacing:.2em}
+@media (min-width:760px){.eco-core .eco-core-lockup{gap:9px}.eco-core .eco-core-lockup .eco-core-logo{width:86px}.eco-core .eco-core-name{font-size:.72rem}}
+
+/* Ecosystem orb: living glow, glass shine on the D symbol and small spark bursts (owner, 13 Dec 2026).
+   Only transform and opacity are animated. Layers are pre-blurred or pre-drawn. */
+.eco-core .eco-core-fx{position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:0}
+.eco-core .eco-fx-clip{position:absolute;inset:0;border-radius:50%;overflow:hidden}
+.eco-core .eco-fx-aurora{position:absolute;left:50%;top:44%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;filter:blur(11px);will-change:transform,opacity;mix-blend-mode:screen}
+.eco-core .eco-fx-a{background:conic-gradient(from 0deg,rgba(153,69,255,.0),rgba(153,69,255,.85) 18%,rgba(0,194,255,.75) 38%,rgba(20,241,149,.0) 55%,rgba(255,122,217,.55) 72%,rgba(91,140,255,.7) 86%,rgba(153,69,255,0));-webkit-mask:radial-gradient(circle,rgba(0,0,0,.95) 0 30%,rgba(0,0,0,.55) 52%,transparent 72%);mask:radial-gradient(circle,rgba(0,0,0,.95) 0 30%,rgba(0,0,0,.55) 52%,transparent 72%);animation:eco-fx-spin-a 17s linear infinite,eco-fx-breathe-a 7.3s ease-in-out infinite}
+.eco-core .eco-fx-b{background:conic-gradient(from 120deg,rgba(20,241,149,0),rgba(20,241,149,.7) 20%,rgba(0,194,255,.6) 42%,rgba(153,69,255,.0) 60%,rgba(153,69,255,.75) 80%,rgba(20,241,149,0));-webkit-mask:radial-gradient(circle,rgba(0,0,0,.9) 0 26%,rgba(0,0,0,.5) 50%,transparent 70%);mask:radial-gradient(circle,rgba(0,0,0,.9) 0 26%,rgba(0,0,0,.5) 50%,transparent 70%);animation:eco-fx-spin-b 23s linear infinite,eco-fx-breathe-b 11.1s ease-in-out infinite}
+.eco-core .eco-fx-c{background:radial-gradient(circle at 50% 50%,rgba(0,194,255,.55),rgba(153,69,255,.35) 38%,rgba(20,241,149,.18) 58%,transparent 72%);animation:eco-fx-flicker 5.9s ease-in-out infinite}
+@keyframes eco-fx-spin-a{from{transform:rotate(0deg) scale(1)}50%{transform:rotate(180deg) scale(1.08)}to{transform:rotate(360deg) scale(1)}}
+@keyframes eco-fx-spin-b{from{transform:rotate(360deg) scale(1.05)}50%{transform:rotate(180deg) scale(.94)}to{transform:rotate(0deg) scale(1.05)}}
+@keyframes eco-fx-breathe-a{0%,100%{opacity:.62}35%{opacity:.95}70%{opacity:.72}}
+@keyframes eco-fx-breathe-b{0%,100%{opacity:.55}45%{opacity:.88}80%{opacity:.66}}
+@keyframes eco-fx-flicker{0%,100%{opacity:.55;transform:scale(1) translateY(0)}22%{opacity:.78;transform:scale(1.06) translateY(-2px)}48%{opacity:.6;transform:scale(.97) translateY(1px)}73%{opacity:.84;transform:scale(1.04) translateY(-1px)}}
+
+/* Glass shine: a diagonal streak that crosses the whole symbol, clipped to its shape. Four shines per 14s cycle, irregular gaps. */
+.eco-core .eco-core-symbol{position:relative;display:block;line-height:0}
+.eco-core .eco-core-shine{position:absolute;inset:0;pointer-events:none;overflow:hidden;-webkit-mask:url("/assets/dali-symbol.svg?v=2026-12-06") center/contain no-repeat;mask:url("/assets/dali-symbol.svg?v=2026-12-06") center/contain no-repeat}
+.eco-core .eco-core-shine::before{content:"";position:absolute;top:-35%;bottom:-35%;left:0;width:46%;background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.18) 30%,rgba(255,255,255,.92) 50%,rgba(200,240,255,.28) 68%,rgba(255,255,255,0) 100%);transform:translateX(-130%) skewX(-20deg);opacity:0;will-change:transform,opacity;animation:eco-core-shine 14s linear infinite}
+@keyframes eco-core-shine{
+0%{transform:translateX(-130%) skewX(-20deg);opacity:0}
+1%{opacity:1}
+9%{transform:translateX(260%) skewX(-20deg);opacity:1}
+9.5%,26%{transform:translateX(260%) skewX(-20deg);opacity:0}
+26.5%{transform:translateX(-130%) skewX(-20deg);opacity:0}
+27.5%{opacity:1}
+35.5%{transform:translateX(260%) skewX(-20deg);opacity:1}
+36%,55%{transform:translateX(260%) skewX(-20deg);opacity:0}
+55.5%{transform:translateX(-130%) skewX(-20deg);opacity:0}
+56.5%{opacity:1}
+64.5%{transform:translateX(260%) skewX(-20deg);opacity:1}
+65%,81%{transform:translateX(260%) skewX(-20deg);opacity:0}
+81.5%{transform:translateX(-130%) skewX(-20deg);opacity:0}
+82.5%{opacity:1}
+90.5%{transform:translateX(260%) skewX(-20deg);opacity:1}
+91%,100%{transform:translateX(260%) skewX(-20deg);opacity:0}
+}
+
+/* Sparks: small glowing streaks that shoot out from behind the symbol and fade. */
+.eco-core .eco-fx-sparks{position:absolute;left:50%;top:40%;width:0;height:0}
+.eco-core .eco-fx-sparks i{position:absolute;left:0;top:0;width:calc(var(--s) * 2.4);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) * -1.2);border-radius:999px;background:linear-gradient(90deg,transparent 0%,var(--c) 45%,#fff 88%,#fff 100%);box-shadow:0 0 6px var(--c),0 0 12px var(--c);opacity:0;transform:rotate(var(--a)) translateX(10px) scale(.4);will-change:transform,opacity;animation:eco-fx-spark var(--t) cubic-bezier(.15,.7,.3,1) var(--dl) infinite}
+@keyframes eco-fx-spark{
+0%{opacity:0;transform:rotate(var(--a)) translateX(12px) scale(.3)}
+6%{opacity:1;transform:rotate(var(--a)) translateX(20px) scale(1.05)}
+30%{opacity:.85}
+52%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scale(.35)}
+100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scale(.35)}
+}
+
+/* Pause while the orb is off screen. */
+.eco-core.eco-fx-paused .eco-fx-aurora,.eco-core.eco-fx-paused .eco-core-shine::before,.eco-core.eco-fx-paused .eco-fx-sparks i,.eco-core.eco-fx-paused .eco-core-ring{animation-play-state:paused}
+
+@media (prefers-reduced-motion:reduce){
+.eco-core .eco-fx-aurora,.eco-core .eco-core-shine::before{animation:none}
+.eco-core .eco-fx-sparks,.eco-core .eco-core-shine{display:none}
+.eco-core .eco-fx-a{opacity:.8}
+.eco-core .eco-fx-b{opacity:.6}
+}
+/* Per-spark angle, distance, timing, colour and size (inline styles are blocked by the site CSP). */
+.eco-core .eco-fx-sparks i:nth-child(1){--a:-95deg;--d:70px;--t:4.1s;--dl:-0.3s;--c:#00C2FF;--s:5.5px}
+.eco-core .eco-fx-sparks i:nth-child(2){--a:-62deg;--d:76px;--t:4.7s;--dl:-2.6s;--c:#9945FF;--s:5px}
+.eco-core .eco-fx-sparks i:nth-child(3){--a:-128deg;--d:72px;--t:3.8s;--dl:-1.4s;--c:#14F195;--s:5.5px}
+.eco-core .eco-fx-sparks i:nth-child(4){--a:-30deg;--d:78px;--t:5.3s;--dl:-3.9s;--c:#ff7ad9;--s:4.5px}
+.eco-core .eco-fx-sparks i:nth-child(5){--a:-152deg;--d:76px;--t:4.4s;--dl:-0.9s;--c:#5b8cff;--s:5px}
+.eco-core .eco-fx-sparks i:nth-child(6){--a:-8deg;--d:70px;--t:4.9s;--dl:-2.1s;--c:#00C2FF;--s:4.5px}
+.eco-core .eco-fx-sparks i:nth-child(7){--a:-176deg;--d:68px;--t:5.6s;--dl:-4.4s;--c:#9945FF;--s:5px}
+.eco-core .eco-fx-sparks i:nth-child(8){--a:-80deg;--d:82px;--t:6.1s;--dl:-5.2s;--c:#14F195;--s:6px}
+.eco-core .eco-fx-sparks i:nth-child(9){--a:-110deg;--d:80px;--t:5.9s;--dl:-1.8s;--c:#ff7ad9;--s:4.5px}
+.eco-core .eco-fx-sparks i:nth-child(10){--a:160deg;--d:58px;--t:5.1s;--dl:-3.3s;--c:#5b8cff;--s:4.5px}
+.eco-core .eco-fx-sparks i:nth-child(11){--a:22deg;--d:58px;--t:5.7s;--dl:-0.6s;--c:#14F195;--s:4.5px}
+.eco-core .eco-fx-sparks i:nth-child(12){--a:-90deg;--d:74px;--t:6.7s;--dl:-3.6s;--c:#00C2FF;--s:5.5px}
