@@ -334,3 +334,9 @@
 .menu-panel li.menu-connect{flex-wrap:wrap;row-gap:6px}
 .menu-panel li.menu-connect>a:first-child{flex:1 1 100%}
 .menu-panel li.menu-connect .menu-demo-status{margin-left:auto}
+
+/* Menu: DALI CONNECT "Try Demo" pill in the old status slot (13 Dec 2026) */
+.menu-panel li.menu-connect{flex-wrap:nowrap;align-items:center}
+.menu-panel li.menu-connect>a:first-child{flex:1 1 auto;min-width:0}
+.menu-panel li.menu-connect .menu-connect-demo{margin-left:auto}
+.menu-panel li.menu-connect>a:first-child{flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding-top:8px;padding-bottom:8px}
