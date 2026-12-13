@@ -310,3 +310,27 @@
 .menu-panel li.nav-app{padding:2px 0}
 .nav-list .nav-demo-pill{display:none}
 .nav-list .nav-app{gap:0}
+
+/* Menu: DALI CONNECT "Just Released" tag and the "Next Stop" DALI EXCHANGE entry (preview, 13 Dec 2026) */
+.menu-panel li.menu-connect .menu-new-tag{flex:none;display:inline-flex;align-items:center;gap:5px;margin-right:6px;padding:4px 9px 4px 8px;border-radius:999px;font:700 .6rem/1 var(--dds-display,inherit);letter-spacing:.13em;text-transform:uppercase;white-space:nowrap;color:#b9ffe6;background:linear-gradient(120deg,rgba(20,241,149,.16),rgba(0,194,255,.12) 55%,rgba(153,69,255,.16));box-shadow:inset 0 0 0 1px rgba(20,241,149,.6),0 0 10px -2px rgba(20,241,149,.55),0 0 18px -6px rgba(0,194,255,.6);text-shadow:0 0 8px rgba(20,241,149,.55)}
+.menu-panel li.menu-connect .menu-new-tag::before{content:"";width:5px;height:5px;border-radius:50%;background:#14F195;box-shadow:0 0 6px 1px rgba(20,241,149,.9)}
+.menu-panel .menu-group-next{display:flex;align-items:center;gap:8px;color:#a9b4e0}
+.menu-panel .menu-group-next::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(153,69,255,.55),rgba(0,194,255,.4),rgba(20,241,149,0))}
+.menu-panel ul.menu-next-list{margin:0 0 10px}
+.menu-panel a.menu-next-link:not(.btn){display:flex;flex-direction:column;gap:4px;padding:10px 14px 11px;border-radius:14px;white-space:normal;background:linear-gradient(135deg,rgba(153,69,255,.12),rgba(0,194,255,.07) 55%,rgba(20,241,149,.08));box-shadow:inset 0 0 0 1px rgba(167,139,250,.28)}
+.menu-panel .menu-next-name{font-weight:650;letter-spacing:.04em;color:rgb(var(--dp-soft))}
+.menu-panel .menu-next-name .dali-mark{font-weight:800;letter-spacing:.07em}
+.menu-panel .menu-next-note{font-size:.8rem;line-height:1.4;font-weight:500;color:#aeb8dc;white-space:normal}
+.menu-panel .menu-next-note .dali-mark{font-weight:800;letter-spacing:.05em}
+.menu-panel a.menu-next-link:hover,.menu-panel .menu-next-link:focus-visible{box-shadow:inset 0 0 0 1px rgba(0,194,255,.55),0 0 18px -8px rgba(153,69,255,.7)}
+
+/* Menu: DALI CONNECT row, Just Released tag beside the name plus a muted "Demo In Development" status pill; Menu button shown on desktop (preview v2, 13 Dec 2026) */
+.menu-panel li.menu-connect>a:first-child{display:flex;flex-direction:row;align-items:center;gap:7px;flex-wrap:nowrap}
+.menu-panel li.menu-connect .menu-connect-name{white-space:nowrap}
+.menu-panel li.menu-connect .menu-new-tag{margin-right:0;padding:3px 7px 3px 6px;font-size:.54rem;letter-spacing:.1em;gap:4px}
+.menu-panel li.menu-connect .menu-new-tag::before{width:4px;height:4px}
+.menu-panel li.menu-connect .menu-demo-status{flex:none;display:inline-flex;align-items:center;justify-content:center;align-self:center;min-height:48px;min-width:84px;margin-right:6px;padding:8px 12px;border-radius:999px;white-space:nowrap;cursor:default;user-select:none;pointer-events:none;font-size:.66rem;font-weight:650;letter-spacing:.04em;color:#b3a9dc;background:rgba(139,92,246,.07);border:1px dashed rgba(167,139,250,.5);box-shadow:none}
+@media (min-width:1200px){.menu{display:block}.header-actions{display:flex;align-items:center;gap:10px}}
+.menu-panel li.menu-connect{flex-wrap:wrap;row-gap:6px}
+.menu-panel li.menu-connect>a:first-child{flex:1 1 100%}
+.menu-panel li.menu-connect .menu-demo-status{margin-left:auto}
