@@ -213,3 +213,16 @@
   .pc-spark { animation: none; }
   .btn-start-free:hover::after, .btn-start-free:focus-visible::after, .btn-start-free.is-touch::after { animation: none; }
 }
+
+/* Flowing Solana Start Free buttons (owner, 13 Dec 2026). This file loads after dali-mark.css, so the shared treatment is repeated here. */
+.btn.btn-start-free,.btn-start-free{color:#fff !important;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.btn.btn-start-free *,.btn-start-free *{color:#fff !important}
+.btn-start-free::before{content:"";position:absolute;top:0;bottom:0;left:0;right:auto;width:300%;height:auto;z-index:0;border-radius:0;opacity:1;
+background:linear-gradient(100deg,#9945FF 0%,#5a6bff 8.333%,#00C2FF 16.667%,#0ad9d0 25%,#14F195 33.333%,#4f9bff 41.667%,#9945FF 50%,#5a6bff 58.333%,#00C2FF 66.667%,#0ad9d0 75%,#14F195 83.333%,#4f9bff 91.667%,#9945FF 100%);
+transform:translate3d(0,0,0);animation:dali-btn-flow 14s linear infinite}
+.btn-start-free::after{top:-40%;bottom:-40%;left:0;right:auto;width:45%;animation:dali-btn-shine 6.5s ease-in-out infinite;transform:translate3d(-130%,0,0) skewX(-18deg)}
+.btn.btn-start-free:hover,.btn-start-free:hover{color:#fff !important}
+@media (prefers-reduced-motion:reduce){
+.btn-start-free::before{animation:none;width:100%;background:linear-gradient(100deg,#9945FF,#00C2FF 50%,#14F195)}
+.btn-start-free::after{animation:none;opacity:0}
+}

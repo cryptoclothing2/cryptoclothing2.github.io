@@ -60,3 +60,40 @@ span.dali-mark.dm-glow::before{content:"";position:absolute;inset:-.3em -.45em;z
 html.dm-legacy span.dali-mark{background-position:-35% 0,0 0,20% 50%}
 html.dm-legacy span.dali-mark.dali-shine{animation:dali-shine-sweep 2.2s ease-in-out 1 both}
 @media (prefers-reduced-motion:reduce){html.dm-on span.dali-mark,html.dm-on span.dali-mark.dali-shine{animation:none}}
+
+/* Flowing Solana buttons (owner, 13 Dec 2026): Try Demo pills and main CTA buttons. Transform-only animation, loaded last on every page except Pricing, which loads dali-pricing.css after this file and repeats the Start Free part. */
+.nav-demo-pill,.btn-primary,.btn-start-free,.menu-panel .menu-install{position:relative;overflow:hidden;isolation:isolate;background-color:#8a4dff;background-image:none;border-color:rgba(255,255,255,.38);color:#fff;
+box-shadow:0 0 0 1px rgba(0,194,255,.35),0 6px 22px -6px rgba(153,69,255,.75),0 0 30px -8px rgba(20,241,149,.55),inset 0 1px 0 rgba(255,255,255,.5)}
+.nav-demo-pill>span,.nav-demo-pill>span *{background:none;color:#fff;-webkit-text-fill-color:#fff;font-weight:800}
+.nav-demo-pill,.btn-start-free,.menu-panel .menu-install,.menu-panel .menu-install *{color:#fff}
+.btn-primary,.btn-primary *,.dds-btn-primary{color:#fff}
+.nav-demo-pill>*,.btn-primary>*,.btn-start-free>*,.menu-panel .menu-install>*{position:relative;z-index:2}
+.nav-demo-pill::before,.menu-panel ul a.nav-demo-pill::before,.btn-primary::before,.btn-start-free::before,.menu-panel .menu-install::before{content:"";position:absolute;top:0;bottom:0;left:0;width:300%;inset:0 auto 0 0;z-index:0;pointer-events:none;border-radius:0;opacity:1;padding:0;
+background:linear-gradient(100deg,#9945FF 0%,#5a6bff 8.333%,#00C2FF 16.667%,#0ad9d0 25%,#14F195 33.333%,#4f9bff 41.667%,#9945FF 50%,#5a6bff 58.333%,#00C2FF 66.667%,#0ad9d0 75%,#14F195 83.333%,#4f9bff 91.667%,#9945FF 100%);
+transform:translate3d(0,0,0);animation:dali-btn-flow 14s linear infinite;transition:none}
+.nav-demo-pill::after,.btn-primary::after,.dds-btn-primary::after,.menu-panel .btn-primary::after,.header-cta::after,.btn-start-free::after,.menu-panel .menu-install::after{content:"";display:block;position:absolute;top:-40%;bottom:-40%;left:0;width:45%;inset:auto;z-index:1;pointer-events:none;opacity:1;
+background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.5) 50%,rgba(255,255,255,0) 100%);
+transform:translate3d(-130%,0,0) skewX(-18deg);animation:dali-btn-shine 6.5s ease-in-out infinite}
+@keyframes dali-btn-flow{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@keyframes dali-btn-shine{0%,58%{transform:translate3d(-130%,0,0) skewX(-18deg)}86%,100%{transform:translate3d(330%,0,0) skewX(-18deg)}}
+.nav-demo-pill:hover,.nav-demo-pill:focus-visible,.btn-primary:hover,.btn-start-free:hover,.menu-panel .menu-install:hover{filter:brightness(1.07)}
+/* Different phases so neighbouring buttons do not move in sync */
+.nav-app:nth-child(2) .nav-demo-pill::before,.btn-primary:nth-of-type(2)::before{animation-delay:-3.5s}
+.nav-app:nth-child(3) .nav-demo-pill::before,.btn-primary:nth-of-type(3)::before{animation-delay:-7s}
+.nav-app:nth-child(4) .nav-demo-pill::before,.btn-primary:nth-of-type(4)::before{animation-delay:-10.5s}
+.nav-app:nth-child(2) .nav-demo-pill::after,.btn-primary:nth-of-type(2)::after{animation-delay:-1.6s}
+.nav-app:nth-child(3) .nav-demo-pill::after,.btn-primary:nth-of-type(3)::after{animation-delay:-3.2s}
+.nav-app:nth-child(4) .nav-demo-pill::after,.btn-primary:nth-of-type(4)::after{animation-delay:-4.8s}
+.menu-panel .menu-install::before,.header-cta::before{animation-delay:-5.2s}
+.menu-panel .menu-install::after,.header-cta::after{animation-delay:-2.4s}
+.btn-start-free:nth-of-type(2n)::before{animation-delay:-4.6s}
+.btn-start-free:nth-of-type(3n)::before{animation-delay:-9.2s}
+/* Closed drop-down menu: pause its button animations */
+.menu:not([open]) .menu-panel .nav-demo-pill::before,.menu:not([open]) .menu-panel .nav-demo-pill::after,.menu:not([open]) .menu-panel .btn::before,.menu:not([open]) .menu-panel .btn::after{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){
+.nav-demo-pill::before,.menu-panel ul a.nav-demo-pill::before,.btn-primary::before,.btn-start-free::before,.menu-panel .menu-install::before{animation:none;width:100%;background:linear-gradient(100deg,#9945FF,#00C2FF 50%,#14F195)}
+.nav-demo-pill::after,.btn-primary::after,.dds-btn-primary::after,.btn-start-free::after,.menu-panel .menu-install::after{animation:none;opacity:0}
+}
+/* Owner (13 Dec 2026): white text and icons on the flowing Solana buttons, with a subtle dark shadow for readability */
+.nav-demo-pill,.btn-primary,.btn-primary:hover,.dds-btn-primary,.btn-start-free,.menu-panel .menu-install{text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.nav-demo-pill :is(svg,path,circle,line,polyline),.btn-primary :is(svg,path,circle,line,polyline),.btn-start-free :is(svg,path,circle,line,polyline),.menu-panel .menu-install :is(svg,path,circle,line,polyline){stroke:#fff}

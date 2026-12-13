@@ -37,6 +37,8 @@ const ALLOW_LIVE_TEXT = [
 function allowed(id, t) {
   if (id !== "banned-word" || !/\blive\b/i.test(t)) return false;
   if (t === "Live") return true;
+  // Owner wording "Live Now" for DALI Connect (13 Dec 2026): allowed only as that exact phrase.
+  if (/\blive\b/i.test(t.replace(/\bLive Now\b/g, "")) === false && /\bLive Now\b/.test(t)) return true;
   return ALLOW_LIVE_TEXT.some((a) => t.includes(a));
 }
 

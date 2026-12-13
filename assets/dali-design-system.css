@@ -340,3 +340,9 @@
 .menu-panel li.menu-connect>a:first-child{flex:1 1 auto;min-width:0}
 .menu-panel li.menu-connect .menu-connect-demo{margin-left:auto}
 .menu-panel li.menu-connect>a:first-child{flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding-top:8px;padding-bottom:8px}
+
+/* Menu: DALI CONNECT add-on row, Live Now tag and Built Into line, no demo pill (preview, 13 Dec 2026) */
+.menu-panel li.menu-connect>a:first-child{flex-direction:column;align-items:flex-start;gap:4px;white-space:normal}
+.menu-panel li.menu-connect .menu-connect-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.menu-panel li.menu-connect .menu-connect-built{font-size:.74rem;line-height:1.35;font-weight:500;letter-spacing:.01em;color:#98a3cc;white-space:normal}
+.menu-panel li.menu-connect .menu-connect-built .dali-mark{font-weight:800;letter-spacing:.05em}
