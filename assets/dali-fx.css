@@ -1,0 +1,72 @@
+/* DALI FX layer (owner makeover, 13 Dec 2026). One shared file for www. Animates transform and opacity only, pauses off screen, and is static under reduced motion. Content stays visible without JavaScript. */
+:root{--fx-v:#9945FF;--fx-g:#14F195;--fx-c:#00C2FF}
+.fx-rel{position:relative}
+.fx-iso{isolation:isolate}
+
+/* Scroll progress */
+#fx-progress{position:fixed;left:0;top:0;right:0;height:3px;z-index:1000;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);
+background:linear-gradient(90deg,var(--fx-v),var(--fx-c) 50%,var(--fx-g));box-shadow:0 0 12px rgba(0,194,255,.55)}
+
+/* Scroll reveal choreography (uses the independent translate property so card hover transforms keep working) */
+html.fx-ready .fx-rv{opacity:0;translate:0 26px;transition:opacity .8s cubic-bezier(.2,.7,.2,1) var(--fx-d,0s),translate .9s cubic-bezier(.2,.7,.2,1) var(--fx-d,0s)}
+html.fx-ready .fx-rv.fx-in{opacity:1;translate:0 0}
+
+/* Heading light sweep, once on reveal: a bright band passes through the letters only */
+.fx-h{background-image:linear-gradient(100deg,currentColor 0,currentColor 40%,#fff 46%,#b9f6ff 50%,#fff 54%,currentColor 60%,currentColor 100%);background-size:300% 100%;background-repeat:no-repeat;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.fx-h.fx-in{animation:fx-sweep 1.6s cubic-bezier(.4,0,.2,1) calc(var(--fx-d,0s) + .3s) 1 both}
+@keyframes fx-sweep{from{background-position:100% 0}to{background-position:0 0}}
+
+/* Aurora mesh behind heroes and key sections */
+.fx-aurora{position:absolute!important;inset:0!important;margin:0!important;z-index:-1;overflow:hidden;pointer-events:none;border-radius:inherit;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 72%,transparent 100%)}
+.fx-aurora i{position:absolute;width:70vmax;height:70vmax;max-width:1100px;max-height:1100px;border-radius:50%;opacity:.5;will-change:transform}
+.fx-aurora i:nth-child(1){left:-25%;top:-35%;background:radial-gradient(closest-side,rgba(153,69,255,.55),rgba(153,69,255,0));animation:fx-drift1 26s ease-in-out infinite alternate}
+.fx-aurora i:nth-child(2){right:-30%;top:-10%;background:radial-gradient(closest-side,rgba(0,194,255,.42),rgba(0,194,255,0));animation:fx-drift2 32s ease-in-out infinite alternate}
+.fx-aurora i:nth-child(3){left:10%;bottom:-55%;background:radial-gradient(closest-side,rgba(20,241,149,.32),rgba(20,241,149,0));animation:fx-drift3 38s ease-in-out infinite alternate}
+@keyframes fx-drift1{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(18%,12%,0) scale(1.15)}}
+@keyframes fx-drift2{from{transform:translate3d(0,0,0) scale(1.1)}to{transform:translate3d(-16%,10%,0) scale(.9)}}
+@keyframes fx-drift3{from{transform:translate3d(0,0,0) scale(.95)}to{transform:translate3d(12%,-14%,0) scale(1.12)}}
+.fx-aurora-soft i{opacity:.28}
+
+/* Hero spark field */
+.fx-sparks{position:absolute!important;inset:0!important;margin:0!important;z-index:-1;width:100%;height:100%;pointer-events:none}
+
+/* Glass spotlight that follows the pointer or finger */
+.fx-spot{position:absolute!important;inset:0!important;margin:0!important;border-radius:inherit;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .4s ease;z-index:1;mix-blend-mode:screen}
+.fx-spot i{position:absolute;left:0;top:0;width:360px;height:360px;border-radius:50%;
+background:radial-gradient(closest-side,rgba(0,194,255,.28),rgba(153,69,255,.16) 45%,rgba(20,241,149,0) 100%);
+transform:translate3d(calc(var(--fx-x,50%) - 180px),calc(var(--fx-y,30%) - 180px),0)}
+.fx-lit>.fx-spot{opacity:1}
+
+/* Rotating conic border on product and pricing cards */
+.fx-ring{position:absolute!important;inset:0!important;margin:0!important;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:2;overflow:hidden;opacity:.95;
+-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.fx-ring i{position:absolute;left:50%;top:50%;width:var(--fx-dg,900px);height:var(--fx-dg,900px);margin:calc(var(--fx-dg,900px) / -2) 0 0 calc(var(--fx-dg,900px) / -2);
+background:conic-gradient(from 0deg,rgba(153,69,255,0) 0deg,rgba(153,69,255,0) 150deg,#9945FF 220deg,#00C2FF 270deg,#14F195 315deg,rgba(20,241,149,0) 360deg);
+animation:fx-spin 9s linear infinite}
+@keyframes fx-spin{to{transform:rotate(360deg)}}
+
+/* Glowing section dividers that draw in */
+.fx-line{position:absolute!important;margin:0!important;left:8%;right:8%;top:0;height:1px;pointer-events:none;transform:scaleX(0);transform-origin:50% 50%;opacity:0;
+background:linear-gradient(90deg,rgba(153,69,255,0),var(--fx-v) 20%,var(--fx-c) 50%,var(--fx-g) 80%,rgba(20,241,149,0));box-shadow:0 0 14px rgba(0,194,255,.6);
+transition:transform 1.4s cubic-bezier(.2,.7,.2,1),opacity 1s ease}
+.fx-line.fx-in{transform:scaleX(1);opacity:.9}
+
+/* Footer starfield and aurora glow */
+.fx-stars{position:absolute!important;inset:0!important;margin:0!important;z-index:-1;overflow:hidden;pointer-events:none}
+.fx-stars::before,.fx-stars::after{content:"";position:absolute;inset:0}
+.fx-stars::before{background:radial-gradient(1px 1px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 34% 68%,rgba(255,255,255,.8),transparent),radial-gradient(1.5px 1.5px at 58% 30%,#c4b5fd,transparent),radial-gradient(1px 1px at 76% 74%,#fff,transparent),radial-gradient(1.5px 1.5px at 88% 18%,#a5f3fc,transparent),radial-gradient(1px 1px at 46% 88%,#fff,transparent),radial-gradient(1px 1px at 22% 52%,#bbf7d0,transparent),radial-gradient(1px 1px at 66% 52%,#fff,transparent);
+background-size:420px 300px;opacity:.55;animation:fx-twinkle 7s ease-in-out infinite alternate}
+.fx-stars::after{background:radial-gradient(60% 120% at 50% 0%,rgba(153,69,255,.2),rgba(0,194,255,.08) 45%,transparent 70%);animation:fx-breathe 12s ease-in-out infinite alternate}
+@keyframes fx-twinkle{from{opacity:.25}to{opacity:.7}}
+@keyframes fx-breathe{from{opacity:.55}to{opacity:1}}
+
+/* Pause off screen */
+.fx-off .fx-aurora i,.fx-off.fx-aurora i,.fx-off .fx-ring i,.fx-off>.fx-ring i,.fx-off .fx-stars::before,.fx-off .fx-stars::after{animation-play-state:paused}
+
+@media (prefers-reduced-motion:reduce){
+#fx-progress{display:none}
+.fx-aurora i,.fx-ring i,.fx-stars::before,.fx-stars::after{animation:none}
+.fx-h{animation:none!important}
+.fx-line{transform:none;opacity:.8;transition:none}
+html.fx-ready .fx-rv{opacity:1;translate:none;transition:none}
+}
