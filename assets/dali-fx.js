@@ -38,6 +38,8 @@
     var b = c.getBoundingClientRect();
     r.style.setProperty("--fx-dg", Math.ceil(Math.hypot(b.width, b.height) + 8) + "px");
     pauseIO.observe(c);
+  /* DALI BOOK sample booking page: pause the slot pulse and shine while off screen */
+  $$(".book-cal").forEach(function (c) { pauseIO.observe(c); });
   });
 
   /* Glowing dividers between sections */
