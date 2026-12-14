@@ -1,98 +1,81 @@
 #!/usr/bin/env node
-// Renders the www pricing page main content from assets/dali-pricing.json (generated from the PAY catalogue.ts).
-// Usage: node scripts/render-pricing.mjs   (writes pricing/index.html and scripts/live-pages/pricing/index.html)
-import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+// Renders the www plan pricing from assets/dali-pricing.json: the Pricing page, and a plans section on each product page.
+// Usage: node scripts/render-pricing.mjs   (writes the page and its scripts/live-pages mirror, so the two never drift)
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { INTERVALS, TRIAL, WORDS, j, pounds, perDayLabel, penceOf, root, saveOf, savingsNote, suiteNote, suiteVs } from "./pricing-lib.mjs";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const j = JSON.parse(readFileSync(join(root, "assets/dali-pricing.json"), "utf8"));
-const gbp = (n) => { const p = Math.round(n * 100); return "£" + (p / 100).toLocaleString("en-GB", { minimumFractionDigits: p % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 }); };
 const d = (t) => t.replace(/\bDALI\b/g, '<span class="dali-mark">DALI</span>');
-const cap = (s) => s[0].toUpperCase() + s.slice(1);
-const num = (n) => n.toLocaleString("en-GB");
 const EXT = '<svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const ARROW = '<svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const TICK = '<svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const START = "https://pay.dali-ai.co.uk/register";
-const tiers = j.tiers.filter((t) => t !== "free" && t !== "bespoke");
-const prods = Object.keys(j.products);
-const a = j.allowances;
 const D = d("DALI");
+const n = j.products.length;
 
-const forWho = {
-  free: "To try the whole ecosystem with limited access and no card.",
-  essential: "For a new business that wants the basics connected.",
-  professional: "For a busy business that wants more room in each product.",
-  business: "For growing teams that share the work across staff and locations.",
-  scale: "For high volume businesses that want the most room to grow.",
-};
-const plural = (n, one, many) => num(n) + " " + (n === 1 ? one : many);
+const rows = (pence, from) =>
+  '<ul class="plan-rows">' +
+  INTERVALS.map((i) => '<li class="plan-row' + (i === "year" ? " plan-row-best" : "") + '"><span class="plan-row-name">' + WORDS[i].name + (i === "year" ? ' <em class="best-value">Best Value</em>' : "") + '</span><span class="plan-row-price">' + (from ? '<span class="from-label">Starting From</span> ' : '') + '<strong class="num">' + pounds(pence[i]) + "</strong> " + WORDS[i].per + "</span><span class=\"per-day-pill\">" + perDayLabel(pence[i], i) + "</span></li>").join("") +
+  "</ul>" + '<p class="tier-annual plan-note plan-savings">' + savingsNote(pence, from) + "</p>";
+const cta = (href, label) => '<span class="pill pill-early">Paid Checkout In Development</span><a class="btn btn-block btn-start-free" href="' + href + '" rel="noopener"><span>' + label + "</span>" + EXT + "</a>";
 
-function card(t) {
-  if (t === "free") {
-    return '<li class="card tier plan-card" data-plan="free"><h3>' + d("DALI Free") + '</h3><p class="tier-price"><span class="num">£0</span> <span>a month</span></p><p class="tier-annual">No card needed</p><p class="tier-body">' + forWho.free + '</p><ul class="tier-features"><li>Starter access to ' + D + " PAY, Book, Invoice, Connect and Intel</li><li>" + plural(a.free.intelAiReports, "AI report", "AI reports") + " and " + plural(a.free.aiCredits, "AI credit", "AI credits") + " a month</li><li>Bookings, invoices and payments are unlimited</li></ul>" +
-      '<a class="btn btn-block btn-start-free" href="' + START + '" rel="noopener"><span>Start Free</span>' + EXT + "</a></li>";
-  }
-  if (t === "bespoke") {
-    return '<li class="card tier plan-card plan-bespoke" data-plan="bespoke"><h3>' + d("DALI Bespoke") + '</h3><p class="tier-price tier-price-text"><span class="num">Privately Quoted</span> <span>by application only</span></p><p class="tier-annual">For those who expect more</p><p class="tier-body">Technology shaped around the way you work, with direct access to the founder.</p><ul class="tier-features"><li>A personalised, higher touch service</li><li>Strictly limited membership</li></ul><span class="pill pill-approval">Available After Approval</span>' +
-      '<a class="btn btn-secondary btn-block" href="mailto:support@dali-ai.co.uk?subject=DALI%20Bespoke"><span>Ask About ' + D + " Bespoke</span>" + ARROW + "</a></li>";
-  }
-  const m = j.membership[t], s = j.savings[t], x = a[t];
-  return '<li class="card tier plan-card' + (t === "professional" ? " plan-popular" : "") + '" data-plan="' + t + '">' + (t === "professional" ? '<span class="popular-badge">Highest Saving</span>' : "") + '<h3>' + d("DALI " + cap(t)) + '</h3><p class="tier-price"><span class="num price-count" data-count="' + m.priceGBP + '">' + gbp(m.priceGBP) + '</span> <span>a month</span></p><p class="tier-annual save-badge">Save ' + gbp(s.monthlySavingGBP) + " a month, " + gbp(s.annualSavingGBP) + ' a year</p><p class="tier-body">' + forWho[t] + '</p><ul class="tier-features"><li>' + cap(t) + " level in " + D + " PAY, Book, Invoice, Connect and Intel</li><li>" + num(x.intelAiReports) + " AI reports and " + num(x.smsReminders) + " SMS reminders a month</li><li>" + plural(x.staffSeats, "staff seat", "staff seats") + " and " + plural(x.locations, "location", "locations") + "</li></ul>" +
-    '<span class="pill pill-early">Paid Checkout In Development</span><a class="btn btn-block btn-start-free" href="' + START + '" rel="noopener"><span>Start Free</span>' + EXT + "</a></li>";
+function productCard(p) {
+  return '<li class="card tier plan-card" data-plan="' + p.key + '"><h3>' + d(p.name) + '</h3><p class="tier-trial"><span class="pill pill-trial">' + TRIAL + "</span></p><p>" + p.summary + "</p>" + rows(penceOf(p), p.startingFrom) + cta(p.href, "Start Free") + "</li>";
 }
-
-const head = (items) => "<tr>" + items.map((h) => '<th scope="col">' + h + "</th>").join("") + "</tr>";
-const memberTable = '<div class="table-wrap"><table class="fee-table price-table"><caption>' + D + " Membership Savings Against Buying Separately</caption><thead>" + head(["Level", "Five Products Separately", D, "Monthly Saving", "Annual Saving", "Saving"]) + "</thead><tbody>" +
-  tiers.map((t) => { const s = j.savings[t]; return "<tr><td>" + cap(t) + '</td><td class="num">' + gbp(s.equivalentGBP) + '</td><td class="num">' + gbp(s.membershipGBP) + '</td><td class="num save-fig">' + gbp(s.monthlySavingGBP) + '</td><td class="num save-fig">' + gbp(s.annualSavingGBP) + '</td><td class="num save-fig">' + s.percentSaving + "%</td></tr>"; }).join("") +
-  "</tbody></table></div>";
-const productTable = '<div class="table-wrap"><table class="fee-table price-table"><caption>Single Product Prices, Monthly For One User</caption><thead>' + head(["Product", "Free", ...tiers.map(cap)]) + "</thead><tbody>" +
-  prods.map((p) => "<tr><td>" + d(j.productNames[p]) + '</td><td class="num">£0</td>' + tiers.map((t) => '<td class="num">' + gbp(j.products[p][t].priceGBP) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
-const allowanceRows = Object.keys(j.allowanceLabels).map((k) => "<tr><td>" + d(j.allowanceLabels[k]) + "</td>" + ["free", ...tiers].map((t) => '<td class="num">' + num(a[t][k]) + "</td>").join("") + "</tr>").join("");
-const allowanceTable = '<div class="table-wrap"><table class="fee-table price-table"><caption>Included Each Month, By Level</caption><thead>' + head(["Included", "Free", ...tiers.map(cap)]) + "</thead><tbody>" + allowanceRows + "</tbody></table></div>";
-const packs = '<ul class="ticks">' + j.creditPacks.map((p) => "<li>" + TICK + d(p.label) + ": " + gbp(p.priceGBP) + "</li>").join("") + "</ul>";
-
-const sec = (attrs, inner) => "    <section " + attrs + '>\n      <div class="wrap' + (attrs.includes("allowances") || attrs.includes("dali-pay") ? " split" : "") + '">\n' + inner + "\n      </div>\n    </section>\n";
+function communityCard() {
+  const c = j.community;
+  return `<li class="card tier plan-card" data-plan="community"><h3>` + d(c.name) + `</h3><p class="tier-trial"><span class="pill pill-trial">Free</span></p><p>` + c.summary + `</p><p class="tier-price"><span class="num">Free</span> <span>No Card Needed</span></p>` +
+    `<a class="btn btn-block btn-start-free" href="` + c.href + `"><span>Visit The Community Hub</span>` + EXT + `</a></li>`;
+}
+function suiteCard() {
+  const m = suiteVs("month"), w = suiteVs("week"), y = suiteVs("year");
+  return '<li class="card tier plan-card plan-popular" data-plan="suite"><span class="popular-badge">Biggest Saving</span><h3>' + d(j.suiteName) + '</h3><p class="tier-trial"><span class="pill pill-trial">' + TRIAL + "</span></p><p>All " + n + " paid products in one plan: " + j.products.map((p) => d(p.name)).join(", ") + ". One sign in through " + D + " ID.</p>" + rows(j.suitePence, false) +
+    '<p class="fine">Against buying all ' + n + " paid products separately, the " + D + " Membership saves " + w.percent + "% weekly (" + pounds(w.suite) + " against " + pounds(w.separate) + "), " + m.percent + "% monthly (" + pounds(m.suite) + " against " + pounds(m.separate) + ") and " + y.percent + "% yearly (" + pounds(y.suite) + " against " + pounds(y.separate) + ").</p>" + cta(START, "Start Free") + "</li>";
+}
 const sechead = (eyebrow, id, h, lead) => '        <div class="section-head">\n        <p class="eyebrow">' + eyebrow + '</p>\n        <h2 id="' + id + '">' + h + '</h2>\n        <p class="lead">' + lead + "</p>\n      </div>\n";
+const sec = (attrs, inner) => "    <section " + attrs + '>\n      <div class="wrap">\n' + inner + "\n      </div>\n    </section>\n";
+const FEES = D + " takes no fee from your payments. Card processing is separate: you pay Stripe's own card fee, from 1.5% plus 20p for a standard UK card, and it is never part of these plan prices.";
 
-const L = j.payLadder;
-const payCard = (p) => '<li class="card tier plan-card' + (p.key === "professional" ? " plan-popular" : "") + '" data-plan="pay-' + p.key + '"><h3>' + D + " PAY " + p.name + '</h3><p class="tier-price"><span class="num">' + gbp(p.monthGBP) + '</span> <span>a month</span></p><p class="tier-annual">or ' + gbp(p.weekGBP) + " a week, or " + gbp(p.yearGBP) + ' a year</p><ul class="tier-features"><li>No ' + D + " fee on payments</li><li>" + (p.includesConnect ? D + " Connect membership included" : D + " Connect membership is " + gbp(L.connectWeeklyGBP) + " a week extra") + "</li></ul>" +
-  '<span class="pill pill-early">Paid Checkout In Development</span><a class="btn btn-block btn-start-free" href="' + START + '" rel="noopener"><span>Start Free</span>' + EXT + "</a></li>";
-const payFree = '<li class="card tier plan-card" data-plan="pay-free"><h3>' + D + ' PAY Free</h3><p class="tier-price"><span class="num">£0</span> <span>a month</span></p><p class="tier-annual">No card needed</p><ul class="tier-features"><li>No ' + D + " fee on payments</li><li>Stripe's own card fee applies</li></ul>" +
-  '<a class="btn btn-block btn-start-free" href="' + START + '" rel="noopener"><span>Start Free</span>' + EXT + "</a></li>";
-const feeSection = sec('class="section section-tight" id="dali-pay" aria-labelledby="dp-h"',
-  sechead(D + " PAY Plans", "dp-h", L.headline, D + " takes no fee from your payments. You pay Stripe's own card fee, from 1.5% plus 20p for a standard UK card, and a plan. Pay weekly, monthly or yearly, and cancel when you like. Monthly prices are shown first.") +
-  '        <ul class="tiers">' + payFree + L.plans.map(payCard).join("") + '</ul>\n        <p class="fine">You start on the Free plan and can choose a paid plan later. Business plans are not available in the iPhone app.</p>\n          <a class="btn btn-secondary" href="https://pay.dali-ai.co.uk/pricing" rel="noopener"><span>Open The Cost Calculator</span>' + EXT + "</a>");
-
-const intel = sec('class="section" id="dali-intel" aria-labelledby="di-h"',
-  '        <div class="card band">\n          <div>\n            <p class="eyebrow">' + D + ' Intel <span class="chip chip-live"><span class="chip-dot" aria-hidden="true"></span>Available Now</span></p>\n            <h2 id="di-h">Start Free, Subscribe To Run Checks</h2>\n            <p>Create an account and add the pages you want to watch without paying. Checking pages, reports, exports and the 7 day digest need a paid subscription, shown in the app before you subscribe.</p>\n          </div>\n          <div class="actions"><a class="btn btn-primary" href="https://app.dali-ai.co.uk/register" rel="noopener"><span>Create A <span class="dali-mark dali-mark--on-btn">DALI</span> Intel Account</span>' + EXT + "</a></div>\n        </div>");
-const ent = sec('class="section" aria-labelledby="ent-h"',
-  '        <div class="card band">\n          <div><h2 id="ent-h">Larger Organisation?</h2><p>' + D + " Enterprise licensing is a future product. Tell us what you need and we'll be in touch when terms are ready.</p></div>\n          <div class=\"actions\"><a class=\"btn btn-secondary\" href=\"mailto:Support@dali-ai.co.uk?subject=DALI%20Enterprise%20licensing\"><span>Email Us About Licensing</span>" + ARROW + "</a></div>\n        </div>");
-
-const main = '<main id="main">\n\n    <section class="hero hero-product" aria-labelledby="hero-h">\n      <div class="hero-glow" aria-hidden="true"></div>\n      <div class="wrap">\n        <p class="eyebrow">Pricing</p>\n        <h1 id="hero-h">Clear Prices, One Connected Ecosystem</h1>\n        <p class="lead">One account, one subscription and the whole ' + D + " ecosystem at a better price than buying each product alone. Or start with " + D + " PAY " + L.headline.toLowerCase() + ". " + D + " takes no fee from your payments. Paid checkout is In Development, so nobody is charged yet, and you will see the final price before you pay.</p>\n      </div>\n    </section>\n" +
-  feeSection +
-  sec('class="section section-tight" id="membership" aria-labelledby="mem-h"',
-    sechead(D + " Membership", "mem-h", "The Whole Ecosystem In One Membership", D + " PAY, Book, Invoice, Connect and Intel at the same level, with one sign in through " + D + " ID and one monthly charge. Prices are monthly for one user.") +
-    '        <ul class="tiers">' + ["free", ...tiers, "bespoke"].map(card).join("") + '</ul>\n      <div class="card tier-notes">' + memberTable + '<p class="fine">Compared with buying ' + D + " PAY, Book, Invoice, Connect and Intel separately at the same level.</p></div>") +
-  sec('class="section" id="products" aria-labelledby="prod-h"',
-    sechead("Single Products", "prod-h", "Prefer Just One Product", "Each product has a Free level. Move up when you need more, or switch to " + D + " and add the rest of the ecosystem for the difference. " + D + " PAY has three paid plans, so at the Scale level it is the Business plan. " + D + " Bespoke is also available for a single product, privately quoted.") +
-    '        <div class="card">' + productTable + "</div>") +
-  sec('class="section" id="allowances" aria-labelledby="fair-h"',
-    sechead("Fair Use", "fair-h", "Unlimited Where It Counts", "Bookings, invoices and payments are unlimited on all plans. Only the few things that cost us real money each time they run have a generous monthly allowance. Need more? Top up with an optional pack, shown before you buy. Packs are In Development.") +
-    '        <div class="card">' + allowanceTable + '<h3 class="tier-fee">Optional Top-Up Packs</h3>' + packs + "</div>") +
-  intel + ent +
-  sec('class="section section-tight" aria-label="Pricing Notes"', '<p class="fine">Membership and single product prices are monthly and for one user. ' + D + ' PAY plans can be paid weekly, monthly or yearly. ' + D + ' takes no fee from your payments. Paid checkout is In Development, so nobody is charged yet. ' + D + " AI Systems is not VAT registered, so no VAT is added.</p>") +
+const pricingMain = '<main id="main">\n\n    <section class="hero hero-product" aria-labelledby="hero-h">\n      <div class="hero-glow" aria-hidden="true"></div>\n      <div class="wrap">\n        <p class="eyebrow">Pricing</p>\n        <h1 id="hero-h">Simple Prices For Each Product</h1>\n        <p class="lead">Try any paid ' + D + " product with a " + TRIAL + ". " + D + " SuperChat, which comes with " + D + " Connect, is " + pounds(j.superchatPence.week) + " a week. " + D + " PAY and " + D + " BOOK start from " + pounds(j.tierPence.week) + " a week, and " + D + " INVOICE and " + D + " INTEL are " + pounds(j.tierPence.week) + " a week. Or take all " + n + " paid products in the " + D + " Membership. The " + D + " Community Hub is free. Paid checkout is In Development, so nobody is charged yet, and you will see the final price before you pay.</p>\n      </div>\n    </section>\n" +
+  sec('class="section section-tight" id="membership" aria-labelledby="mem-h"', sechead(D + " Membership", "mem-h", "All " + n + " Products In One Membership", "Weekly, monthly or yearly, with a " + TRIAL + ". Prices are for one user.") + '        <ul class="tiers tiers-one">' + suiteCard() + "</ul>") +
+  sec('class="section" id="products" aria-labelledby="prod-h"', sechead("Single Products", "prod-h", "Prefer Just One Product", "Each paid product has weekly, monthly and yearly plans, after a " + TRIAL + ". The yearly plan is Best Value.") + '        <ul class="tiers tiers-products">' + j.products.map(productCard).join("") + communityCard() + "</ul>") +
+  sec('class="section section-tight" id="card-fees" aria-labelledby="fees-h"', sechead("Card Processing", "fees-h", "Card Fees Are Separate", FEES + " Personal payment requests are free.") + '        <div class="card tier-notes"><p class="fine">Plan prices above are what you pay ' + D + ". Stripe's card fee is taken from the card payments your customers make to you, and is shown before you take a payment. " + D + " AI Systems is not VAT registered, so no VAT is added. Business plans are not available in the iPhone app.</p>" +
+    '<a class="btn btn-secondary" href="https://pay.dali-ai.co.uk/pricing" rel="noopener"><span>Open The Cost Calculator</span>' + EXT + "</a></div>") +
+  sec('class="section" aria-labelledby="ent-h"', '        <div class="card band">\n          <div><h2 id="ent-h">Larger Organisation?</h2><p>' + D + " Enterprise licensing is a future product. Tell us what you need and we'll be in touch when terms are ready.</p></div>\n          <div class=\"actions\"><a class=\"btn btn-secondary\" href=\"mailto:support@dali-ai.co.uk?subject=DALI%20Enterprise%20licensing\"><span>Email Us About Licensing</span></a></div>\n        </div>") +
   "  </main>";
+const PRICING_DESC = TRIAL + " on each paid DALI product. DALI SuperChat from " + pounds(j.superchatPence.week) + " a week, DALI PAY, BOOK, INVOICE and INTEL from " + pounds(j.tierPence.week) + " a week. The DALI Membership covers all " + n + " paid products from " + pounds(j.suitePence.week) + " a week.";
 
-const DESC = "Pricing for DALI PAY from £4.99 a week with no DALI fee on payments, and the DALI membership for PAY, Book, Invoice, Connect and Intel.";
-for (const rel of ["pricing/index.html", "scripts/live-pages/pricing/index.html"]) {
-  const f = join(root, rel);
-  let t = readFileSync(f, "utf8");
-  t = t.replace(/<main id="main">[\s\S]*<\/main>/, () => main);
-  t = t.replace(/content="Pricing for (DALI BOOK and DALI PAY business invoicing:|the DALI membership, DALI Pay|DALI PAY from)[^"]*"/g, 'content="' + DESC + '"');
-  if (!t.includes("dali-pricing.css")) t = t.replace('<link rel="stylesheet" href="/assets/dali-mark.css">', '<link rel="stylesheet" href="/assets/dali-mark.css">\n<link rel="stylesheet" href="/assets/dali-pricing.css">');
-  if (!t.includes("dali-pricing-fx.js")) t = t.replace('<script src="/assets/dali-shine.js" defer></script>', '<script src="/assets/dali-shine.js" defer></script>\n<script src="/assets/dali-pricing-fx.js" defer></script>');
-  writeFileSync(f, t);
+const S = "<!--dali-plans:start-->", E = "<!--dali-plans:end-->";
+function productBlock(p) {
+  const extra = p.key === "pay" ? "<p class=\"lead\">" + FEES + " Personal requests are free.</p>" : "";
+  return S + "\n" + sec('class="section" id="' + (p.key === "pay" ? "fees" : "plans") + '" aria-labelledby="plans-h"',
+    sechead("Pricing", "plans-h", TRIAL + ", Then " + (p.startingFrom ? "Starting From " : "") + pounds(penceOf(p).week) + " A Week", "Weekly, monthly or yearly, and cancel whenever you like. " + (p.key === "pay" ? FEES : "Card processing, where it applies, is separate from the plan price.")) +
+    '        <ul class="tiers tiers-one">' + productCard(p) + "</ul>\n        <p class=\"fine\">Want all " + n + " paid products? The " + D + " Membership is " + pounds(j.suitePence.week) + " a week, " + pounds(j.suitePence.month) + " a month or " + pounds(j.suitePence.year) + ' a year. <a href="/pricing/">See All Plans</a>. ' + D + " AI Systems is not VAT registered, so no VAT is added.</p>") + E;
 }
-console.log("Pricing page rendered from assets/dali-pricing.json");
+function inject(t, block, isPay) {
+  const re = new RegExp(S.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&") + "[\\s\\S]*?" + E.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&"));
+  if (re.test(t)) return t.replace(re, () => block);
+  if (isPay) { const f = /<section class="section" id="fees"[\s\S]*?<\/section>\s*/; if (f.test(t)) return t.replace(f, () => block + "\n"); }
+  const rel = '<section class="section" aria-labelledby="rel-h">';
+  if (t.includes(rel)) return t.replace(rel, () => block + "\n\n    " + rel);
+  return t.replace("</main>", () => block + "\n  </main>");
+}
+
+for (const base of ["", "scripts/live-pages/"]) {
+  const pf = join(root, base + "pricing/index.html");
+  if (existsSync(pf)) {
+    let t = readFileSync(pf, "utf8");
+    t = t.replace(/<main id="main">[\s\S]*<\/main>/, () => pricingMain);
+    t = t.replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*"/g, (m, a) => a + PRICING_DESC + '"');
+    if (!t.includes("dali-pricing.css")) t = t.replace('<link rel="stylesheet" href="/assets/dali-mark.css">', '<link rel="stylesheet" href="/assets/dali-mark.css">\n<link rel="stylesheet" href="/assets/dali-pricing.css">');
+    writeFileSync(pf, t);
+  }
+  for (const p of j.products) {
+    const f = join(root, base + "products/dali-" + p.key + "/index.html");
+    if (!existsSync(f)) continue;
+    let t = readFileSync(f, "utf8");
+    t = inject(t, productBlock(p), p.key === "pay");
+    if (p.key === "pay") t = t.replace(/with a 3 Day Free Trial, then £2\.99 a week\./, "with a " + TRIAL + ", then starting from " + pounds(j.tierPence.week) + " a week.").replace(/with plans from £[0-9.]+ a week\./, "with a " + TRIAL + ", then starting from " + pounds(j.tierPence.week) + " a week.");
+    if (!t.includes("dali-pricing.css")) t = t.replace('<link rel="stylesheet" href="/assets/dali-mark.css">', '<link rel="stylesheet" href="/assets/dali-mark.css">\n<link rel="stylesheet" href="/assets/dali-pricing.css">');
+    writeFileSync(f, t);
+  }
+}
+console.log("Pricing page and product plans rendered from assets/dali-pricing.json. Product saving " + saveOf(j.tierPence).vsWeeks.percent + "%/" + saveOf(j.tierPence).vsMonths.percent + "%, suite yearly saving " + saveOf(j.suitePence).vsMonths.percent + "%.");
