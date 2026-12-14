@@ -6,7 +6,8 @@
 .tier-notes .table-wrap + .fine { margin-top: 12px; }
 #allowances .card h3.tier-fee { margin-top: 20px; }
 #allowances .ticks li { padding: 4px 0; }
-@media (min-width: 900px) { #membership .tiers { grid-template-columns: repeat(3, 1fr); } }
+/* The single DALI Membership card stays one centred column at every width (the old 3-column rule squeezed it). */
+#membership .tiers.tiers-one { grid-template-columns: minmax(0, 1fr); max-width: 560px; margin-inline: auto; }
 .split > * { min-width: 0; }
 
 /* Start Free buttons (owner, 12 Dec 2026): vivid Solana neon with dark text, soft outer glow and a slow shimmer. Used only by the pricing cards' Start Free buttons. */
