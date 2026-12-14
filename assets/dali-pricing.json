@@ -1,308 +1,73 @@
 {
-  "version": "2026-12-14",
-  "currency": "GBP",
-  "interval": "month",
-  "note": "Generated from catalogue.ts and pay-ladder.ts. Catalogue only; paid checkout is In Development.",
-  "tiers": [
-    "free",
-    "essential",
-    "professional",
-    "business",
-    "scale",
-    "bespoke"
-  ],
-  "productNames": {
-    "pay": "DALI PAY",
-    "book": "DALI Book",
-    "invoice": "DALI Invoice",
-    "connect": "DALI Connect",
-    "intel": "DALI Intel"
+  "_note": "DALI plan prices, in pence. Owner final prices 14 Dec 2026 (pt365u). Mirrors packages/shared/src/dali-plans.ts in the PAY repo, which is the source of truth. Savings and per-day figures are worked out in scripts/pricing-lib.mjs, never typed by hand.",
+  "version": "2026-12-14-final",
+  "trialDays": 3,
+  "suiteName": "DALI Membership",
+  "tierPence": {
+    "week": 499,
+    "month": 1299,
+    "year": 9999
   },
-  "productIds": {
-    "pay": "prod_VelIV4ou1I3LXd",
-    "book": "prod_VnZQcOIuAPg6wk",
-    "invoice": "prod_VmPTadIAFXu60r",
-    "connect": "prod_VnZQPiejSfEng0",
-    "intel": "prod_Vc78ZOXR6jg2yP",
-    "membership": "prod_VnZQCnQ4gq3SWk",
-    "bespoke": "prod_VnZQey5E4xXK9n"
+  "superchatPence": {
+    "week": 299,
+    "month": 799,
+    "year": 5999
   },
-  "products": {
-    "pay": {
-      "essential": {
-        "priceGBP": 19.99,
-        "lookupKey": "dali_pay_v3_essential_month",
-        "priceId": "price_1UmaOEJ9mKe9omceN3NgYX7I"
-      },
-      "professional": {
-        "priceGBP": 39.99,
-        "lookupKey": "dali_pay_v3_professional_month",
-        "priceId": "price_1UmaOMJ9mKe9omcemzL1F6MN"
-      },
-      "business": {
-        "priceGBP": 79.99,
-        "lookupKey": "dali_pay_v3_business_month",
-        "priceId": "price_1UmaOUJ9mKe9omceqHFhVOBz"
-      },
-      "scale": {
-        "priceGBP": 79.99,
-        "lookupKey": "dali_pay_v3_business_month",
-        "priceId": "price_1UmaOUJ9mKe9omceqHFhVOBz"
-      }
-    },
-    "book": {
-      "essential": {
-        "priceGBP": 9,
-        "lookupKey": "dali_book_essential_monthly",
-        "priceId": "price_1UlyI4J9mKe9omceAL9mzL5Y"
-      },
-      "professional": {
-        "priceGBP": 29,
-        "lookupKey": "dali_book_professional_monthly",
-        "priceId": "price_1UlyI8J9mKe9omcetb2B4KJ1"
-      },
-      "business": {
-        "priceGBP": 59,
-        "lookupKey": "dali_book_business_monthly",
-        "priceId": "price_1UlyICJ9mKe9omceIIizk7h8"
-      },
-      "scale": {
-        "priceGBP": 99,
-        "lookupKey": "dali_book_scale_monthly",
-        "priceId": "price_1UlyIGJ9mKe9omceMUjxg09h"
-      }
-    },
-    "invoice": {
-      "essential": {
-        "priceGBP": 9,
-        "lookupKey": "dali_invoice_essential_monthly",
-        "priceId": "price_1UkqelJ9mKe9omce2jTvvdkT"
-      },
-      "professional": {
-        "priceGBP": 19,
-        "lookupKey": "dali_invoice_professional_monthly",
-        "priceId": "price_1UlyIOJ9mKe9omcezvVHeAH8"
-      },
-      "business": {
-        "priceGBP": 39,
-        "lookupKey": "dali_invoice_business_monthly",
-        "priceId": "price_1UlyISJ9mKe9omcebusRBhw2"
-      },
-      "scale": {
-        "priceGBP": 79,
-        "lookupKey": "dali_invoice_scale_monthly",
-        "priceId": "price_1UlyIUJ9mKe9omcecKTNqr65"
-      }
-    },
-    "connect": {
-      "essential": {
-        "priceGBP": 9,
-        "lookupKey": "dali_connect_essential_monthly",
-        "priceId": "price_1UlyIYJ9mKe9omcefZGNxIYn"
-      },
-      "professional": {
-        "priceGBP": 19,
-        "lookupKey": "dali_connect_professional_monthly",
-        "priceId": "price_1UlyIbJ9mKe9omceXBupBWmG"
-      },
-      "business": {
-        "priceGBP": 39,
-        "lookupKey": "dali_connect_business_monthly",
-        "priceId": "price_1UlyIfJ9mKe9omcedXttA4sP"
-      },
-      "scale": {
-        "priceGBP": 79,
-        "lookupKey": "dali_connect_scale_monthly",
-        "priceId": "price_1UlyIiJ9mKe9omcer33yftir"
-      }
-    },
-    "intel": {
-      "essential": {
-        "priceGBP": 19,
-        "lookupKey": "dali_intel_essential_monthly",
-        "priceId": "price_1UlyImJ9mKe9omceAJ6mmsBu"
-      },
-      "professional": {
-        "priceGBP": 39,
-        "lookupKey": "dali_intel_professional_monthly",
-        "priceId": "price_1UlyIpJ9mKe9omcepTAQtPw8"
-      },
-      "business": {
-        "priceGBP": 79,
-        "lookupKey": "dali_intel_business_monthly",
-        "priceId": "price_1UlyItJ9mKe9omceibjaRk4P"
-      },
-      "scale": {
-        "priceGBP": 149,
-        "lookupKey": "dali_intel_scale_monthly",
-        "priceId": "price_1UlyIvJ9mKe9omceTiHTCA8U"
-      }
-    }
+  "suitePence": {
+    "week": 599,
+    "month": 1699,
+    "year": 14999
   },
-  "membership": {
-    "essential": {
-      "priceGBP": 29,
-      "lookupKey": "dali_membership_essential_monthly",
-      "priceId": "price_1UlyIzJ9mKe9omceSuYz3gqH"
-    },
-    "professional": {
-      "priceGBP": 69,
-      "lookupKey": "dali_membership_professional_monthly",
-      "priceId": "price_1UlyJ1J9mKe9omcexPmXqRLT"
-    },
-    "business": {
-      "priceGBP": 149,
-      "lookupKey": "dali_membership_business_monthly",
-      "priceId": "price_1UlyJ3J9mKe9omceVfLLAJBd"
-    },
-    "scale": {
-      "priceGBP": 299,
-      "lookupKey": "dali_membership_scale_monthly",
-      "priceId": "price_1UlyJ8J9mKe9omceUttXwgS8"
-    }
+  "community": {
+    "name": "DALI Community Hub",
+    "summary": "Meet other DALI users, share ideas and follow what is new.",
+    "href": "/community/"
   },
-  "savings": {
-    "essential": {
-      "equivalentGBP": 65.99,
-      "membershipGBP": 29,
-      "monthlySavingGBP": 36.99,
-      "annualSavingGBP": 443.88,
-      "percentSaving": 56
-    },
-    "professional": {
-      "equivalentGBP": 145.99,
-      "membershipGBP": 69,
-      "monthlySavingGBP": 76.99,
-      "annualSavingGBP": 923.88,
-      "percentSaving": 53
-    },
-    "business": {
-      "equivalentGBP": 295.99,
-      "membershipGBP": 149,
-      "monthlySavingGBP": 146.99,
-      "annualSavingGBP": 1763.88,
-      "percentSaving": 50
-    },
-    "scale": {
-      "equivalentGBP": 485.99,
-      "membershipGBP": 299,
-      "monthlySavingGBP": 186.99,
-      "annualSavingGBP": 2243.88,
-      "percentSaving": 38
-    }
-  },
-  "unlimited": [
-    "Bookings",
-    "Invoices",
-    "Payments"
-  ],
-  "allowanceLabels": {
-    "intelAiReports": "DALI Intel AI Reports A Month",
-    "aiCredits": "AI Feature Credits A Month",
-    "smsReminders": "DALI Book SMS Reminders A Month",
-    "staffSeats": "Staff Seats",
-    "locations": "Locations"
-  },
-  "allowances": {
-    "free": {
-      "intelAiReports": 2,
-      "aiCredits": 10,
-      "smsReminders": 0,
-      "staffSeats": 1,
-      "locations": 1
-    },
-    "essential": {
-      "intelAiReports": 10,
-      "aiCredits": 50,
-      "smsReminders": 40,
-      "staffSeats": 1,
-      "locations": 1
-    },
-    "professional": {
-      "intelAiReports": 40,
-      "aiCredits": 200,
-      "smsReminders": 150,
-      "staffSeats": 3,
-      "locations": 2
-    },
-    "business": {
-      "intelAiReports": 120,
-      "aiCredits": 600,
-      "smsReminders": 400,
-      "staffSeats": 10,
-      "locations": 5
-    },
-    "scale": {
-      "intelAiReports": 400,
-      "aiCredits": 2000,
-      "smsReminders": 1000,
-      "staffSeats": 25,
-      "locations": 15
-    }
-  },
-  "creditPacks": [
+  "products": [
     {
-      "key": "intelAiReports",
-      "label": "10 DALI Intel AI Reports",
-      "priceGBP": 5
+      "key": "pay",
+      "name": "DALI PAY",
+      "summary": "Payment requests, invoices and no DALI fee on payments.",
+      "href": "https://pay.dali-ai.co.uk/register",
+      "page": "/products/dali-pay/",
+      "tier": "tier",
+      "startingFrom": true
     },
     {
-      "key": "aiCredits",
-      "label": "100 AI Feature Credits",
-      "priceGBP": 5
+      "key": "book",
+      "name": "DALI BOOK",
+      "summary": "Bookings, deposits and reminders for your diary.",
+      "href": "https://pay.dali-ai.co.uk/register",
+      "page": "/products/dali-book/",
+      "tier": "tier",
+      "startingFrom": true
     },
     {
-      "key": "smsReminders",
-      "label": "100 DALI Book SMS Reminders",
-      "priceGBP": 6
+      "key": "invoice",
+      "name": "DALI INVOICE",
+      "summary": "Professional invoices with your own look.",
+      "href": "https://pay.dali-ai.co.uk/register",
+      "page": "/products/dali-invoice/",
+      "tier": "tier",
+      "startingFrom": false
     },
     {
-      "key": "staffSeats",
-      "label": "1 Extra Staff Seat, Monthly",
-      "priceGBP": 5
+      "key": "connect",
+      "name": "DALI SuperChat",
+      "summary": "SuperChat comes with DALI Connect: community rooms, posting and reactions.",
+      "href": "https://pay.dali-ai.co.uk/connect/rooms",
+      "page": "/products/dali-connect/",
+      "tier": "superchat",
+      "startingFrom": false
     },
     {
-      "key": "locations",
-      "label": "1 Extra Location, Monthly",
-      "priceGBP": 10
+      "key": "intel",
+      "name": "DALI INTEL",
+      "summary": "See what changes on your competitors' public web pages.",
+      "href": "https://app.dali-ai.co.uk/register",
+      "page": "/products/dali-intel/",
+      "tier": "tier",
+      "startingFrom": false
     }
-  ],
-  "bespoke": {
-    "name": "DALI Bespoke",
-    "display": "Privately Quoted",
-    "publicPrice": null
-  },
-  "daliPaymentFeePercent": 0,
-  "payLadder": {
-    "version": "2026-12-14",
-    "headline": "From £4.99 a week",
-    "defaultInterval": "month",
-    "connectWeeklyGBP": 2.99,
-    "plans": [
-      {
-        "key": "essential",
-        "name": "Essential",
-        "weekGBP": 4.99,
-        "monthGBP": 19.99,
-        "yearGBP": 179.99,
-        "includesConnect": false
-      },
-      {
-        "key": "professional",
-        "name": "Professional",
-        "weekGBP": 9.99,
-        "monthGBP": 39.99,
-        "yearGBP": 359.99,
-        "includesConnect": true
-      },
-      {
-        "key": "business",
-        "name": "Business",
-        "weekGBP": 19.99,
-        "monthGBP": 79.99,
-        "yearGBP": 719.99,
-        "includesConnect": true
-      }
-    ]
-  }
+  ]
 }

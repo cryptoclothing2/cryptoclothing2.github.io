@@ -228,3 +228,28 @@ transform:translate3d(0,0,0);animation:dali-btn-flow 14s linear infinite}
 }
 /* Owner (13 Dec 2026): crisp black outline around each white letter */
 .btn.btn-start-free,.btn-start-free,.btn-start-free *{-webkit-text-stroke:1px #000;paint-order:stroke fill}
+
+
+/* ===== Flat plans (owner, 14 Dec 2026): one price for each product, 3 Day Free Trial, weekly, monthly or yearly. ===== */
+.tiers-one { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+@media (min-width: 900px) { .tiers.tiers-products { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pill-trial { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #eafff7; background: linear-gradient(100deg, rgba(153, 69, 255, 0.32), rgba(20, 241, 149, 0.28)); border: 1px solid rgba(20, 241, 149, 0.45); }
+.tier-trial { margin: 2px 0 10px; }
+.plan-rows { list-style: none; margin: 14px 0 6px; padding: 0; display: grid; gap: 8px; }
+.plan-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); }
+.plan-row-best { background: rgba(255, 255, 255, 0.07); border-color: rgba(20, 241, 149, 0.55); }
+.plan-row-name { font-weight: 700; }
+.plan-row-price { text-align: right; opacity: 0.9; }
+.plan-row-price strong { font-size: 1.2rem; opacity: 1; }
+.best-value { font-style: normal; margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #a7f3d0; background: rgba(52, 211, 153, 0.16); }
+.plan-note { margin: 4px 2px 12px; font-size: 0.85rem; opacity: 0.8; }
+
+.plan-row { flex-wrap: wrap; }
+.plan-row-price { white-space: nowrap; }
+
+/* Price per day (owner, 14 Dec 2026): a small turquoise glow pill under each plan price. */
+.plan-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.plan-row > .per-day-pill { grid-column: 2; justify-self: end; }
+.per-day-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; color: #b8fff3; background: rgba(20, 217, 176, 0.14); border: 1px solid rgba(47, 243, 255, 0.38); box-shadow: 0 0 12px -2px rgba(20, 217, 176, 0.45); }
+.from-label { display: block; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
+.plan-savings { color: #c9f7ef; opacity: 1; }
