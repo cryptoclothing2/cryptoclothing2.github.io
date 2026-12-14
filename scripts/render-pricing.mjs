@@ -18,23 +18,56 @@ const rows = (pence, from) =>
 const cta = (href, label) => '<span class="pill pill-early">Paid Checkout In Development</span><a class="btn btn-block btn-start-free" href="' + href + '" rel="noopener"><span>' + label + "</span>" + EXT + "</a>";
 
 function productCard(p) {
-  return '<li class="card tier plan-card" data-plan="' + p.key + '"><h3>' + d(p.name) + '</h3><p class="tier-trial"><span class="pill pill-trial">' + TRIAL + "</span></p><p>" + p.summary + "</p>" + rows(penceOf(p), p.startingFrom) + cta(p.href, "Start Free") + "</li>";
+  return '<li class="card tier plan-card" id="plan-' + p.key + '" data-plan="' + p.key + '"><h3>' + d(p.name) + '</h3><p class="tier-trial"><span class="pill pill-trial">' + TRIAL + "</span></p><p>" + p.summary + "</p>" + rows(penceOf(p), p.startingFrom) + cta(p.href, "Start Free") + "</li>";
 }
+const HUB_FEATURES = [
+  ["Find Each Other", "Designed to help customers discover businesses that use " + D + " apps."],
+  ["Stay In Touch", "Designed to link with " + D + " CONNECT, so conversations and enquiries stay in one place."],
+  ["Connected To Bookings", "Designed to sit beside " + D + " BOOK, so finding a business can lead to booking one."],
+];
 function communityCard() {
   const c = j.community;
-  return `<li class="card tier plan-card" data-plan="community"><h3>` + d(c.name) + `</h3><p class="tier-trial"><span class="pill pill-trial">Free</span></p><p>` + c.summary + `</p><p class="tier-price"><span class="num">Free</span> <span>No Card Needed</span></p>` +
-    `<a class="btn btn-block btn-start-free" href="` + c.href + `"><span>Visit The Community Hub</span>` + EXT + `</a></li>`;
+  return '<li class="card tier plan-card" id="plan-community" data-plan="community"><h3>' + d(c.name) + '</h3><p class="tier-trial"><span class="pill pill-trial">Free</span></p><p>' + c.summary + '</p>' +
+    '<ul class="plan-rows plan-rows-hub">' + HUB_FEATURES.map((f) => '<li class="plan-row"><span class="plan-row-name">' + f[0] + '</span><span class="plan-row-note">' + f[1] + '</span></li>').join("") + '</ul>' +
+    '<p class="tier-price"><span class="num">Free</span> <span>No Card Needed</span></p>' +
+    '<span class="pill pill-early">In Development</span>' +
+    '<a class="btn btn-block btn-start-free" href="' + c.href + '"><span>Visit The Community Hub</span>' + EXT + '</a></li>';
 }
 function suiteCard() {
   const m = suiteVs("month"), w = suiteVs("week"), y = suiteVs("year");
-  return '<li class="card tier plan-card plan-popular" data-plan="suite"><span class="popular-badge">Biggest Saving</span><h3>' + d(j.suiteName) + '</h3><p class="tier-trial"><span class="pill pill-trial">' + TRIAL + "</span></p><p>All " + n + " paid products in one plan: " + j.products.map((p) => d(p.name)).join(", ") + ". One sign in through " + D + " ID.</p>" + rows(j.suitePence, false) +
+  return '<li class="card tier plan-card plan-popular" id="plan-suite" data-plan="suite"><span class="popular-badge">Biggest Saving</span><h3>' + d(j.suiteName) + '</h3><p class="tier-trial"><span class="pill pill-trial">' + TRIAL + "</span></p><p>All " + n + " paid products in one plan: " + j.products.map((p) => d(p.name)).join(", ") + ". One sign in through " + D + " ID.</p>" + rows(j.suitePence, false) +
     '<p class="fine">Against buying all ' + n + " paid products separately, the " + D + " Membership saves " + w.percent + "% weekly (" + pounds(w.suite) + " against " + pounds(w.separate) + "), " + m.percent + "% monthly (" + pounds(m.suite) + " against " + pounds(m.separate) + ") and " + y.percent + "% yearly (" + pounds(y.suite) + " against " + pounds(y.separate) + ").</p>" + cta(START, "Start Free") + "</li>";
 }
 const sechead = (eyebrow, id, h, lead) => '        <div class="section-head">\n        <p class="eyebrow">' + eyebrow + '</p>\n        <h2 id="' + id + '">' + h + '</h2>\n        <p class="lead">' + lead + "</p>\n      </div>\n";
 const sec = (attrs, inner) => "    <section " + attrs + '>\n      <div class="wrap">\n' + inner + "\n      </div>\n    </section>\n";
+
+// Plans showcase: one featured plan at a time, cycling on repeat (assets/dali-showcase.css and .js).
+const SHOW = [
+  { key: "suite", name: j.suiteName, kicker: "Biggest Saving", tag: "All " + n + " paid products in one plan, with one sign in.", pence: j.suitePence, rail: "Membership" },
+  ...j.products.map((p) => ({ key: p.key, name: p.name, kicker: "Single Product", tag: p.summary, pence: penceOf(p), from: p.startingFrom, rail: p.name.replace("DALI ", "") })),
+  { key: "community", name: j.community.name, kicker: "Free To Use", tag: j.community.summary, free: true, rail: "Hub" },
+];
+function showSlide(x, i) {
+  const tiles = x.free
+    ? HUB_FEATURES.map((f) => '<li class="sc-tile sc-tile-hub"><span class="sc-tile-name">' + f[0] + "</span></li>").join("")
+    : INTERVALS.map((iv) => '<li class="sc-tile' + (iv === "year" ? " sc-tile-best" : "") + '"><span class="sc-tile-name">' + WORDS[iv].name + (iv === "year" ? ' <em class="best-value">Best Value</em>' : "") + '</span><span class="sc-tile-price"><strong class="num">' + pounds(x.pence[iv]) + "</strong> " + WORDS[iv].per + "</span></li>").join("");
+  const price = x.free
+    ? '<p class="sc-price"><strong class="num">Free</strong><span class="sc-per">No Card Needed</span></p><p class="sc-pills"><span class="pill pill-trial">In Development</span></p>'
+    : '<p class="sc-price">' + (x.from ? '<span class="from-label">Starting From</span>' : "") + '<strong class="num">' + pounds(x.pence.week) + '</strong><span class="sc-per">a week</span></p><p class="sc-pills"><span class="per-day-pill">' + perDayLabel(x.pence.week, "week") + '</span><span class="pill pill-trial">' + TRIAL + "</span></p>";
+  return '<li class="sc-slide' + (i === 0 ? " is-active" : "") + '" id="sc-' + x.key + '" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + " of " + SHOW.length + '"><div class="sc-copy"><p class="sc-kicker">' + x.kicker + '</p><h3 class="sc-name">' + d(x.name) + '</h3><p class="sc-tag">' + x.tag + "</p>" + price + '<a class="btn btn-start-free sc-cta" href="#plan-' + x.key + '"><span>See This Plan</span>' + EXT + '</a></div><ul class="sc-tiles">' + tiles + "</ul></li>";
+}
+const ARROW = (dd) => '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="' + dd + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const showcase = '<section class="section section-tight showcase" id="showcase" aria-roledescription="carousel" aria-label="DALI Plans Showcase">\n      <div class="wrap">\n' +
+  sechead("The Plans", "sc-h", "Find Your " + D + " Plan", "Seven plans, shown one at a time. Pick one with the bars, or watch them go round.") +
+  '        <div class="sc-stage"><div class="sc-inner"><div class="sc-aura" aria-hidden="true"></div><div class="sc-spot" aria-hidden="true"></div><ul class="sc-slides">' + SHOW.map(showSlide).join("") + "</ul></div></div>\n" +
+  '        <div class="sc-controls" role="group" aria-label="Showcase controls"><button type="button" class="sc-arrow sc-prev" aria-label="Previous Plan">' + ARROW("M15 5l-7 7 7 7") + "</button>" +
+  '<div class="sc-rail">' + SHOW.map((x, i) => '<button type="button" class="sc-chip' + (i === 0 ? " is-active" : "") + '" aria-label="Show ' + x.name + '"' + (i === 0 ? ' aria-current="true"' : "") + '><span class="sc-chip-label">' + x.rail + '</span><span class="sc-bar"></span></button>').join("") + "</div>" +
+  '<button type="button" class="sc-arrow sc-next" aria-label="Next Plan">' + ARROW("M9 5l7 7-7 7") + "</button>" +
+  '<button type="button" class="sc-pause" aria-pressed="false" aria-label="Pause The Showcase"><svg class="sc-i-pause" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><svg class="sc-i-play" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></button></div>\n' +
+  '        <p class="sr-only sc-live" aria-live="polite"></p>\n      </div>\n    </section>\n';
 const FEES = D + " takes no fee from your payments. Card processing is separate: you pay Stripe's own card fee, from 1.5% plus 20p for a standard UK card, and it is never part of these plan prices.";
 
-const pricingMain = '<main id="main">\n\n    <section class="hero hero-product" aria-labelledby="hero-h">\n      <div class="hero-glow" aria-hidden="true"></div>\n      <div class="wrap">\n        <p class="eyebrow">Pricing</p>\n        <h1 id="hero-h">Simple Prices For Each Product</h1>\n        <p class="lead">Try any paid ' + D + " product with a " + TRIAL + ". " + D + " SuperChat, which comes with " + D + " Connect, is " + pounds(j.superchatPence.week) + " a week. " + D + " PAY and " + D + " BOOK start from " + pounds(j.tierPence.week) + " a week, and " + D + " INVOICE and " + D + " INTEL are " + pounds(j.tierPence.week) + " a week. Or take all " + n + " paid products in the " + D + " Membership. The " + D + " Community Hub is free. Paid checkout is In Development, so nobody is charged yet, and you will see the final price before you pay.</p>\n      </div>\n    </section>\n" +
+const pricingMain = '<main id="main">\n\n    <section class="hero hero-product" aria-labelledby="hero-h">\n      <div class="hero-glow" aria-hidden="true"></div>\n      <div class="wrap">\n        <p class="eyebrow">Pricing</p>\n        <h1 id="hero-h">Simple Prices For Each Product</h1>\n        <p class="lead">Try any paid ' + D + " product with a " + TRIAL + ". " + D + " SuperChat, which comes with " + D + " Connect, is " + pounds(j.superchatPence.week) + " a week. " + D + " PAY and " + D + " BOOK start from " + pounds(j.tierPence.week) + " a week, and " + D + " INVOICE and " + D + " INTEL are " + pounds(j.tierPence.week) + " a week. Or take all " + n + " paid products in the " + D + " Membership. The " + D + " Community Hub is free. Paid checkout is In Development, so nobody is charged yet, and you will see the final price before you pay.</p>\n      </div>\n    </section>\n" + showcase +
   sec('class="section section-tight" id="membership" aria-labelledby="mem-h"', sechead(D + " Membership", "mem-h", "All " + n + " Products In One Membership", "Weekly, monthly or yearly, with a " + TRIAL + ". Prices are for one user.") + '        <ul class="tiers tiers-one">' + suiteCard() + "</ul>") +
   sec('class="section" id="products" aria-labelledby="prod-h"', sechead("Single Products", "prod-h", "Prefer Just One Product", "Each paid product has weekly, monthly and yearly plans, after a " + TRIAL + ". The yearly plan is Best Value.") + '        <ul class="tiers tiers-products">' + j.products.map(productCard).join("") + communityCard() + "</ul>") +
   sec('class="section section-tight" id="card-fees" aria-labelledby="fees-h"', sechead("Card Processing", "fees-h", "Card Fees Are Separate", FEES + " Personal payment requests are free.") + '        <div class="card tier-notes"><p class="fine">Plan prices above are what you pay ' + D + ". Stripe's card fee is taken from the card payments your customers make to you, and is shown before you take a payment. " + D + " AI Systems is not VAT registered, so no VAT is added. Business plans are not available in the iPhone app.</p>" +
@@ -66,6 +99,8 @@ for (const base of ["", "scripts/live-pages/"]) {
     t = t.replace(/<main id="main">[\s\S]*<\/main>/, () => pricingMain);
     t = t.replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*"/g, (m, a) => a + PRICING_DESC + '"');
     if (!t.includes("dali-pricing.css")) t = t.replace('<link rel="stylesheet" href="/assets/dali-mark.css">', '<link rel="stylesheet" href="/assets/dali-mark.css">\n<link rel="stylesheet" href="/assets/dali-pricing.css">');
+    if (!t.includes("dali-showcase.css")) t = t.replace('<link rel="stylesheet" href="/assets/dali-pricing.css">', '<link rel="stylesheet" href="/assets/dali-pricing.css">\n<link rel="stylesheet" href="/assets/dali-showcase.css">');
+    if (!t.includes("dali-showcase.js")) t = t.replace('<script src="/assets/dali-pricing-fx.js" defer><\/script>', '<script src="/assets/dali-pricing-fx.js" defer><\/script>\n<script src="/assets/dali-showcase.js" defer><\/script>');
     writeFileSync(pf, t);
   }
   for (const p of j.products) {
