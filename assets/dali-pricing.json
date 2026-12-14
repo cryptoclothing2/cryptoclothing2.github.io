@@ -1,8 +1,8 @@
 {
-  "version": "2026-12",
+  "version": "2026-12-14",
   "currency": "GBP",
   "interval": "month",
-  "note": "Generated from catalogue.ts. Catalogue only; no checkout is connected.",
+  "note": "Generated from catalogue.ts and pay-ladder.ts. Catalogue only; paid checkout is In Development.",
   "tiers": [
     "free",
     "essential",
@@ -12,7 +12,7 @@
     "bespoke"
   ],
   "productNames": {
-    "pay": "DALI Pay",
+    "pay": "DALI PAY",
     "book": "DALI Book",
     "invoice": "DALI Invoice",
     "connect": "DALI Connect",
@@ -30,24 +30,24 @@
   "products": {
     "pay": {
       "essential": {
-        "priceGBP": 9,
-        "lookupKey": "dali_pay_essential_monthly",
-        "priceId": "price_1UlyHpJ9mKe9omceIMW09ohJ"
+        "priceGBP": 19.99,
+        "lookupKey": "dali_pay_v3_essential_month",
+        "priceId": "price_1UmaOEJ9mKe9omceN3NgYX7I"
       },
       "professional": {
-        "priceGBP": 29,
-        "lookupKey": "dali_pay_professional_monthly",
-        "priceId": "price_1UlyHsJ9mKe9omces7yFVaTK"
+        "priceGBP": 39.99,
+        "lookupKey": "dali_pay_v3_professional_month",
+        "priceId": "price_1UmaOMJ9mKe9omcemzL1F6MN"
       },
       "business": {
-        "priceGBP": 69,
-        "lookupKey": "dali_pay_business_monthly",
-        "priceId": "price_1UlyHvJ9mKe9omceH2Qrmz3P"
+        "priceGBP": 79.99,
+        "lookupKey": "dali_pay_v3_business_month",
+        "priceId": "price_1UmaOUJ9mKe9omceqHFhVOBz"
       },
       "scale": {
-        "priceGBP": 149,
-        "lookupKey": "dali_pay_scale_monthly",
-        "priceId": "price_1UlyI0J9mKe9omcef3eO6qdg"
+        "priceGBP": 79.99,
+        "lookupKey": "dali_pay_v3_business_month",
+        "priceId": "price_1UmaOUJ9mKe9omceqHFhVOBz"
       }
     },
     "book": {
@@ -163,32 +163,32 @@
   },
   "savings": {
     "essential": {
-      "equivalentGBP": 55,
+      "equivalentGBP": 65.99,
       "membershipGBP": 29,
-      "monthlySavingGBP": 26,
-      "annualSavingGBP": 312,
-      "percentSaving": 47
+      "monthlySavingGBP": 36.99,
+      "annualSavingGBP": 443.88,
+      "percentSaving": 56
     },
     "professional": {
-      "equivalentGBP": 135,
+      "equivalentGBP": 145.99,
       "membershipGBP": 69,
-      "monthlySavingGBP": 66,
-      "annualSavingGBP": 792,
-      "percentSaving": 49
+      "monthlySavingGBP": 76.99,
+      "annualSavingGBP": 923.88,
+      "percentSaving": 53
     },
     "business": {
-      "equivalentGBP": 285,
+      "equivalentGBP": 295.99,
       "membershipGBP": 149,
-      "monthlySavingGBP": 136,
-      "annualSavingGBP": 1632,
-      "percentSaving": 48
+      "monthlySavingGBP": 146.99,
+      "annualSavingGBP": 1763.88,
+      "percentSaving": 50
     },
     "scale": {
-      "equivalentGBP": 555,
+      "equivalentGBP": 485.99,
       "membershipGBP": 299,
-      "monthlySavingGBP": 256,
-      "annualSavingGBP": 3072,
-      "percentSaving": 46
+      "monthlySavingGBP": 186.99,
+      "annualSavingGBP": 2243.88,
+      "percentSaving": 38
     }
   },
   "unlimited": [
@@ -272,5 +272,37 @@
     "display": "Privately Quoted",
     "publicPrice": null
   },
-  "payPlatformFeesPublished": false
+  "daliPaymentFeePercent": 0,
+  "payLadder": {
+    "version": "2026-12-14",
+    "headline": "From £4.99 a week",
+    "defaultInterval": "month",
+    "connectWeeklyGBP": 2.99,
+    "plans": [
+      {
+        "key": "essential",
+        "name": "Essential",
+        "weekGBP": 4.99,
+        "monthGBP": 19.99,
+        "yearGBP": 179.99,
+        "includesConnect": false
+      },
+      {
+        "key": "professional",
+        "name": "Professional",
+        "weekGBP": 9.99,
+        "monthGBP": 39.99,
+        "yearGBP": 359.99,
+        "includesConnect": true
+      },
+      {
+        "key": "business",
+        "name": "Business",
+        "weekGBP": 19.99,
+        "monthGBP": 79.99,
+        "yearGBP": 719.99,
+        "includesConnect": true
+      }
+    ]
+  }
 }
