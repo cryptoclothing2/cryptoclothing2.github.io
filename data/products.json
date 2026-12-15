@@ -84,15 +84,15 @@
       "showFlow": true,
       "pricing": {
         "id": "book-and-pay-plans",
-        "title": "One simple price: 3 Day Free Trial, then weekly, monthly or yearly",
-        "intro": "Each DALI product costs the same. Card processing is paid by the business to Stripe and is separate from these prices. Paid checkout is In Development, so nobody is charged yet.",
+        "title": "One package: 3 Day Free Trial, then weekly, monthly or yearly",
+        "intro": "The DALI Membership includes DALI PAY, BOOK, INVOICE, INTEL and SuperChat, with a fair use allowance for each. Card processing is paid by the business to Stripe and is separate from these prices. Paid checkout is In Development, so nobody is charged yet.",
         "tiers": [
           {
             "name": "Weekly",
-            "price": "£4.99",
+            "price": "£5.99",
             "period": "a week",
             "fee": "No DALI fee on payments",
-            "body": "Starting From £4.99 a week. 3 Day Free Trial first.",
+            "body": "3 Day Free Trial first. Cancel whenever you like.",
             "features": [
               "3 Day Free Trial",
               "Card processing is paid to Stripe, separately"
@@ -105,7 +105,7 @@
           },
           {
             "name": "Monthly",
-            "price": "£12.99",
+            "price": "£11.99",
             "period": "a month",
             "fee": "No DALI fee on payments",
             "body": "3 Day Free Trial first. Cancel whenever you like.",

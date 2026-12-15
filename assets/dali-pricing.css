@@ -273,3 +273,27 @@ transform:translate3d(0,0,0);animation:dali-btn-flow 14s linear infinite}
   .plan-row > .per-day-pill { grid-column: 1; justify-self: center; }
   .from-label { text-align: center; }
 }
+
+/* Owner, 15 Dec 2026: one package. "What You Get" shows each included product with its fair use allowance. */
+.tiers.tiers-included { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; margin-top: 4px; }
+.plan-included .plan-allow { margin-top: 12px; }
+.plan-allow.plan-rows-hub .plan-row, .plan-allow .plan-row { display: flex; grid-template-columns: none; justify-content: flex-start; align-items: center; gap: 10px; text-align: left; padding: 10px 14px; }
+.plan-allow .plan-row::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #9945ff, #14f195); box-shadow: 0 0 10px rgba(20, 241, 149, 0.6); }
+.plan-allow .plan-row-name { display: block; text-align: left; font-weight: 600; }
+.plan-included .fine { margin-top: 12px; }
+.fair-use { margin-top: 18px; text-align: center; padding: 22px 20px; border-color: rgba(20, 241, 149, 0.35); background: linear-gradient(135deg, rgba(153, 69, 255, 0.14), rgba(20, 241, 149, 0.08)); }
+.fair-use .fair-use-line { margin: 0 0 6px; font-size: clamp(1.05rem, 2.4vw, 1.3rem); }
+.fair-use .fine { margin: 0 auto; max-width: 60ch; }
+.plan-popular .fine { margin-top: 12px; }
+.plan-rows.plan-allow { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.plan-allow .plan-row { flex-wrap: nowrap; }
+.plan-allow .plan-row-name { flex: 1 1 auto; min-width: 0; }
+.plan-allow .plan-row::before { align-self: center; }
+/* Five included products: three across then two wider on a big screen, two across on a tablet, one on a phone. */
+.tiers.tiers-included { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .tiers.tiers-included { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tiers.tiers-included > li:last-child { grid-column: 1 / -1; } }
+@media (min-width: 1040px) {
+  .tiers.tiers-included { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .tiers.tiers-included > li { grid-column: span 2; }
+  .tiers.tiers-included > li:nth-child(4), .tiers.tiers-included > li:nth-child(5) { grid-column: span 3; }
+}

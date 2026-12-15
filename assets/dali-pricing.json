@@ -1,22 +1,16 @@
 {
-  "_note": "DALI plan prices, in pence. Owner final prices 14 Dec 2026 (pt365u). Mirrors packages/shared/src/dali-plans.ts in the PAY repo, which is the source of truth. Savings and per-day figures are worked out in scripts/pricing-lib.mjs, never typed by hand.",
-  "version": "2026-12-14-final",
+  "_note": "DALI Membership prices, in pence, and the fair use allowances. Owner decision 15 Dec 2026 (t377u): one package only. Mirrors packages/shared/src/dali-plans.ts in the PAY repo, which is the source of truth. Savings and per-day figures are worked out in scripts/pricing-lib.mjs, never typed by hand.",
+  "version": "2026-12-15-membership",
   "trialDays": 3,
   "suiteName": "DALI Membership",
-  "tierPence": {
-    "week": 499,
-    "month": 1299,
-    "year": 9999
-  },
-  "superchatPence": {
-    "week": 299,
-    "month": 799,
-    "year": 5999
-  },
   "suitePence": {
     "week": 599,
-    "month": 1699,
-    "year": 14999
+    "month": 1199,
+    "year": 9999
+  },
+  "fairUse": {
+    "line": "We're a small company. As we grow, your allowances grow with us.",
+    "note": "Allowances are monthly fair use limits, so a paid plan does not mean unlimited use. They are generous today and we will raise them as DALI grows."
   },
   "community": {
     "name": "DALI Community Hub",
@@ -27,38 +21,38 @@
     {
       "key": "pay",
       "name": "DALI PAY",
-      "summary": "Payment requests, invoices and no DALI fee on payments.",
+      "summary": "Payment requests, receipts and your business ledger.",
       "href": "https://pay.dali-ai.co.uk/register",
       "page": "/products/dali-pay/",
-      "tier": "tier",
-      "startingFrom": true
+      "allowances": [
+        "Payment Requests And Receipts",
+        "Your Full Ledger And Records",
+        "No DALI Fee On Payments"
+      ]
     },
     {
       "key": "book",
       "name": "DALI BOOK",
-      "summary": "Bookings, deposits and reminders for your diary.",
+      "summary": "Bookings with deposits, reminders and your own booking page.",
       "href": "https://pay.dali-ai.co.uk/register",
       "page": "/products/dali-book/",
-      "tier": "tier",
-      "startingFrom": true
+      "allowances": [
+        "60 Business Bookings A Month",
+        "25 Personal Bookings A Month",
+        "Deposits, Reminders And Your Own Booking Page"
+      ]
     },
     {
       "key": "invoice",
       "name": "DALI INVOICE",
-      "summary": "Professional invoices with your own look.",
+      "summary": "Premium invoice designs with your brand, issued from each booking.",
       "href": "https://pay.dali-ai.co.uk/register",
       "page": "/products/dali-invoice/",
-      "tier": "tier",
-      "startingFrom": false
-    },
-    {
-      "key": "connect",
-      "name": "DALI SuperChat",
-      "summary": "SuperChat comes with DALI Connect: community rooms, posting and reactions.",
-      "href": "https://pay.dali-ai.co.uk/connect/rooms",
-      "page": "/products/dali-connect/",
-      "tier": "superchat",
-      "startingFrom": false
+      "allowances": [
+        "A Branded Invoice With Each Booking",
+        "All Premium Designs",
+        "Your Own Colours And Footer"
+      ]
     },
     {
       "key": "intel",
@@ -66,8 +60,23 @@
       "summary": "See what changes on your competitors' public web pages.",
       "href": "https://app.dali-ai.co.uk/register",
       "page": "/products/dali-intel/",
-      "tier": "tier",
-      "startingFrom": false
+      "allowances": [
+        "5 Competitor Pages Tracked",
+        "Pages Checked Once A Day",
+        "10 AI Reports A Month"
+      ]
+    },
+    {
+      "key": "connect",
+      "name": "DALI SuperChat",
+      "summary": "SuperChat comes with DALI Connect: community rooms, posting and reactions.",
+      "href": "https://pay.dali-ai.co.uk/connect/rooms",
+      "page": "/products/dali-connect/",
+      "allowances": [
+        "All The Community Rooms",
+        "SuperChat Extras",
+        "Priority Chats And Quiet Hours"
+      ]
     }
   ]
 }
