@@ -167,6 +167,7 @@ function footer() {
       <p>WhatsApp is a trademark of WhatsApp LLC. DALI is not affiliated with or endorsed by WhatsApp or Meta.</p>
     </div>
   </footer>
+  <script src="/assets/dali-help-chat.js" defer></script>
 </body>
 </html>
 `;
@@ -410,7 +411,7 @@ const PAY_SECTIONS = {
       <div class="wrap split">
         ${sectionHead("Pricing", "Included in the DALI Membership, with no DALI fee on payments", "Personal requests are free. DALI takes no fee from your payments on any plan. You pay Stripe's own card fee, from 1.5% plus 20p for a standard UK card, and the DALI Membership after your 3 Day Free Trial: £5.99 a week, £11.99 a month or £99.99 a year. It includes DALI PAY, BOOK, INVOICE, INTEL and SuperChat.", "fees-h")}
         <div class="card">${feeTable()}
-          <p class="fine">Paid checkout is In Development, so nobody is charged yet. DALI AI Systems is not VAT registered, so no VAT is added. Business plans are not available in the iPhone app.</p>
+          <p class="fine">The DALI Membership is available now, with a 3 Day Free Trial, and you start it in DALI PAY. DALI AI Systems is not VAT registered, so no VAT is added. Business plans are not available in the iPhone app.</p>
           ${button({ label: "Open The Cost Calculator", href: "https://pay.dali-ai.co.uk/pricing", kind: "secondary" })}
         </div>
       </div>
@@ -610,7 +611,7 @@ function pricingPage() {
       <div class="wrap split">
         ${sectionHead("DALI PAY", "Included in the DALI Membership, with no DALI fee on payments", "Personal requests are free. DALI takes no fee from your payments on any plan. You pay Stripe's own card fee, from 1.5% plus 20p for a standard UK card, and the DALI Membership after your 3 Day Free Trial: £5.99 a week, £11.99 a month or £99.99 a year. It includes DALI PAY, BOOK, INVOICE, INTEL and SuperChat.", "dp-h")}
         <div class="card">${feeTable()}
-          <p class="fine">Paid checkout is In Development, so nobody is charged yet. DALI AI Systems is not VAT registered, so no VAT is added.</p>
+          <p class="fine">The DALI Membership is available now, with a 3 Day Free Trial, and you start it in DALI PAY. DALI AI Systems is not VAT registered, so no VAT is added.</p>
           ${button({ label: "Open The Cost Calculator", href: "https://pay.dali-ai.co.uk/pricing", kind: "secondary" })}
         </div>
       </div>
@@ -777,6 +778,7 @@ ${urls.map((u) => `  <url><loc>${site.url}${u}</loc></url>`).join("\n")}
    DALI AI Systems Ltd, Trust and Secure removed, the roadmap exchange story, the footer
    line and the DALI wordmark). scripts/live-pages/ holds those published files, and the
    build writes them unchanged so it never reverts the live site. */
+/* The DALI Help Chat widget (assets/dali-help-chat.js, preview) is added to the page template below; scripts/live-pages/ copies carry the same tag. */
 for (const rel of Object.keys(outputs)) {
   const snap = join(root, "scripts/live-pages", rel);
   if (existsSync(snap)) outputs[rel] = readFileSync(snap, "utf8");
