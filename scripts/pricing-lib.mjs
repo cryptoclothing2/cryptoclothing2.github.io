@@ -38,7 +38,7 @@ export const offer = {
   totalDay: perDayPence(standaloneTotal, "week"),
   memberDay: perDayPence(j.suitePence.week, "week"),
   saveWeek: standaloneTotal - j.suitePence.week,
-  savePercent: pct(standaloneTotal - j.suitePence.week, standaloneTotal),
+  savePercent: Math.floor(((standaloneTotal - j.suitePence.week) / standaloneTotal) * 100), // rounded down, so no claim overstates
 };
 
 // Plan savings against buying the five products separately (owner, 15 Dec 2026, t381u). The separate price for a period is the weekly total

@@ -44,7 +44,7 @@ const RULES = [
   { id: "whatsapp-partner", re: /\bWhatsApp partner\b/i, msg: "Implies a WhatsApp partnership." },
   { id: "send-money-whatsapp", re: /\bsend money on WhatsApp\b/i, msg: "Implies sending money through WhatsApp." },
   { id: "whatsapp-initiated", re: /\bWhatsApp-initiated\b/i, msg: "Implies a WhatsApp payment product." },
-  { id: "retired-pricing", re: /£4\.99|£12\.99|£16\.99|£149\.99|£7\.99|£59\.99|£49\.99|£9\.99 a month|£79\.99|£19\.99 a month|£179\.99|£359\.99|£719\.99|\b7 day free trial\b|\bDALI (Professional|Premium|Signature)\b|\b5% of each deposit\b/, msg: "Retired price. DALI sells one package, the DALI Membership, with a 3 Day Free Trial: 5.99 a week, 11.99 a month or 99.99 a year." },
+  { id: "retired-pricing", re: /£12\.99|£16\.99|£149\.99|£7\.99|£59\.99|£49\.99|£9\.99 a month|£79\.99|£19\.99 a month|£179\.99|£359\.99|£719\.99|\b7 day free trial\b|\bDALI (Professional|Premium|Signature)\b|\b5% of each deposit\b/, msg: "Retired price. DALI sells one package, the DALI Membership, with a 3 Day Free Trial: 4.99 a week, 11.99 a month or 99.99 a year." },
   { id: "store-claim", re: /\b(download (it )?on the App Store|available (now )?on the App Store|get it on Google Play|available (now )?on Google Play|now on the App Store|now on Google Play)\b/i, msg: "App Store or Google Play availability claim." },
   { id: "company-claim", re: /\b(Ltd|Limited|company (number|no\.?)|registered in England)\b/, msg: "Company status claim. The Ltd is not incorporated yet; add to ALLOW only once it is." }
 ];
