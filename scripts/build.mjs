@@ -352,10 +352,10 @@ function phoneMock() {
 
 /* ---------- DALI PAY legacy sections, ported from the previous homepage ---------- */
 function feeTable() {
-  // Flat plans (owner, 14 Dec 2026): each product has a 3 Day Free Trial, then weekly, monthly or yearly. Source: assets/dali-pricing.json.
+  // One package (owner, 15 Dec 2026): the DALI Membership has a 3 Day Free Trial, then weekly, monthly or yearly. Source: assets/dali-pricing.json.
   const P = JSON.parse(readFileSync(join(root, "assets/dali-pricing.json"), "utf8"));
   const g = (p) => "£" + (p / 100).toFixed(2);
-  const rows = [{ name: "DALI SuperChat (With DALI Connect)", pence: P.superchatPence }, { name: "DALI PAY, BOOK, INVOICE And INTEL", pence: P.tierPence }, { name: P.suiteName, pence: P.suitePence }]
+  const rows = [{ name: P.suiteName + " (PAY, BOOK, INVOICE, INTEL And SuperChat)", pence: P.suitePence }]
     .map((t) => `<tr><td>${esc(t.name)}</td><td class="num">${g(t.pence.week)}</td><td class="num">${g(t.pence.month)}</td><td class="num">${g(t.pence.year)}</td></tr>`)
     .join("");
   return `<div class="table-wrap"><table class="fee-table">
@@ -374,7 +374,7 @@ const PAY_SECTIONS = {
             <li>${icons.check}No compulsory paid subscription to register.</li>
             <li>${icons.check}Free access to the public demo. No real money moves in the demo.</li>
             <li>${icons.check}Personal requests are a free test feature. No real money moves.</li>
-            <li>${icons.check}Business invoicing has no DALI fee on payments, with a 3 Day Free Trial, then starting from £4.99 a week.</li>
+            <li>${icons.check}Business invoicing has no DALI fee on payments, and comes with the DALI Membership: a 3 Day Free Trial, then £5.99 a week.</li>
           </ul>
           <div class="actions">${button({ label: "Sign Up Free", href: "https://pay.dali-ai.co.uk/register" })}${button({ label: DEMO_LABEL, href: DEMO_URL, kind: "secondary" })}</div>
         </div>
@@ -408,7 +408,7 @@ const PAY_SECTIONS = {
   fees: () => `
     <section class="section" id="fees" aria-labelledby="fees-h">
       <div class="wrap split">
-        ${sectionHead("Pricing", "3 Day Free Trial, then starting from £4.99 a week, with no DALI fee on payments", "Personal requests are free. DALI takes no fee from your payments on any plan. You pay Stripe's own card fee, from 1.5% plus 20p for a standard UK card, and a plan after your 3 Day Free Trial, starting from £4.99 a week, £12.99 a month or £99.99 a year. The DALI Membership covers all five products.", "fees-h")}
+        ${sectionHead("Pricing", "Included in the DALI Membership, with no DALI fee on payments", "Personal requests are free. DALI takes no fee from your payments on any plan. You pay Stripe's own card fee, from 1.5% plus 20p for a standard UK card, and the DALI Membership after your 3 Day Free Trial: £5.99 a week, £11.99 a month or £99.99 a year. It includes DALI PAY, BOOK, INVOICE, INTEL and SuperChat.", "fees-h")}
         <div class="card">${feeTable()}
           <p class="fine">Paid checkout is In Development, so nobody is charged yet. DALI AI Systems is not VAT registered, so no VAT is added. Business plans are not available in the iPhone app.</p>
           ${button({ label: "Open The Cost Calculator", href: "https://pay.dali-ai.co.uk/pricing", kind: "secondary" })}
@@ -608,7 +608,7 @@ function pricingPage() {
     </section>
     <section class="section" id="dali-pay" aria-labelledby="dp-h">
       <div class="wrap split">
-        ${sectionHead("DALI PAY", "3 Day Free Trial, then starting from £4.99 a week, with no DALI fee on payments", "Personal requests are free. DALI takes no fee from your payments on any plan. You pay Stripe's own card fee, from 1.5% plus 20p for a standard UK card, and a plan after your 3 Day Free Trial, starting from £4.99 a week, £12.99 a month or £99.99 a year. The DALI Membership covers all five products.", "dp-h")}
+        ${sectionHead("DALI PAY", "Included in the DALI Membership, with no DALI fee on payments", "Personal requests are free. DALI takes no fee from your payments on any plan. You pay Stripe's own card fee, from 1.5% plus 20p for a standard UK card, and the DALI Membership after your 3 Day Free Trial: £5.99 a week, £11.99 a month or £99.99 a year. It includes DALI PAY, BOOK, INVOICE, INTEL and SuperChat.", "dp-h")}
         <div class="card">${feeTable()}
           <p class="fine">Paid checkout is In Development, so nobody is charged yet. DALI AI Systems is not VAT registered, so no VAT is added.</p>
           ${button({ label: "Open The Cost Calculator", href: "https://pay.dali-ai.co.uk/pricing", kind: "secondary" })}
