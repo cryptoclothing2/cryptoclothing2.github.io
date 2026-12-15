@@ -1,10 +1,10 @@
 {
-  "_note": "DALI Membership prices, in pence, and the fair use allowances. Owner decision 15 Dec 2026 (t377u): one package only. Mirrors packages/shared/src/dali-plans.ts in the PAY repo, which is the source of truth. Savings and per-day figures are worked out in scripts/pricing-lib.mjs, never typed by hand. standalonePence is each product's own price per week (owner, 15 Dec 2026, t379u); the total, per-day figures and saving are worked out in pricing-lib.mjs.",
+  "_note": "DALI Membership prices, in pence, and the fair use allowances. Owner decision 15 Dec 2026 (t377u, weekly price changed to 499 in t390u and t391u): one package only. Mirrors packages/shared/src/dali-plans.ts in the PAY repo, which is the source of truth. Savings and per-day figures are worked out in scripts/pricing-lib.mjs, never typed by hand. standalonePence is each product's own price per week (owner, 15 Dec 2026, t379u); the total, per-day figures and saving are worked out in pricing-lib.mjs.",
   "version": "2026-12-15-membership",
   "trialDays": 3,
   "suiteName": "DALI Membership",
   "suitePence": {
-    "week": 599,
+    "week": 499,
     "month": 1199,
     "year": 9999
   },

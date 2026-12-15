@@ -1,0 +1,25 @@
+/* Why DALI section on the Company page. Static, no animation or blur, so it stays light on an iPhone. */
+.why-dali .lead{max-width:62ch}
+.why-names{display:grid;gap:12px;margin:0 0 18px}
+.why-names-box{padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1)}
+.why-names-h{margin:0 0 10px;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#2ee6d6}
+.why-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.why-chips li{padding:6px 12px;border-radius:999px;font-size:.88rem;color:#e9edff;background:rgba(153,69,255,.14);border:1px solid rgba(153,69,255,.38)}
+.why-price{margin:0 0 22px;padding:20px 18px;border-radius:22px;background:linear-gradient(160deg,rgba(153,69,255,.16),rgba(20,241,195,.08) 70%,rgba(5,6,11,.4));border:1px solid rgba(46,230,214,.32)}
+.why-compare{margin:0 0 14px;font-size:1.02rem;line-height:1.55}
+.why-compare strong{font-size:1.15em;color:#fff}
+.why-now{margin:0 0 10px;font-weight:600;color:#cfd6ff}
+.why-tiles{display:grid;gap:10px;margin:0 0 16px;padding:0;list-style:none}
+.why-tile{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:12px 14px;border-radius:16px;background:rgba(5,6,11,.55);border:1px solid rgba(255,255,255,.12)}
+.why-tile strong{font-size:1.5rem;color:#fff}
+.why-tile-name{flex:1 0 100%;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a9b3e8}
+.why-tile-per{font-size:.9rem;color:#cfd6ff}
+.why-tile-best{border-color:rgba(20,241,149,.6);box-shadow:0 0 0 1px rgba(20,241,149,.25) inset}
+.why-best{font-style:normal;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:.68rem;letter-spacing:.1em;color:#06130d;background:#14f195}
+.why-trial{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0 0 10px;line-height:1.55}
+.why-p{margin:0 0 16px;line-height:1.65;max-width:68ch}
+.why-h3{margin:26px 0 12px;font-size:1.15rem}
+.why-adv{display:grid;gap:10px;margin:0 0 22px;padding:0;list-style:none}
+.why-adv li{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:13px 15px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1);line-height:1.5}
+.why-foot{max-width:68ch}
+@media (min-width:760px){.why-names{grid-template-columns:1fr 1fr}.why-tiles{grid-template-columns:repeat(3,1fr)}.why-adv li{flex-direction:row;align-items:center;justify-content:space-between;gap:16px}.why-price{padding:26px 28px}}

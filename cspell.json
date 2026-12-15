@@ -36,7 +36,11 @@
     "Stripe",
     "cryptoasset",
     "cryptoassets",
-    "Solana"
+    "Solana",
+    "Revolut",
+    "ChatGPT",
+    "Poe",
+    "Claude"
   ],
   "import": [
     "@cspell/dict-en-gb/cspell-ext.json"

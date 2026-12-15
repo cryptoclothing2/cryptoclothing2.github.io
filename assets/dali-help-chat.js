@@ -23,12 +23,12 @@
   var ANSWERS = {
     membership: {
       chip: "What Is DALI Membership?",
-      html: "<p>The <b>DALI Membership</b> is one plan that includes DALI PAY, DALI BOOK, DALI INVOICE, DALI INTEL and DALI SuperChat, with one sign in through DALI ID.</p><p>It costs £5.99 a week, £11.99 a month or £99.99 a year, and each plan comes with a 3 Day Free Trial.</p>",
+      html: "<p>The <b>DALI Membership</b> is one plan that includes DALI PAY, DALI BOOK, DALI INVOICE, DALI INTEL and DALI SuperChat, with one sign in through DALI ID.</p><p>It costs £4.99 a week, £11.99 a month or £99.99 a year, and each plan comes with a 3 Day Free Trial.</p>",
       link: { href: "/pricing/", label: "See The Membership" }
     },
     prices: {
       chip: "Prices",
-      html: "<p><b>DALI Membership:</b> £5.99 a week, £11.99 a month or £99.99 a year, each with a 3 Day Free Trial.</p><p><b>On Their Own:</b></p><ul><li>DALI PAY: £3.99 a week</li><li>DALI BOOK: £3.99 a week</li><li>DALI INVOICE: £3.99 a week</li><li>DALI INTEL: £3.99 a week</li><li>SuperChat in the Community Hub: £2.99 a week</li></ul><p>The DALI Community Hub is free.</p>",
+      html: "<p><b>DALI Membership:</b> £4.99 a week, £11.99 a month or £99.99 a year, each with a 3 Day Free Trial.</p><p><b>On Their Own:</b></p><ul><li>DALI PAY: £3.99 a week</li><li>DALI BOOK: £3.99 a week</li><li>DALI INVOICE: £3.99 a week</li><li>DALI INTEL: £3.99 a week</li><li>SuperChat in the Community Hub: £2.99 a week</li></ul><p>The DALI Community Hub is free.</p>",
       link: { href: "/pricing/", label: "See Pricing" }
     },
     trial: {
