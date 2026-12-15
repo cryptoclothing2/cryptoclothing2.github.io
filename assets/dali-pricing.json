@@ -1,5 +1,5 @@
 {
-  "_note": "DALI Membership prices, in pence, and the fair use allowances. Owner decision 15 Dec 2026 (t377u): one package only. Mirrors packages/shared/src/dali-plans.ts in the PAY repo, which is the source of truth. Savings and per-day figures are worked out in scripts/pricing-lib.mjs, never typed by hand.",
+  "_note": "DALI Membership prices, in pence, and the fair use allowances. Owner decision 15 Dec 2026 (t377u): one package only. Mirrors packages/shared/src/dali-plans.ts in the PAY repo, which is the source of truth. Savings and per-day figures are worked out in scripts/pricing-lib.mjs, never typed by hand. standalonePence is each product's own price per week (owner, 15 Dec 2026, t379u); the total, per-day figures and saving are worked out in pricing-lib.mjs.",
   "version": "2026-12-15-membership",
   "trialDays": 3,
   "suiteName": "DALI Membership",
@@ -28,7 +28,8 @@
         "Payment Requests And Receipts",
         "Your Full Ledger And Records",
         "No DALI Fee On Payments"
-      ]
+      ],
+      "standalonePence": 399
     },
     {
       "key": "book",
@@ -40,7 +41,8 @@
         "60 Business Bookings A Month",
         "25 Personal Bookings A Month",
         "Deposits, Reminders And Your Own Booking Page"
-      ]
+      ],
+      "standalonePence": 399
     },
     {
       "key": "invoice",
@@ -52,7 +54,8 @@
         "A Branded Invoice With Each Booking",
         "All Premium Designs",
         "Your Own Colours And Footer"
-      ]
+      ],
+      "standalonePence": 399
     },
     {
       "key": "intel",
@@ -64,7 +67,8 @@
         "5 Competitor Pages Tracked",
         "Pages Checked Once A Day",
         "10 AI Reports A Month"
-      ]
+      ],
+      "standalonePence": 399
     },
     {
       "key": "connect",
@@ -76,7 +80,8 @@
         "All The Community Rooms",
         "SuperChat Extras",
         "Priority Chats And Quiet Hours"
-      ]
+      ],
+      "standalonePence": 299
     }
   ]
 }

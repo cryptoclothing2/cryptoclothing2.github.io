@@ -1,0 +1,95 @@
+/* DALI Help Chat widget (preview). Shared by all pages, loaded by assets/dali-help-chat.js after the page is idle. */
+.dhc-root{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:1200;font-family:inherit;color:#eef1ff;font-size:15px;line-height:1.45}
+.dhc-root *{box-sizing:border-box}
+.dhc-root [hidden]{display:none!important}
+
+/* Launcher: a small round orb, never a bar */
+.dhc-launch{position:relative;display:grid;place-items:center;width:60px;height:60px;margin-left:auto;padding:0;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 32% 26%,#1b1f4a 0%,#0a0c22 62%,#05060f 100%);
+  box-shadow:0 0 0 2px rgba(255,255,255,.14),0 0 0 3px rgba(0,0,0,.6),0 10px 28px -8px rgba(153,69,255,.85),0 0 26px -4px rgba(20,241,149,.55);isolation:isolate;transition:transform .18s ease}
+.dhc-launch::before{content:"";position:absolute;inset:-3px;border-radius:50%;z-index:-1;background:conic-gradient(from 0deg,#9945FF,#00C2FF,#14F195,#9945FF);animation:dhc-ring 9s linear infinite}
+.dhc-launch::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,#1c2050 0%,#0a0c22 62%,#05060f 100%);z-index:-1}
+.dhc-launch img{width:38px;height:auto;display:block;filter:drop-shadow(0 0 6px rgba(0,194,255,.55))}
+.dhc-launch:hover{transform:translateY(-2px) scale(1.04)}
+.dhc-launch:focus-visible,.dhc-root button:focus-visible,.dhc-root a:focus-visible,.dhc-root input:focus-visible{outline:3px solid #2ff3ff;outline-offset:3px}
+.dhc-launch-close{display:none}
+.dhc-root.dhc-open .dhc-launch-chat{display:none}
+.dhc-root.dhc-open .dhc-launch-close{display:block;width:24px;height:24px}
+@keyframes dhc-ring{to{transform:rotate(360deg)}}
+
+/* Greeting bubble, once per visit */
+.dhc-bubble{position:absolute;right:0;bottom:72px;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 14px;border-radius:18px 18px 6px 18px;white-space:nowrap;
+  background:linear-gradient(135deg,rgba(24,18,60,.96),rgba(8,12,34,.96));box-shadow:0 0 0 1px rgba(153,69,255,.55),0 0 0 2px rgba(0,194,255,.25),0 14px 30px -12px rgba(0,0,0,.9),0 0 24px -8px rgba(20,241,149,.5);
+  animation:dhc-pop .45s cubic-bezier(.2,.9,.3,1.3) both}
+.dhc-bubble::after{content:"";position:absolute;right:22px;bottom:-7px;width:12px;height:12px;background:rgba(8,12,34,.96);transform:rotate(45deg);border-right:1px solid rgba(0,194,255,.35);border-bottom:1px solid rgba(0,194,255,.35)}
+.dhc-bubble-open{border:0;background:none;padding:4px 2px;cursor:pointer;font:inherit;font-weight:800;font-size:14.5px;letter-spacing:.01em;color:#fff;-webkit-text-stroke:.6px #000;paint-order:stroke fill;text-shadow:0 0 10px rgba(153,69,255,.8)}
+.dhc-bubble-x{width:28px;height:28px;border-radius:50%;border:0;cursor:pointer;background:rgba(255,255,255,.08);color:#cfd6ff;font-size:18px;line-height:1;display:grid;place-items:center}
+@keyframes dhc-pop{from{opacity:0;transform:translateY(8px) scale(.92)}to{opacity:1;transform:none}}
+
+/* Panel */
+.dhc-panel{position:absolute;right:0;bottom:74px;width:min(360px,calc(100vw - 28px));max-height:min(600px,calc(100dvh - 110px));display:flex;flex-direction:column;overflow:hidden;border-radius:22px;
+  background:linear-gradient(160deg,#0d1030 0%,#080a1e 55%,#05060f 100%);
+  box-shadow:0 0 0 1px rgba(153,69,255,.5),0 0 0 2px rgba(0,194,255,.18),0 30px 60px -20px rgba(0,0,0,.95),0 0 40px -12px rgba(153,69,255,.6);
+  animation:dhc-rise .28s ease-out both}
+.dhc-panel::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,#9945FF,#00C2FF,#14F195,#9945FF);background-size:200% 100%;animation:dhc-flow 10s linear infinite}
+@keyframes dhc-rise{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes dhc-flow{to{background-position:-200% 0}}
+.dhc-head{display:flex;align-items:center;gap:10px;padding:14px 14px 12px;border-bottom:1px solid rgba(255,255,255,.08);background:radial-gradient(120% 140% at 0% 0%,rgba(153,69,255,.28),transparent 60%),radial-gradient(120% 140% at 100% 0%,rgba(20,241,149,.16),transparent 60%)}
+.dhc-avatar{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#232862,#0a0c22);box-shadow:0 0 0 1.5px rgba(0,194,255,.55),0 0 14px -2px rgba(153,69,255,.8)}
+.dhc-avatar img{width:28px;height:auto}
+.dhc-head-text{flex:1;min-width:0}
+.dhc-title{margin:0;font-size:16px;font-weight:800;color:#fff;letter-spacing:.01em}
+.dhc-sub{margin:0;font-size:12.5px;color:#aeb7e6}
+.dhc-x{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+
+.dhc-log{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 6px;display:flex;flex-direction:column;gap:10px;min-height:120px}
+.dhc-msg{max-width:92%;padding:10px 12px;border-radius:16px;font-size:14.5px}
+.dhc-msg p{margin:0 0 6px}
+.dhc-msg p:last-child{margin-bottom:0}
+.dhc-bot{align-self:flex-start;background:linear-gradient(150deg,rgba(30,26,76,.92),rgba(14,18,46,.92));box-shadow:inset 0 0 0 1px rgba(153,69,255,.38);border-bottom-left-radius:6px;color:#e9ecff}
+.dhc-user{align-self:flex-end;background:linear-gradient(135deg,rgba(0,194,255,.22),rgba(20,241,149,.16));box-shadow:inset 0 0 0 1px rgba(0,194,255,.45);border-bottom-right-radius:6px;color:#fff;overflow-wrap:anywhere}
+.dhc-msg ul{margin:4px 0 6px;padding-left:18px}
+.dhc-msg li{margin:2px 0}
+.dhc-link{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px;text-decoration:none;position:relative;overflow:hidden;
+  color:#fff;-webkit-text-stroke:.7px #000;paint-order:stroke fill;
+  background:linear-gradient(100deg,#9945FF,#5a6bff,#00C2FF,#14F195,#9945FF);background-size:300% 100%;animation:dhc-btn 12s linear infinite;
+  box-shadow:0 0 0 1px rgba(255,255,255,.35),0 6px 18px -6px rgba(153,69,255,.8),0 0 22px -8px rgba(20,241,149,.6)}
+@keyframes dhc-btn{to{background-position:-300% 0}}
+
+.dhc-chips{display:flex;flex-wrap:wrap;gap:7px;padding:8px 14px 10px}
+.dhc-chip{border:1px solid rgba(0,194,255,.45);border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:#eef1ff;background:linear-gradient(135deg,rgba(153,69,255,.22),rgba(0,194,255,.12))}
+.dhc-chip:hover{border-color:#14F195;background:linear-gradient(135deg,rgba(153,69,255,.38),rgba(20,241,149,.2))}
+
+.dhc-ask{display:flex;gap:8px;padding:10px 14px 8px;border-top:1px solid rgba(255,255,255,.08)}
+.dhc-ask input{flex:1;min-width:0;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#fff;padding:10px 14px;font:inherit;font-size:16px}
+.dhc-ask input::placeholder{color:#8f99cc}
+.dhc-send{border:0;border-radius:999px;padding:0 16px;cursor:pointer;font:inherit;font-weight:800;font-size:14px;color:#fff;-webkit-text-stroke:.7px #000;paint-order:stroke fill;
+  background:linear-gradient(100deg,#9945FF,#00C2FF,#14F195,#9945FF);background-size:300% 100%;animation:dhc-btn 12s linear infinite;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 0 18px -6px rgba(20,241,149,.7)}
+.dhc-note{margin:0;padding:0 14px 12px;font-size:11.5px;color:#8f99cc;text-align:center}
+.dhc-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* DALI lettering inside the widget: the site's purple to turquoise 16s loop (8s alternate), with 3 full glass shine sweeps per loop. Self-contained, since the shine script only sees DALI words present at load. */
+@property --dhc-g{syntax:"<percentage>";inherits:false;initial-value:135%}
+@property --dhc-c{syntax:"<percentage>";inherits:false;initial-value:0%}
+.dhc-root span.dhc-dali{position:static;width:auto;height:auto;font-weight:900;
+  background-image:linear-gradient(112deg,rgba(255,255,255,0) 41%,rgba(255,255,255,.22) 46.5%,rgba(255,255,255,.98) 50%,rgba(214,248,255,.6) 52.5%,rgba(255,255,255,0) 58.5%),linear-gradient(100deg,#a78bfa 0%,#7c5cff 22%,#22d3ee 48%,#34f5c5 62%,#f472b6 82%,#fbbf24 100%);
+  background-size:300% 100%,200% 100%;background-repeat:no-repeat,repeat;background-position:var(--dhc-g) 0,var(--dhc-c) 50%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  animation:dhc-dali-colour 8s ease-in-out infinite alternate,dhc-dali-shine 16s linear infinite}
+@keyframes dhc-dali-colour{from{--dhc-c:0%}to{--dhc-c:100%}}
+/* Three sweeps per 16s loop, each travelling fully from 135% to -35%; the reset happens while the glint is off the word. */
+@keyframes dhc-dali-shine{
+  0%{--dhc-g:135%}14%{--dhc-g:-35%}
+  14.01%,33%{--dhc-g:135%}47%{--dhc-g:-35%}
+  47.01%,66%{--dhc-g:135%}80%{--dhc-g:-35%}
+  80.01%,100%{--dhc-g:135%}}
+
+@media (max-width:420px){
+  .dhc-panel{max-height:calc(100dvh - 100px)}
+  .dhc-launch{width:56px;height:56px}
+  .dhc-launch img{width:35px}
+}
+@media (prefers-reduced-motion:reduce){
+  .dhc-root *,.dhc-root *::before,.dhc-root *::after{animation:none!important;transition:none!important}
+  .dhc-root span.dhc-dali{--dhc-g:135%;background-position-x:135%,0%}
+}
+@media print{.dhc-root{display:none}}

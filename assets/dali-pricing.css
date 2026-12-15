@@ -297,3 +297,76 @@ transform:translate3d(0,0,0);animation:dali-btn-flow 14s linear infinite}
   .tiers.tiers-included > li { grid-column: span 2; }
   .tiers.tiers-included > li:nth-child(4), .tiers.tiers-included > li:nth-child(5) { grid-column: span 3; }
 }
+
+/* Newcomer offer (owner, 15 Dec 2026): what each product costs on its own, then the Membership as the hook, shown big as a daily rate. Static layout, one soft glow, light enough for an iPhone. */
+.offer-card { position: relative; isolation: isolate; overflow: hidden; max-width: 640px; margin-inline: auto; padding: 26px 20px 22px; border-radius: 28px; background: linear-gradient(165deg, rgba(26, 18, 64, 0.92), rgba(7, 12, 30, 0.96) 55%, rgba(6, 28, 36, 0.92)); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(155, 92, 255, 0.28), 0 0 60px -14px rgba(46, 230, 214, 0.45); }
+.offer-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; z-index: 2; background: linear-gradient(90deg, #9945ff, #00c2ff 50%, #14f195); }
+.offer-glow { position: absolute; z-index: -1; left: 50%; bottom: -120px; width: 120%; height: 360px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(20, 241, 149, 0.28), rgba(153, 69, 255, 0.22) 55%, transparent 75%); opacity: 0.8; animation: offer-glow 6s ease-in-out infinite; pointer-events: none; }
+@keyframes offer-glow { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.95; } }
+.offer-badge { display: inline-block; margin: 0 0 12px; padding: 5px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #05060b; background: linear-gradient(100deg, #43f5ae, #2ee6d6); box-shadow: 0 0 22px -4px rgba(67, 245, 174, 0.8); }
+.offer-card h2 { margin: 0 0 10px; font-size: clamp(1.75rem, 7.4vw, 2.5rem); line-height: 1.12; text-align: left; }
+.offer-lead { margin: 0 0 20px; color: var(--dds-soft, #c4cbe6); font-size: 1rem; line-height: 1.5; }
+.offer-kicker { margin: 18px 0 8px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dds-lavender, #b9a8ff); }
+.offer-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.offer-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.09); }
+.offer-name { font-weight: 800; font-size: 0.98rem; min-width: 0; }
+.offer-prices { display: grid; justify-items: end; gap: 1px; text-align: right; flex: none; }
+.offer-was, .offer-total-nums s { color: #ff9bb3; font-weight: 700; text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: rgba(255, 90, 130, 0.9); }
+.offer-day { font-size: 0.8rem; font-weight: 700; color: var(--dds-turquoise, #2ee6d6); }
+.offer-total { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0 0; padding: 12px 14px; border-radius: 16px; border: 1px dashed rgba(255, 155, 179, 0.55); }
+.offer-total-label { font-weight: 800; font-size: 0.92rem; }
+.offer-total-nums { display: grid; justify-items: end; }
+.offer-total-nums s { font-size: 1.25rem; }
+.offer-total-nums em { font-style: normal; font-size: 0.8rem; font-weight: 700; color: #ff9bb3; }
+.offer-hook { position: relative; margin-top: 22px; padding: 26px 16px 20px; text-align: center; border-radius: 24px; background: linear-gradient(180deg, rgba(67, 245, 174, 0.14), rgba(155, 92, 255, 0.18)); border: 1px solid rgba(67, 245, 174, 0.55); box-shadow: 0 0 40px -10px rgba(67, 245, 174, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+.offer-sticker { position: absolute; top: -18px; right: -6px; display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; transform: rotate(10deg); background: linear-gradient(135deg, #ffdf6b, #ff9d3d); color: #1b0f00; box-shadow: 0 8px 22px -6px rgba(255, 157, 61, 0.8); line-height: 1; }
+.offer-sticker b { font-size: 1.35rem; font-weight: 900; margin-top: 8px; }
+.offer-sticker i { font-style: normal; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-top: -14px; }
+.offer-now { margin: 0 0 4px; padding-right: 54px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #bff8e3; text-align: left; }
+.offer-big { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: 6px 0 0; line-height: 1; }
+.offer-big strong { font-size: clamp(4.4rem, 24vw, 6.4rem); font-weight: 900; letter-spacing: -0.04em; background: linear-gradient(100deg, #ffffff 0%, #9ff5d8 45%, #2ee6d6 70%, #b9a8ff 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: drop-shadow(0 0 18px rgba(46, 230, 214, 0.45)); }
+.offer-just, .offer-adday { font-size: 1.15rem; font-weight: 800; color: #ffffff; }
+.offer-week { margin: 8px 0 12px; font-size: 1rem; color: var(--dds-soft, #c4cbe6); }
+.offer-week strong { color: #ffffff; font-size: 1.1rem; }
+.offer-save { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 12px; }
+.offer-save span { padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 800; color: #39ff88; background: rgba(57, 255, 136, 0.1); border: 1px solid rgba(57, 255, 136, 0.5); }
+.offer-trial { margin: 0 0 14px; }
+.offer-cta { min-height: 56px; font-size: 1.08rem; }
+.offer-fine { margin: 10px 0 0; font-size: 0.82rem; color: var(--dds-muted, #8a93b8); }
+.offer-plans { margin-top: 6px; }
+.offer-plans .plan-rows { margin-top: 0; }
+@media (min-width: 640px) { .offer-card { padding: 34px 32px 28px; } .offer-hook { padding: 30px 28px 24px; } }
+@media (prefers-reduced-motion: reduce) { .offer-glow { animation: none; opacity: 0.7; } }
+
+.offer-big { flex-wrap: nowrap; white-space: nowrap; gap: 6px; }
+.offer-big strong { font-size: clamp(3.9rem, 19vw, 5.6rem); padding: 0 0.08em 0.06em 0; }
+.offer-just, .offer-adday { flex: none; }
+.offer-total-nums s, .offer-was { white-space: nowrap; }
+.offer-cta { white-space: nowrap; font-size: 1rem; padding-inline: 14px; gap: 8px; }
+
+/* Plan options with the big per-day figure (owner, 15 Dec 2026, t380u). Static, stacked on phones, three across on wide screens. */
+.offer-billed { margin: -6px 0 12px; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #bff8e3; }
+.op-grid { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.op-box { position: relative; padding: 18px 14px 16px; text-align: center; border-radius: 22px; background: linear-gradient(180deg, rgba(67, 245, 174, 0.1), rgba(155, 92, 255, 0.14)); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16); }
+.op-year { border-color: rgba(67, 245, 174, 0.55); box-shadow: 0 0 34px -12px rgba(67, 245, 174, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+.op-name { margin: 0 0 6px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #bff8e3; }
+.op-big { display: flex; align-items: baseline; justify-content: center; gap: 6px; margin: 0; line-height: 1; white-space: nowrap; }
+.op-big strong { font-size: clamp(3.4rem, 17vw, 4.4rem); font-weight: 900; letter-spacing: -0.04em; padding: 0 0.08em 0.06em 0; background: linear-gradient(100deg, #ffffff 0%, #9ff5d8 45%, #2ee6d6 70%, #b9a8ff 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+.op-just, .op-adday { flex: none; font-size: 1.05rem; font-weight: 800; color: #ffffff; }
+.op-price { margin: 8px 0 4px; font-size: 1rem; color: var(--dds-soft, #c4cbe6); }
+.op-price strong { color: #ffffff; font-size: 1.1rem; }
+.op-billed { margin: 0 0 10px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dds-lavender, #b9a8ff); }
+.op-trial { margin: 0 0 12px; }
+.op-cta { min-height: 50px; white-space: nowrap; }
+@media (min-width: 900px) { .offer-card { max-width: 900px; } .op-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .op-big strong { font-size: 3.6rem; } }
+
+/* Plan savings against buying separately (owner, 15 Dec 2026, t381u). */
+.op-sep { margin: 4px 0 2px; font-size: 0.84rem; color: var(--dds-muted, #8a93b8); }
+.op-sep-label { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.op-sep s { color: #ff9bb3; font-weight: 700; text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: rgba(255, 90, 130, 0.9); white-space: nowrap; }
+.op-deal { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0 10px; }
+.op-off { padding: 5px 14px; border-radius: 999px; font-size: 0.92rem; font-weight: 900; letter-spacing: 0.02em; color: #1b0f00; background: linear-gradient(135deg, #ffdf6b, #ff9d3d); box-shadow: 0 6px 18px -6px rgba(255, 157, 61, 0.8); }
+.op-save { padding: 5px 12px; border-radius: 999px; font-size: 0.86rem; font-weight: 800; color: #39ff88; background: rgba(57, 255, 136, 0.1); border: 1px solid rgba(57, 255, 136, 0.5); }
+
+/* SuperChat is part of the Community Hub (owner, 15 Dec 2026, t382u). */
+.offer-name small.offer-where { display: block; margin-top: 2px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; color: var(--dds-lavender, #b9a8ff); }
