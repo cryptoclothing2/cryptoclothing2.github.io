@@ -77,4 +77,6 @@
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
     reveals.forEach(function (el) { io.observe(el); });
   }
+  /* iPhone: lets buttons show their pressed state on touch (no animation loop). */
+  document.addEventListener("touchstart", function () {}, { passive: true });
 })();
