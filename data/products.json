@@ -89,7 +89,7 @@
         "tiers": [
           {
             "name": "Weekly",
-            "price": "£4.99",
+            "price": "£5.99",
             "period": "a week",
             "fee": "No DALI fee on payments",
             "body": "3 Day Free Trial first. Cancel whenever you like.",
@@ -105,7 +105,7 @@
           },
           {
             "name": "Monthly",
-            "price": "£11.99",
+            "price": "£13.99",
             "period": "a month",
             "fee": "No DALI fee on payments",
             "body": "3 Day Free Trial first. Cancel whenever you like.",
@@ -186,9 +186,9 @@
       "ecosystem": true,
       "tagline": "Message. Authorise. Paid.",
       "summary": "Payment requests you can share in a chat, professional invoices and a LiveTrack view of each payment. Installs from the web on phones and computers.",
-      "metaDescription": "DALI PAY: shareable payment requests, professional invoicing and LiveTrack. Create a free account, install from the web or try the public demo.",
+      "metaDescription": "DALI PAY: shareable payment requests, professional invoicing and LiveTrack. Start your free trial, install from the web or try the public demo.",
       "intro": [
-        "DALI PAY brings shareable payment requests, professional invoicing and clear payment tracking together. Create a free account, try the public demo or install the web app on your phone.",
+        "DALI PAY brings shareable payment requests, professional invoicing and clear payment tracking together. Start your free trial, try the public demo or install the web app on your phone.",
         "DALI PAY is not a bank and does not hold customer funds. Payments are handled by regulated payment providers."
       ],
       "notice": "Personal requests are a free test feature and no real money moves. Business invoicing is in Early Access. The developer API is Available After Approval.",

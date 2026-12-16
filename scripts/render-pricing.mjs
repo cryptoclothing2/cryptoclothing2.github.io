@@ -17,7 +17,7 @@ const rows = (pence) =>
   '<ul class="plan-rows">' +
   INTERVALS.map((i) => '<li class="plan-row' + (i === "year" ? " plan-row-best" : "") + '"><span class="plan-row-name">' + WORDS[i].name + (i === "year" ? ' <em class="best-value">Best Value</em>' : "") + '</span><span class="plan-row-price"><strong class="num">' + pounds(pence[i]) + "</strong> " + WORDS[i].per + "</span><span class=\"per-day-pill\">" + perDayLabel(pence[i], i) + "</span></li>").join("") +
   "</ul>" + '<p class="tier-annual plan-note plan-savings">' + savingsNote(pence) + "</p>";
-const cta = (href, label) => '<span class="pill pill-early">Available Now</span><a class="btn btn-block btn-start-free" href="' + href + '" rel="noopener"><span>' + label + "</span>" + EXT + "</a>";
+const cta = (href, label) => '<span class="pill badge-live-now">LIVE NOW</span><a class="btn btn-block btn-start-free" href="' + href + '" rel="noopener"><span>' + label + "</span>" + EXT + "</a>";
 const allowList = (p) => '<ul class="plan-rows plan-rows-hub plan-allow">' + p.allowances.map((a) => '<li class="plan-row"><span class="plan-row-name">' + a + "</span></li>").join("") + "</ul>";
 
 const HUB_FEATURES = [
@@ -30,7 +30,7 @@ function communityCard() {
   return '<li class="card tier plan-card" id="plan-community" data-plan="community"><h3>' + d(c.name) + '</h3><p class="tier-trial"><span class="pill pill-trial">Free</span></p><p>' + c.summary + '</p>' +
     '<ul class="plan-rows plan-rows-hub">' + HUB_FEATURES.map((f) => '<li class="plan-row"><span class="plan-row-name">' + f[0] + '</span><span class="plan-row-note">' + f[1] + '</span></li>').join("") + '</ul>' +
     '<p class="tier-price"><span class="num">Free</span> <span>No Card Needed</span></p>' +
-    '<span class="pill pill-early">In Development</span>' +
+    '<span class="pill badge-live-now">LIVE NOW</span>' +
     '<a class="btn btn-block btn-start-free" href="' + j.community.href + '"><span>Visit The Community Hub</span>' + EXT + '</a></li>';
 }
 function suiteCard() {
@@ -57,7 +57,7 @@ function showSlide(x, i) {
       ? x.allow.map((a) => '<li class="sc-tile sc-tile-allow"><span class="sc-tile-name">' + a + "</span></li>").join("")
       : INTERVALS.map((iv) => '<li class="sc-tile' + (iv === "year" ? " sc-tile-best" : "") + '"><span class="sc-tile-name">' + WORDS[iv].name + (iv === "year" ? ' <em class="best-value">Best Value</em>' : "") + '</span><span class="sc-tile-price"><strong class="num">' + pounds(x.pence[iv]) + "</strong> " + WORDS[iv].per + "</span></li>").join("");
   const price = x.free
-    ? '<p class="sc-price"><strong class="num">Free</strong><span class="sc-per">No Card Needed</span></p><p class="sc-pills"><span class="pill pill-trial">In Development</span></p>'
+    ? '<p class="sc-price"><strong class="num">Free</strong><span class="sc-per">No Card Needed</span></p><p class="sc-pills"><span class="pill pill-trial badge-live-now">LIVE NOW</span></p>'
     : x.allow
       ? '<p class="sc-price sc-price-in"><span class="from-label">Included From</span><strong class="num">' + pounds(P.week) + '</strong><span class="sc-per">a week</span></p><p class="sc-pills"><span class="per-day-pill">' + perDayLabel(P.week, "week") + '</span><span class="pill pill-trial">' + TRIAL + "</span></p>"
       : '<p class="sc-price"><strong class="num">' + pounds(x.pence.week) + '</strong><span class="sc-per">a week</span></p><p class="sc-pills"><span class="per-day-pill">' + perDayLabel(x.pence.week, "week") + '</span><span class="pill pill-trial">' + TRIAL + "</span></p>";
@@ -75,11 +75,11 @@ const showcase = '<section class="section section-tight showcase" id="showcase" 
 
 // Newcomer offer (owner, 15 Dec 2026): what each product costs on its own, the total, then the Membership as the hook, shown big as a daily rate. Static markup, no checkout: the button goes to DALI PAY.
 function offerSection() {
-  const list = standalone.map((x) => '<li class="offer-item"><span class="offer-name">' + d(x.name) + (x.key === "connect" ? '<small class="offer-where">In The Community Hub</small>' : "") + '</span><span class="offer-prices"><span class="sr-only">On its own, </span><s class="offer-was">' + pounds(x.week) + ' a week</s><span class="offer-day">' + x.day + 'p a day</span></span></li>').join("");
+  const list = standalone.map((x) => '<li class="offer-item"><span class="offer-name">' + d(x.name) + (x.key === "connect" ? '<small class="offer-where">In The Community Hub</small>' : "") + '</span><a class="text-link offer-link" href="' + "/products/dali-" + x.key + "/" + (x.key === "pay" ? "#fees" : "#plans") + '">See Pricing</a></li>').join("");
   return '    <section class="section section-tight offer" id="membership" aria-labelledby="offer-h">\n      <div class="wrap">\n        <div class="offer-card">\n          <div class="offer-glow" aria-hidden="true"></div>\n' +
     '          <p class="offer-badge">Newcomer Offer</p>\n' +
     '          <h2 id="offer-h">All Of ' + D + ' For Just ' + offer.memberDay + 'p A Day</h2>\n' +
-    '          <p class="offer-lead">Bought separately, the five products come to ' + pounds(offer.total) + ' a week. Newcomers get all of them in the ' + D + ' Membership.</p>\n' +
+    '          <p class="offer-lead">Bought on their own, they come to ' + pounds(offer.total) + ' a week. Newcomers get all of them in the ' + D + ' Membership.</p>\n' +
     '          <p class="offer-kicker">On Their Own</p>\n          <ul class="offer-list">' + list + '</ul>\n' +
     '          <p class="offer-total"><span class="offer-total-label">If Bought Separately</span><span class="offer-total-nums"><s>' + pounds(offer.total) + ' a week</s><em>' + offer.totalDay.toString().replace(/^(\d)(\d\d)$/, "£$1.$2") + ' a day</em></span></p>\n' +
     '          <div class="offer-hook" id="plan-suite">\n            <span class="offer-sticker" aria-hidden="true"><b>' + offer.savePercent + '%</b><i>Off</i></span>\n' +
@@ -110,7 +110,23 @@ function planBoxes() {
 }
 const FEES = D + " takes no fee from your payments. Card processing is separate: you pay Stripe's own card fee, from 1.5% plus 20p for a standard UK card, and it is never part of these plan prices.";
 
-const pricingMain = '<main id="main">\n\n    <section class="hero hero-product" aria-labelledby="hero-h">\n      <div class="hero-glow" aria-hidden="true"></div>\n      <div class="wrap">\n        <p class="eyebrow">Pricing</p>\n        <h1 id="hero-h">One Membership. All Of ' + D + ".</h1>\n        <p class=\"lead\">" + D + " is sold as one package, the " + D + " Membership, with a " + TRIAL + ". It includes " + j.products.map((p) => D + " " + p.name.replace("DALI ", "")).join(", ").replace(/, ([^,]*)$/, " and $1") + ". Choose " + pounds(P.week) + " a week, " + pounds(P.month) + " a month or " + pounds(P.year) + " a year. The " + D + " Community Hub is free. The DALI Membership is available now, with a 3 Day Free Trial, and you start it in DALI PAY. See <a href=\"/company/#why-dali\">Why DALI</a> for how we compare.</p>\n      </div>\n    </section>\n" + offerSection() + showcase +
+// Products on their own (owner prices, 16 Dec 2026 10:34): PAY, BOOK, INVOICE and INTEL at £3.99 a week, £9.99 a month or £69.99 a year; SuperChat £1.99 a week.
+function soloPrices(p) {
+  if (!p.standaloneMonthPence) return '<ul class="plan-rows plan-rows-hub"><li class="plan-row"><span class="plan-row-name">Weekly</span><span class="plan-row-note"><strong class="num">' + pounds(p.standalonePence) + '</strong> a week</span></li></ul>';
+  const w52 = p.standalonePence * 52;
+  const mPct = Math.round(((w52 / 12) - p.standaloneMonthPence) / (w52 / 12) * 100);
+  const yPct = Math.round((w52 - p.standaloneYearPence) / w52 * 100);
+  return '<ul class="plan-rows plan-rows-hub">' +
+    '<li class="plan-row"><span class="plan-row-name">Weekly</span><span class="plan-row-note"><strong class="num">' + pounds(p.standalonePence) + '</strong> a week</span></li>' +
+    '<li class="plan-row"><span class="plan-row-name">Monthly</span><span class="plan-row-note"><strong class="num">' + pounds(p.standaloneMonthPence) + '</strong> a month <em class="solo-save">Save ' + mPct + '% Against Weekly</em></span></li>' +
+    '<li class="plan-row plan-row-best"><span class="plan-row-name">Yearly <em class="best-value">Best Value</em></span><span class="plan-row-note"><strong class="num">' + pounds(p.standaloneYearPence) + '</strong> a year <em class="solo-save">Save ' + yPct + '% Against Weekly</em></span></li>' +
+    '</ul>';
+}
+function onTheirOwn() {
+  return '<ul class="tiers tiers-included solo-grid solo-links">' + j.products.map((p) => '<li class="card tier plan-card solo-card solo-link" id="solo-' + p.key + '"><h3>' + d(p.name) + (p.key === "connect" ? ' <small class="offer-where">In The Community Hub</small>' : "") + '</h3><p class="tier-trial"><span class="pill pill-trial">' + TRIAL + '</span></p><p class="fine">' + (p.standaloneMonthPence ? "Weekly, monthly or yearly, on its own." : "Weekly, on its own.") + '</p><a class="btn btn-block btn-secondary" href="' + p.page + (p.key === "pay" ? "#fees" : "#plans") + '"><span>See ' + d(p.name) + ' Pricing</span></a></li>').join("") + '</ul>';
+}
+const soloSection = sec('class="section section-tight" id="on-their-own" aria-labelledby="solo-h"', sechead("On Their Own", "solo-h", "Buy One Product On Its Own", "Prefer just one product? Each product has its own pricing page, with a " + TRIAL + ".") + "        " + onTheirOwn());
+const pricingMain = '<main id="main">\n\n    <section class="hero hero-product" aria-labelledby="hero-h">\n      <div class="hero-glow" aria-hidden="true"></div>\n      <div class="wrap">\n        <p class="eyebrow">Pricing</p>\n        <h1 id="hero-h">One Membership. All Of ' + D + ".</h1>\n        <p class=\"lead\">" + D + " is sold as one package, the " + D + " Membership, with a " + TRIAL + ". It includes " + j.products.map((p) => D + " " + p.name.replace("DALI ", "")).join(", ").replace(/, ([^,]*)$/, " and $1") + ". Choose " + pounds(P.week) + " a week, " + pounds(P.month) + " a month or " + pounds(P.year) + " a year. The " + D + " Community Hub is free. The DALI Membership is available now, with a 3 Day Free Trial, and you start it in DALI PAY. See <a href=\"/company/#why-dali\">Why DALI</a> for how we compare.</p>\n      </div>\n    </section>\n" + offerSection() + showcase + soloSection +
   sec('class="section" id="what-you-get" aria-labelledby="wyg-h"', sechead("What You Get", "wyg-h", "What You Get", "Each product has a monthly fair use allowance, shown here plainly so you know what is included.") + "        " + whatYouGet()) +
   sec('class="section section-tight" id="community" aria-labelledby="hub-h"', sechead("Always Free", "hub-h", "The " + D + " Community Hub Is Free", "No card needed, and it stays free whether or not you take the Membership.") + '        <ul class="tiers tiers-one">' + communityCard() + "</ul>") +
   sec('class="section section-tight" id="card-fees" aria-labelledby="fees-h"', sechead("Card Processing", "fees-h", "Card Fees Are Separate", FEES + " Personal payment requests are free.") + '        <div class="card tier-notes"><p class="fine">Plan prices above are what you pay ' + D + ". Stripe's card fee is taken from the card payments your customers make to you, and is shown before you take a payment. " + D + " AI Systems is not VAT registered, so no VAT is added. Business plans are not available in the iPhone app.</p>" +
@@ -120,13 +136,17 @@ const pricingMain = '<main id="main">\n\n    <section class="hero hero-product" 
 const PRICING_DESC = "The DALI Membership includes DALI PAY, BOOK, INVOICE, INTEL and SuperChat with a " + TRIAL + ", from " + pounds(P.week) + " a week, " + pounds(P.month) + " a month or " + pounds(P.year) + " a year. The DALI Community Hub is free.";
 
 const S = "<!--dali-plans:start-->", E = "<!--dali-plans:end-->";
+function soloCard(p) {
+  return '<li class="card tier plan-card solo-card" id="solo-' + p.key + '" data-plan="solo-' + p.key + '"><h3>' + d(p.name) + ' On Its Own</h3><p class="tier-trial"><span class="pill pill-trial">' + TRIAL + "</span></p>" + soloPrices(p) +
+    '<p class="fine">Or get it with the other products in the ' + d(MEM) + ".</p></li>";
+}
 function productBlock(p) {
   const extra = p.key === "pay" ? '        <p class="lead">' + FEES + " Personal requests are free.</p>\n" : "";
   const card = '<li class="card tier plan-card plan-popular" id="plan-' + p.key + '" data-plan="' + p.key + '"><h3>Included In ' + d(MEM) + '</h3><p class="tier-trial"><span class="pill pill-trial">' + TRIAL + "</span></p><p>" + d(p.name) + " comes with the " + D + " Membership, alongside " + (n - 1) + " more products. Here is what you get with " + d(p.name) + ".</p>" + allowList(p) +
-    '<p class="fine">' + pounds(P.week) + " a week, " + pounds(P.month) + " a month or " + pounds(P.year) + " a year. " + j.fairUse.line + '</p><span class="pill pill-early">Available Now</span><a class="btn btn-block btn-start-free" href="/pricing/"><span>See The ' + D + " Membership</span></a></li>";
+    '<p class="fine">' + pounds(P.week) + " a week, " + pounds(P.month) + " a month or " + pounds(P.year) + " a year. Bought on their own, they come to " + pounds(offer.total) + " a week. " + j.fairUse.line + '</p><span class="pill badge-live-now">LIVE NOW</span><a class="btn btn-block btn-start-free" href="/pricing/"><span>See The ' + D + " Membership</span></a></li>";
   return S + "\n" + sec('class="section" id="' + (p.key === "pay" ? "fees" : "plans") + '" aria-labelledby="plans-h"',
-    sechead("Pricing", "plans-h", "Included In The " + D + " Membership", "One package with a " + TRIAL + ", then " + pounds(P.week) + " a week. Weekly, monthly or yearly, and cancel whenever you like. " + (p.key === "pay" ? FEES : "Card processing, where it applies, is separate from the plan price.")) +
-    '        <ul class="tiers tiers-one">' + card + "</ul>\n        <p class=\"fine\">Allowances are monthly fair use limits. <a href=\"/pricing/\">See All Of What You Get</a>. " + D + " AI Systems is not VAT registered, so no VAT is added.</p>") + E;
+    sechead("Pricing", "plans-h", d(p.name) + " Pricing", "Buy " + d(p.name) + " on its own, or get it with the other products in the " + D + " Membership. Each comes with a " + TRIAL + ". Weekly, monthly or yearly, and cancel whenever you like. " + (p.key === "pay" ? FEES : "Card processing, where it applies, is separate from the plan price.")) +
+    '        <ul class="tiers tiers-two product-plans">' + soloCard(p) + card + "</ul>\n        <p class=\"fine\">Allowances are monthly fair use limits. <a href=\"/pricing/\">See All Of What You Get</a>. " + D + " AI Systems is not VAT registered, so no VAT is added.</p>") + E;
 }
 function inject(t, block, isPay) {
   const re = new RegExp(S.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&") + "[\\s\\S]*?" + E.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&"));
