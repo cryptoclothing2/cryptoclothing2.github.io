@@ -243,3 +243,88 @@ background:linear-gradient(160deg,rgba(26,18,64,.72),rgba(8,14,34,.82));box-shad
 .eco-fx-panel .eco-mini-cap{text-align:center}
 @media (prefers-reduced-motion:reduce){.eco-next-card .eco-coin-face{animation:none}.eco-next-card>a{transition:none}}
 
+
+/* Showcase icon tiles (16 Dec): vivid gradient tiles, glass top, glow beneath, pop and shine on hover or tap */
+.eco-icon.eco-icon,.tile-icon.tile-icon{--t1:#00c2ff;--t2:#9945ff;--tg:0,194,255;color:#fff;overflow:visible;
+  background:linear-gradient(115deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.62) 50%,rgba(255,255,255,0) 62%) 160% 0/260% 100% no-repeat,radial-gradient(circle at 28% 16%,rgba(255,255,255,.5),rgba(255,255,255,0) 46%),linear-gradient(145deg,var(--t1),var(--t2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -8px 14px -8px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.12),0 12px 24px -10px rgba(var(--tg),.85);
+  transition:transform .34s cubic-bezier(.2,.9,.25,1.35);animation:eco-tile-shine 8s ease-in-out infinite;will-change:transform}
+.eco-icon.eco-icon::before,.tile-icon.tile-icon::before{content:"";position:absolute;left:8%;right:8%;bottom:-13px;height:12px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(var(--tg),.8),rgba(var(--tg),0));opacity:.55;transition:opacity .3s ease,transform .3s ease}
+.eco-icon.eco-icon::after,.tile-icon.tile-icon::after{content:"";position:absolute;left:2px;right:2px;top:2px;height:46%;border-radius:13px 13px 40% 40%/13px 13px 12px 12px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0))}
+.eco-icon.eco-icon .ico,.tile-icon.tile-icon .ico{position:relative;z-index:1;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45));transform-origin:50% 60%}
+.accent-emerald .eco-icon.eco-icon,.accent-emerald .tile-icon.tile-icon{--t1:#14f195;--t2:#00a8ff;--tg:20,241,149}
+.accent-violet .eco-icon.eco-icon,.accent-violet .tile-icon.tile-icon{--t1:#00c2ff;--t2:#9945ff;--tg:120,110,255;animation-delay:-1.4s}
+.accent-blue .eco-icon.eco-icon,.accent-blue .tile-icon.tile-icon{--t1:#2ff3ff;--t2:#3f6bff;--tg:47,200,255;animation-delay:-2.8s}
+.accent-gold .eco-icon.eco-icon,.accent-gold .tile-icon.tile-icon{--t1:#ff7ad9;--t2:#8a3dff;--tg:255,122,217;animation-delay:-4.2s}
+.accent-id .eco-icon.eco-icon,.accent-id .tile-icon.tile-icon{--t1:#9945ff;--t2:#22e5ff;--tg:34,229,255;animation-delay:-5.6s}
+.accent-slate .eco-icon.eco-icon,.accent-slate .tile-icon.tile-icon{--t1:#c084fc;--t2:#ff7ad9;--tg:217,70,239;animation-delay:-3.5s}
+.accent-market .eco-icon.eco-icon,.accent-market .tile-icon.tile-icon{--t1:#14f195;--t2:#9945ff;--tg:20,241,149;animation-delay:-2s}
+.accent-fxmarket .eco-icon.eco-icon,.accent-fxmarket .tile-icon.tile-icon{--t1:#00c2ff;--t2:#14f195;--tg:0,194,255;animation-delay:-6.4s}
+.accent-crypto .eco-icon.eco-icon,.accent-fx .eco-icon.eco-icon,.accent-crypto .tile-icon.tile-icon,.accent-fx .tile-icon.tile-icon{background:transparent;box-shadow:none;animation:none}
+.accent-crypto .eco-icon.eco-icon::after,.accent-fx .eco-icon.eco-icon::after,.accent-crypto .tile-icon.tile-icon::after,.accent-fx .tile-icon.tile-icon::after{display:none}
+a:hover .eco-icon.eco-icon,a:focus-visible .eco-icon.eco-icon,a:active .eco-icon.eco-icon,a.is-active .eco-icon.eco-icon,.eco-next-static:hover .eco-icon.eco-icon,.eco-next-static:active .eco-icon.eco-icon,.product-card:hover .eco-icon.eco-icon,a:hover .tile-icon.tile-icon,a:focus-visible .tile-icon.tile-icon,a:active .tile-icon.tile-icon,a.is-active .tile-icon.tile-icon,.eco-next-static:hover .tile-icon.tile-icon,.eco-next-static:active .tile-icon.tile-icon,.product-card:hover .tile-icon.tile-icon{transform:translateY(-4px) scale(1.1);animation:eco-tile-shine-fast .8s ease-out both}
+.accent-crypto a:hover .eco-icon.eco-icon,.accent-fx .eco-next-static:hover .eco-icon.eco-icon,.accent-crypto a:active .eco-icon.eco-icon,.accent-fx .eco-next-static:active .eco-icon.eco-icon,.accent-crypto a:hover .tile-icon.tile-icon,.accent-fx .eco-next-static:hover .tile-icon.tile-icon,.accent-crypto a:active .tile-icon.tile-icon,.accent-fx .eco-next-static:active .tile-icon.tile-icon{animation:none}
+a:hover .eco-icon.eco-icon::before,a:focus-visible .eco-icon.eco-icon::before,a:active .eco-icon.eco-icon::before,a.is-active .eco-icon.eco-icon::before,.eco-next-static:hover .eco-icon.eco-icon::before,.product-card:hover .eco-icon.eco-icon::before,a:hover .tile-icon.tile-icon::before,a:focus-visible .tile-icon.tile-icon::before,a:active .tile-icon.tile-icon::before,a.is-active .tile-icon.tile-icon::before,.eco-next-static:hover .tile-icon.tile-icon::before,.product-card:hover .tile-icon.tile-icon::before{opacity:1;transform:scaleX(1.25)}
+a:hover .eco-icon.eco-icon .ico,a:focus-visible .eco-icon.eco-icon .ico,a:active .eco-icon.eco-icon .ico,a.is-active .eco-icon.eco-icon .ico,.eco-next-static:hover .eco-icon.eco-icon .ico,.product-card:hover .eco-icon.eco-icon .ico,a:hover .tile-icon.tile-icon .ico,a:focus-visible .tile-icon.tile-icon .ico,a:active .tile-icon.tile-icon .ico,a.is-active .tile-icon.tile-icon .ico,.eco-next-static:hover .tile-icon.tile-icon .ico,.product-card:hover .tile-icon.tile-icon .ico{animation:eco-glyph-pop .55s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes eco-tile-shine{0%,74%{background-position:160% 0,0 0,0 0}100%{background-position:-60% 0,0 0,0 0}}
+@keyframes eco-tile-shine-fast{from{background-position:160% 0,0 0,0 0}to{background-position:-60% 0,0 0,0 0}}
+@keyframes eco-glyph-pop{0%{transform:none}40%{transform:translateY(-3px) rotate(-10deg) scale(1.14)}70%{transform:translateY(0) rotate(5deg) scale(1.04)}100%{transform:translateY(-1px) rotate(-4deg) scale(1.08)}}
+
+/* Hero aurora mesh: slow drifting colour field behind the headline (transform and background-position only) */
+.w3-hero-bg{overflow:hidden}
+.w3-hero-bg::before{content:"";position:absolute;inset:-25% -35%;pointer-events:none;will-change:transform;
+  background:radial-gradient(32% 30% at 22% 28%,rgba(153,69,255,.42),rgba(153,69,255,0) 70%),radial-gradient(30% 28% at 78% 22%,rgba(0,194,255,.32),rgba(0,194,255,0) 70%),radial-gradient(26% 26% at 62% 70%,rgba(20,241,149,.2),rgba(20,241,149,0) 70%),radial-gradient(22% 22% at 34% 78%,rgba(255,122,217,.2),rgba(255,122,217,0) 70%);
+  animation:sc-mesh 26s ease-in-out infinite alternate}
+.w3-hero-bg::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.9;
+  background:linear-gradient(104deg,rgba(0,0,0,0) 30%,rgba(47,243,255,.13) 42%,rgba(153,69,255,.16) 52%,rgba(255,122,217,.1) 60%,rgba(0,0,0,0) 72%) 0 0/220% 100% no-repeat;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 55%,transparent 90%);mask-image:linear-gradient(180deg,#000 0%,#000 55%,transparent 90%);
+  animation:sc-ribbon 16s ease-in-out infinite alternate}
+@keyframes sc-mesh{0%{transform:translate3d(-3%,-2%,0) rotate(0deg) scale(1)}50%{transform:translate3d(3%,2%,0) rotate(8deg) scale(1.08)}100%{transform:translate3d(-1%,3%,0) rotate(-6deg) scale(1.03)}}
+@keyframes sc-ribbon{from{background-position:100% 0}to{background-position:0% 0}}
+
+/* Orb orbit: four mini product tiles and a comet light trail circling the DALI core */
+.eco-core-ring::before,.eco-core-ring::after{content:"";position:absolute;width:12px;height:12px;border-radius:4px;top:50%;margin-top:-6px;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.eco-core-ring::before{left:-6px;background:linear-gradient(145deg,#14f195,#00a8ff);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 12px 1px rgba(20,241,149,.75)}
+.eco-core-ring::after{right:-6px;background:linear-gradient(145deg,#ff7ad9,#8a3dff);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 12px 1px rgba(255,122,217,.7)}
+.eco-core-ring-2.eco-core-ring{background:conic-gradient(from 0deg,rgba(47,243,255,0) 0 1%,rgba(47,243,255,.75) 1.6%,rgba(153,69,255,.28) 14%,rgba(153,69,255,0) 28%,rgba(0,0,0,0) 100%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))}
+.eco-core-ring-2.eco-core-ring::before,.eco-core-ring-2.eco-core-ring::after{display:none}
+.eco-core-ring-2{animation-duration:24s}
+
+@media (prefers-reduced-motion:reduce){
+.eco-icon.eco-icon,.eco-icon.eco-icon::before,.eco-icon.eco-icon .ico,.w3-hero-bg::before,.w3-hero-bg::after,.eco-core-ring,.eco-core-ring-2,.tile-icon.tile-icon,.tile-icon.tile-icon::before,.tile-icon.tile-icon .ico{animation:none!important;transition:none!important}
+a:hover .eco-icon.eco-icon,a:active .eco-icon.eco-icon,a.is-active .eco-icon.eco-icon,.eco-next-static:hover .eco-icon.eco-icon,.product-card:hover .eco-icon.eco-icon,a:hover .tile-icon.tile-icon,a:active .tile-icon.tile-icon,a.is-active .tile-icon.tile-icon,.eco-next-static:hover .tile-icon.tile-icon,.product-card:hover .tile-icon.tile-icon{transform:none}
+}
+
+/* Colour wash around each card icon, in the icon tile's hue (static, no blur) */
+.eco-node>a,.eco-next-card>a,.eco-next-card>.eco-next-static,.product-card{--w:120,110,255;position:relative;isolation:isolate}
+.eco-node>a::before,.eco-next-card>a::before,.eco-next-card>.eco-next-static::before,.product-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(120px 100px at 50% 30px,rgba(var(--w),.34),rgba(var(--w),.1) 55%,rgba(var(--w),0) 100%),linear-gradient(180deg,rgba(var(--w),.1),rgba(var(--w),0) 70%)}
+.eco-next-card>a::before,.eco-next-card>.eco-next-static::before{background:radial-gradient(150px 110px at 50% 44px,rgba(var(--w),.32),rgba(var(--w),.08) 55%,rgba(var(--w),0) 100%),linear-gradient(180deg,rgba(var(--w),.09),rgba(var(--w),0) 70%)}
+.product-card::before{background:radial-gradient(170px 130px at 34px 34px,rgba(var(--w),.3),rgba(var(--w),.08) 55%,rgba(var(--w),0) 100%)}
+.eco-node>a,.eco-next-card>a,.eco-next-card>.eco-next-static{border-color:rgba(var(--w),.38)}
+.product-card{box-shadow:inset 0 0 0 1px rgba(var(--w),.3),0 14px 34px -20px rgba(var(--w),.6)}
+.accent-emerald{--w:20,241,149}
+.accent-violet{--w:120,110,255}
+.accent-blue{--w:47,200,255}
+.accent-gold{--w:255,122,217}
+.accent-id{--w:34,229,255}
+.accent-slate{--w:217,70,239}
+.accent-market{--w:20,241,149}
+.accent-fxmarket{--w:0,194,255}
+.accent-crypto{--w:153,69,255}
+.accent-fx{--w:255,122,217}
+.eco-node.accent-emerald>a{background:linear-gradient(165deg,rgba(10,46,36,.9),rgba(6,16,30,.9))}
+@media (prefers-reduced-motion:reduce){body .chip.badge-live-now .chip-dot,body .ah-chips small.badge-live-now::before{animation:none!important}}
+
+/* /products/ product cards use .tile-icon */
+.tile-icon.tile-icon{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:15px;overflow:visible}
+.tile-icon.tile-icon svg{position:relative;z-index:1;width:26px;height:26px;color:#fff}
+.product-card .tile-icon.tile-icon::before{bottom:-11px}
+.tile-icon.tile-icon svg{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45));transform-origin:50% 60%}
+a:hover .tile-icon.tile-icon svg,a:focus-visible .tile-icon.tile-icon svg,a:active .tile-icon.tile-icon svg{animation:eco-glyph-pop .55s cubic-bezier(.3,1.4,.5,1) both}
+.product-card::before{background:radial-gradient(190px 150px at 46px 46px,rgba(var(--w),.42),rgba(var(--w),.12) 55%,rgba(var(--w),0) 100%)!important}
+/* DPI: DALI Price Intelligence, In Development card (16 Dec 2026 preview). */
+.accent-dpi .eco-icon.eco-icon,.accent-dpi .tile-icon.tile-icon{--t1:#ffb020;--t2:#ff3d9a;--tg:255,140,60;animation-delay:-4.9s}
+.accent-dpi{--w:255,140,60}
+.dpi-static{cursor:default}

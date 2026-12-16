@@ -370,3 +370,14 @@ transform:translate3d(0,0,0);animation:dali-btn-flow 14s linear infinite}
 
 /* SuperChat is part of the Community Hub (owner, 15 Dec 2026, t382u). */
 .offer-name small.offer-where { display: block; margin-top: 2px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; color: var(--dds-lavender, #b9a8ff); }
+
+.tiers.product-plans { grid-template-columns: minmax(0, 1fr); max-width: 920px; margin-inline: auto; }
+@media (min-width: 760px) { .tiers.product-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Pricing preview, 16 Dec 2026: "On Its Own" price rows on product pages, matching the Pricing page. */
+.solo-card .plan-rows.plan-rows-hub .plan-row { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; text-align: left; justify-items: start; }
+.solo-card .plan-rows-hub .plan-row-name { font-weight: 700; }
+.solo-card .plan-rows-hub .plan-row-note { font-size: 0.84rem; line-height: 1.4; opacity: 0.8; }
+.solo-card .plan-row-name .best-value { white-space: nowrap; }
+.tiers.product-plans { grid-template-columns: minmax(0, 1fr); max-width: 920px; margin-inline: auto; }
+@media (min-width: 760px) { .tiers.product-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

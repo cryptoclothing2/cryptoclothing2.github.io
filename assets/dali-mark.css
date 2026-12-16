@@ -177,3 +177,27 @@ body .chip.badge-live .chip-dot{background:#03151a;box-shadow:none}
 body .chip.badge-dev{color:#e4d9ff;background:rgba(153,69,255,.14);border:1px dashed rgba(167,139,250,.7);box-shadow:none}
 body .chip.badge-dev .chip-dot{background:transparent;box-shadow:inset 0 0 0 1.5px #a78bfa}
 body .chip.badge-exploring{color:#cfd3e6;background:rgba(255,255,255,.05);border:1px dotted rgba(255,255,255,.35);box-shadow:none}
+/* LIVE NOW badge (owner, 16 Dec 2026): one bright neon green badge for every product that is out */
+body .badge-live-now{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-radius:999px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;
+  color:#7dffbf!important;background:linear-gradient(180deg,rgba(8,40,26,.92),rgba(4,22,16,.92))!important;
+  border:1px solid rgba(57,255,156,.85)!important;
+  box-shadow:0 0 10px rgba(20,241,149,.55),0 0 22px -4px rgba(20,241,149,.7),inset 0 0 10px rgba(20,241,149,.18)!important;
+  text-shadow:0 0 6px rgba(57,255,156,.85),0 0 14px rgba(20,241,149,.55)}
+body .chip.badge-live-now .chip-dot{background:#39ff9c!important;box-shadow:0 0 6px #39ff9c,0 0 12px rgba(57,255,156,.9)!important;animation:v2-live-pulse 2.2s ease-in-out infinite}
+body .flag.badge-live-now::before{background:#39ff9c;box-shadow:0 0 6px #39ff9c,0 0 12px rgba(57,255,156,.9)}
+body .ah-chips small.badge-live-now{padding:1px 7px;font-size:.64rem;color:#7dffbf}
+body .ah-chips small.badge-live-now::before{content:"";width:6px;height:6px;border-radius:50%;background:#39ff9c;box-shadow:0 0 6px #39ff9c,0 0 12px rgba(57,255,156,.9);animation:v2-live-pulse 2.2s ease-in-out infinite}
+@keyframes v2-live-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.78)}}
+
+
+/* In Development badge (owner, 16 Dec 2026): bright neon purple with a spanner that wiggles on hover or tap */
+body .badge-dev-neon{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-radius:999px;font-weight:800;letter-spacing:.03em;
+  color:#f0b8ff!important;background:linear-gradient(180deg,rgba(48,14,78,.92),rgba(24,8,44,.92))!important;
+  border:1px solid rgba(214,92,255,.9)!important;border-style:solid!important;
+  box-shadow:0 0 10px rgba(192,68,255,.6),0 0 24px -4px rgba(168,85,247,.75),inset 0 0 10px rgba(192,68,255,.2)!important;
+  text-shadow:0 0 6px rgba(224,120,255,.8),0 0 14px rgba(168,85,247,.55)}
+body .badge-dev-neon .chip-dot{display:none!important}
+body .badge-dev-neon .dev-spanner{flex:none;width:12px;height:12px;color:#e879ff;filter:drop-shadow(0 0 3px rgba(224,120,255,.9));transform-origin:50% 50%;transition:transform .2s ease}
+body .badge-dev-neon:hover .dev-spanner,body .badge-dev-neon:active .dev-spanner,a:hover .badge-dev-neon .dev-spanner,a:active .badge-dev-neon .dev-spanner,a:focus-visible .badge-dev-neon .dev-spanner,.card:hover .badge-dev-neon .dev-spanner,li:hover>.badge-dev-neon .dev-spanner,p:hover>.badge-dev-neon .dev-spanner,.feature:hover .badge-dev-neon .dev-spanner{animation:v3-spanner-wiggle .6s ease-in-out 1}
+@keyframes v3-spanner-wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-22deg)}55%{transform:rotate(16deg)}80%{transform:rotate(-8deg)}}
+@media (prefers-reduced-motion:reduce){body .badge-dev-neon .dev-spanner{animation:none!important;transition:none!important}}
