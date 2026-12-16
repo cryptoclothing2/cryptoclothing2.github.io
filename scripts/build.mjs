@@ -378,7 +378,7 @@ const PAY_SECTIONS = {
             <li>${icons.check}Personal requests are a free test feature. No real money moves.</li>
             <li>${icons.check}Business invoicing has no DALI fee on payments, and comes with the DALI Membership: a 3 Day Free Trial, then £4.99 a week.</li>
           </ul>
-          <div class="actions">${button({ label: "Sign Up Free", href: "https://pay.dali-ai.co.uk/register" })}${button({ label: DEMO_LABEL, href: DEMO_URL, kind: "secondary" })}</div>
+          <div class="actions">${button({ label: "Start Free Trial", href: "https://pay.dali-ai.co.uk/register" })}${button({ label: DEMO_LABEL, href: DEMO_URL, kind: "secondary" })}</div>
         </div>
       </div>
     </section>`,

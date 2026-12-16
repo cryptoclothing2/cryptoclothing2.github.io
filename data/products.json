@@ -194,7 +194,7 @@
       "notice": "Personal requests are a free test feature and no real money moves. Business invoicing is in Early Access. The developer API is Available After Approval.",
       "ctas": [
         {
-          "label": "Sign Up Free",
+          "label": "Start Free Trial",
           "href": "https://pay.dali-ai.co.uk/register",
           "kind": "primary"
         },
