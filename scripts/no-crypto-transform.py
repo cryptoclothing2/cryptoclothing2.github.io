@@ -281,3 +281,5 @@ open(css_path, "w", encoding="utf8").write(base.rstrip() + "\n" + CSS)
 w3 = open(os.path.join(ARCH, "assets/web3.css"), encoding="utf8").read().replace(".cd-wallet {", ".cd-approve {")
 open("assets/web3.css", "w", encoding="utf8").write(w3)
 print("no-crypto transform applied")
+# Hexagonal prism app symbols on the product cards (preview, 17 Dec 2026).
+subprocess.run([sys.executable, os.path.join(ROOT, 'scripts/prism-icons.py')], check=True)
