@@ -1,10 +1,7 @@
 /* Pause the coin universe when it is off screen, and describe a coin when it is chosen. */
 (function () {
-  var DEFAULT = "Coin symbols are original DALI illustrations. No prices or rates are shown. Crypto payments are not available yet.";
+  var DEFAULT = "Coin symbols are original DALI illustrations. No prices or rates are shown.";
   var INFO = {
-    BTC: { name: "Bitcoin", status: "An illustrative symbol. Crypto payments are not available yet." },
-    ETH: { name: "Ethereum", status: "An illustrative symbol. Crypto payments are not available yet." },
-    SOL: { name: "Solana", status: "An illustrative symbol. Crypto payments are not available yet." },
     GBP: { name: "British Pound", status: "An illustrative symbol. No prices or rates are shown." },
     EUR: { name: "Euro", status: "An illustrative symbol. No prices or rates are shown." },
     USD: { name: "US Dollar", status: "An illustrative symbol. No prices or rates are shown." }
@@ -95,7 +92,7 @@
   });
 })();
 
-/* Pause the Solana network scene (blockchain section) while it is off screen. */
+/* Pause the network scene while it is off screen. */
 (function () {
   function init() {
     var scene = document.querySelector("[data-chain-scene]");

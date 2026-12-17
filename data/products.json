@@ -609,14 +609,14 @@
       "icon": "coin",
       "order": 8,
       "ecosystem": false,
-      "tagline": "Multi currency and digital asset support, only through registered partners.",
-      "summary": "A future option for multi currency and digital asset payments. It stays switched off until the right registrations and approvals are in place.",
-      "metaDescription": "DALI Digital is a future option for multi currency and digital asset support through registered partners. It is disabled until approved.",
+      "tagline": "Digital business and commerce tools, in development.",
+      "summary": "Digital business and commerce tools for the way you work. DALI Digital is in development.",
+      "metaDescription": "DALI Digital is our plan for digital business and commerce tools. It is in development.",
       "intro": [
-        "Some businesses want to accept more than one currency, and some customers want to pay with digital assets. DALI Digital is our plan for that, delivered only through registered partners.",
+        "Some businesses want simple digital tools to run their work and take payments in more than one currency. DALI Digital is our plan for that.",
         "Nothing in DALI Digital is available today and it stays disabled until the necessary registrations and approvals are granted."
       ],
-      "notice": "DALI Digital is not available and is disabled until approved. DALI does not offer crypto asset services.",
+      "notice": "DALI Digital is in development and is not available yet.",
       "ctas": [
         {
           "label": "Register Your Interest",
@@ -631,8 +631,8 @@
           "availability": "future"
         },
         {
-          "title": "Digital Assets",
-          "body": "Through registered partners only, once approved.",
+          "title": "Digital Commerce Tools",
+          "body": "Tools for digital business and online commerce.",
           "availability": "future"
         }
       ],

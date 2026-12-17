@@ -36,9 +36,9 @@ function button(cta, extra = "") {
 /* ---------- layout ---------- */
 // Link preview artwork from the DALI brand kit (brand/ui-kit/og). The date in the file name makes
 // WhatsApp, iMessage and other preview caches fetch new artwork; give new artwork a new date.
-const OG_WIDE = "/assets/og/dali-ai-systems-wide-20261206b.jpg";
-const OG_SQUARE = "/assets/og/dali-ai-systems-square-20261206b.jpg";
-const OG_ALT = "The DALI contactless D logo with six illustrative currency coins in orbit. Welcome to the New Age of Money.";
+const OG_WIDE = "/assets/og/dali-ai-systems-wide-20261217.jpg";
+const OG_SQUARE = "/assets/og/dali-ai-systems-square-20261217.jpg";
+const OG_ALT = "The DALI contactless D logo with pound, dollar and euro coins in orbit. Welcome to the New Age of Money.";
 
 function head({ title, description, path, jsonld = [], extraScripts = "" }) {
   const url = site.url + path;

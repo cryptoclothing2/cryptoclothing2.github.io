@@ -199,3 +199,33 @@ a:hover .tile-icon, a:hover .eco-icon, .card:hover .tile-icon { transform: scale
   .cs-coin, .cs-glow, .cs-flow, .cs-hub-ring { animation: none !important; }
   .cs-hub-ring, .cs-pulse { display: none; }
 }
+
+/* No-crypto preview: DALI app badges added to the home hero orbit. */
+/* The removed coin note gave the hero figure its width on phones; keep the figure full width. */
+.w3-hero-visual{width:100%}
+.dali-app-badge{position:absolute;left:0;top:0;display:block;width:78px;height:78px;transform:translate(-50%,-50%);font-family:Inter,Arial,sans-serif;color:#fff;--em-a:#22e5ff;--em-b:#8b5cf6}
+.dali-app-aura{position:absolute;left:50%;top:50%;width:136px;height:136px;margin:-68px 0 0 -68px;border-radius:50%;background:radial-gradient(closest-side,var(--aura-1),var(--aura-2) 55%,transparent 78%);animation:nc-aura 4.8s ease-in-out infinite}
+.dali-app-prism{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:linear-gradient(150deg,var(--rim-1),var(--rim-2) 45%,var(--rim-3))}
+.dali-app-prism::before{content:"";position:absolute;inset:2.5px;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:linear-gradient(160deg,rgba(255,255,255,.32) 0%,rgba(255,255,255,.06) 26%,rgba(10,12,30,.84) 52%,rgba(6,8,22,.95) 100%),radial-gradient(120% 90% at 50% 110%,var(--aura-1),transparent 70%),#0a0c1e}
+.dali-app-mesh{position:absolute;inset:2.5px;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background-image:linear-gradient(30deg,rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(150deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:11px 11px}
+.dali-app-shine{position:absolute;left:16%;top:6%;width:44%;height:26%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.8),rgba(255,255,255,0));transform:rotate(-24deg);opacity:.8}
+.dali-app-prism::after{content:"";position:absolute;left:-30%;top:0;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:translateX(0) skewX(-18deg);opacity:0;animation:nc-sheen 7s ease-in-out infinite}
+.dali-app-emblem{position:relative;width:40px;height:34px;margin-top:4px;filter:drop-shadow(0 0 5px var(--em-a))}
+.dali-app-label{position:relative;display:flex;flex-direction:column;align-items:center;line-height:1.05;font-size:11px;font-weight:800;letter-spacing:.09em;color:#fff;text-shadow:0 0 8px var(--em-a),0 1px 0 rgba(0,0,0,.6)}
+.dali-app-label .dali-mark{font-size:8px;letter-spacing:.18em}
+.dali-app-badge-pay{--em-a:#22e5ff;--em-b:#8b5cf6;--rim-1:#a5f3fc;--rim-2:#22d3ee;--rim-3:#8b5cf6;--aura-1:rgba(34,229,255,.55);--aura-2:rgba(139,92,246,.32)}
+.dali-app-badge-book{--em-a:#f9a8d4;--em-b:#a855f7;--rim-1:#fbcfe8;--rim-2:#ec4899;--rim-3:#8b5cf6;--aura-1:rgba(236,72,153,.55);--aura-2:rgba(168,85,247,.32)}
+.dali-app-badge-invoice{--em-a:#fde68a;--em-b:#ec4899;--rim-1:#fef3c7;--rim-2:#f59e0b;--rim-3:#ec4899;--aura-1:rgba(251,191,36,.55);--aura-2:rgba(236,72,153,.30)}
+.dali-app-badge-intel{--em-a:#6ee7b7;--em-b:#22d3ee;--rim-1:#a7f3d0;--rim-2:#10b981;--rim-3:#22d3ee;--aura-1:rgba(16,185,129,.55);--aura-2:rgba(34,211,238,.32)}
+.dali-app-badge-book .dali-app-aura{animation-delay:-1.2s}.dali-app-badge-invoice .dali-app-aura{animation-delay:-2.4s}.dali-app-badge-intel .dali-app-aura{animation-delay:-3.6s}
+.dali-app-badge-book .dali-app-prism::after{animation-delay:-1.7s}.dali-app-badge-invoice .dali-app-prism::after{animation-delay:-3.4s}.dali-app-badge-intel .dali-app-prism::after{animation-delay:-5.1s}
+@keyframes nc-aura{0%,100%{transform:scale(.92);opacity:.7}50%{transform:scale(1.08);opacity:1}}
+@keyframes nc-sheen{0%,70%{transform:translateX(0) skewX(-18deg);opacity:0}74%{opacity:.9}88%{transform:translateX(340%) skewX(-18deg);opacity:0}100%{transform:translateX(340%) skewX(-18deg);opacity:0}}
+@media (max-width:640px){
+.dali-app-badge{width:58px;height:58px}
+.dali-app-aura{width:100px;height:100px;margin:-50px 0 0 -50px}
+.dali-app-emblem{width:27px;height:23px;margin-top:3px}
+.dali-app-label{font-size:8.5px;letter-spacing:.06em}
+.dali-app-label .dali-mark{font-size:6.5px}
+}
+@media (prefers-reduced-motion:reduce){.dali-app-aura,.dali-app-prism::after{animation:none}.dali-app-prism::after{opacity:0}}

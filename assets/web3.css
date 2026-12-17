@@ -218,7 +218,7 @@ a { color: var(--dds-turquoise); }
 .cd-meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.78rem; color: rgb(var(--dp-muted)); }
 .cd-verify { display: flex; gap: 8px; flex-wrap: wrap; }
 .cd-verify span { padding: 5px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; color: var(--dds-mint); background: rgb(var(--dds-mint-rgb) / 0.1); }
-.cd-wallet { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; font-size: 0.85rem; font-weight: 600; background: rgb(var(--dds-violet-rgb) / 0.14); border: 1px solid rgb(var(--dds-violet-rgb) / 0.35); }
+.cd-approve { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; font-size: 0.85rem; font-weight: 600; background: rgb(var(--dds-violet-rgb) / 0.14); border: 1px solid rgb(var(--dds-violet-rgb) / 0.35); }
 .cd-key { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--dds-lavender); box-shadow: 0 0 0 4px rgb(var(--dds-lavender-rgb) / 0.15); }
 .cd-chain { display: flex; gap: 6px; justify-content: center; }
 .cd-chain span { width: 34px; height: 10px; border-radius: 4px; background: rgb(var(--dds-turquoise-rgb) / 0.25); animation: dds-pulse 1.6s ease-in-out infinite; }
