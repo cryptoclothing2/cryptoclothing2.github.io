@@ -257,6 +257,23 @@ CSS = """
 .dali-app-label .dali-mark{font-size:6.5px}
 }
 @media (prefers-reduced-motion:reduce){.dali-app-aura,.dali-app-prism::after{animation:none}.dali-app-prism::after{opacity:0}}
+
+/* Hero orbit performance on phones (owner, 17 Dec 2026: lag on iPhone Safari while scrolling). Same look, cheaper painting. */
+@media (max-width: 900px), (pointer: coarse) {
+  .dali-universe { contain: layout paint; }
+  .dali-orbit, .dali-level { will-change: transform; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  /* Glows baked into static radial gradients instead of drop-shadow filters on moving items. */
+  .hr-badge svg { filter: none; }
+  .hr-badge::before { content: ""; position: absolute; left: 50%; top: 50%; width: 190%; height: 190%; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, var(--hr-glow), transparent 72%); opacity: .75; z-index: -1; pointer-events: none; }
+  .dali-app-emblem { filter: none; }
+  .dali-centre img { filter: none; }
+  .dali-centre::before { content: ""; position: absolute; left: 50%; top: 50%; width: 230%; height: 230%; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(47,243,255,.30), rgba(138,61,255,.22) 55%, transparent 78%); z-index: -1; pointer-events: none; }
+  /* No moving sheen inside the clipped prisms; the static glass highlight stays. */
+  .dali-app-prism::after { animation: none; opacity: 0; }
+  /* Coins keep their look but stop the inner 3D wobble, edge spin and shine while they orbit. */
+  .dali-coin-body, .dali-coin-edge, .dali-coin-light { animation: none; }
+  .dali-coin-body { transform: none; }
+}
 """
 css_path = "assets/dali-universe.css"
 base = open(os.path.join(ARCH, css_path), encoding="utf8").read()

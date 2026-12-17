@@ -226,6 +226,8 @@
 
   function applyTilt() {
     if (!stage) return;
+    /* Phones: leave the hero visual alone so the orbit spin stays on the compositor while scrolling. */
+    if (narrow) return;
     var targetRy = 0;
     var targetRx = 0;
     if (pointer.inside) {
