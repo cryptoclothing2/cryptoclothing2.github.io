@@ -83,6 +83,62 @@ def products_eco(p="products/index.html"):
     if os.path.exists(m):
         open(m, "w", encoding="utf8").write(s)
 
+COLLECTIONS = [
+    ("original", "", "Original Collection", "6 Daily AI Companions", ["Arjun", "Sophie", "Jordan", "Mira", "Kai", "Luna"], "Warm, private companions for daily support and conversation, with natural voices.", "Open Original"),
+    ("anime", "/anime", "Anime Collection", "7 Anime Style Companions", ["Amara", "Scarlett", "Yuki", "Zuri", "Ren", "Dev", "Mochi"], "Seven anime style characters, each with their own personality and voice.", "Open Anime"),
+    ("christmas", "/christmas", "Christmas Collection", "6 Festive Companions", ["Santa Claus", "Mrs Claus", "Holly", "Jingles", "Frosty", "Ginger"], "Festive companions with voice previews and festive ambience.", "Open Christmas"),
+]
+
+def collections_html():
+    out = []
+    for key, path, title, count, names, line, cta in COLLECTIONS:
+        pills = "".join(f'<li>{n}</li>' for n in names)
+        out.append(
+            f'<li class="dc-col dc-col-{key}"><a class="dc-col-link" href="{CHAT}{path}" target="_blank" rel="noopener noreferrer">'
+            f'<span class="dc-col-top"><span class="dc-col-title">{title}</span><span class="dc-col-count">{count}</span></span>'
+            f'<span class="dc-col-line">{line}</span>'
+            f'<ul class="dc-col-names" aria-label="{title} companions">{pills}</ul>'
+            f'<span class="dc-col-cta">{cta} {ARROW}</span></a></li>')
+    return '<div class="dc-cols-wrap"><h3 class="dc-cols-h">Three Collections To Choose From</h3><ul class="dc-cols">' + "".join(out) + '</ul></div>'
+
+def products_showcase(p="products/index.html"):
+    s = open(p, encoding="utf8").read()
+    if 'id="dali-chat"' in s:
+        return
+    anchor = '<section class="section" aria-labelledby="eco-h">'
+    if s.count(anchor) != 1:
+        raise SystemExit(f"MISS products eco section {s.count(anchor)}")
+    block = f"""<section class="section dc-section dc-products" id="dali-chat" aria-labelledby="chat-h"><div class="wrap">
+        <div class="dc-card dds-glass dds-glass-edge">
+          <div class="dc-main">
+            <span class="pi-host dc-icon">{chat_prism("dc-prod")}</span>
+            <div class="dc-copy">
+              <p class="eyebrow">New From {DM} AI Systems</p>
+              <div class="dc-title"><h2 id="chat-h">{DM} CHAT</h2>{LIVE}</div>
+              <p class="dc-tag">Warm, Private AI Companions, Day Or Night.</p>
+              <p class="dc-body">Warm, private 24/7 AI companions for daily support and conversation, now with three collections of companions and natural voices.</p>
+              <ul class="dc-hooks">
+                <li><strong>Free For Personal Use.</strong> A generous daily usage allowance. Upgrade for unlimited chats and extra companions.</li>
+                <li><strong>For Businesses.</strong> Want to integrate or tailor {DM} CHAT for your teams, apps or customer experience? Talk to {DM} AI Systems.</li>
+              </ul>
+              <div class="actions">
+                <a class="btn btn-primary dds-btn dds-btn-primary" href="{CHAT}" target="_blank" rel="noopener noreferrer"><span>Open {DM.replace('dali-mark"', 'dali-mark dali-mark--on-btn"')} CHAT</span>{ARROW}</a>
+                <a class="btn btn-secondary dds-btn dds-btn-glass" href="/contact/"><span>Talk To {DM} AI Systems</span></a>
+              </div>
+              <p class="dc-note">18+ AI companion service. Not clinical therapy or medical advice.</p>
+            </div>
+          </div>
+          {collections_html()}
+        </div>
+      </div></section>
+"""
+    i = s.index(anchor)
+    s = s[:i] + block + s[i:]
+    open(p, "w", encoding="utf8").write(s)
+    m = os.path.join("scripts/live-pages", p)
+    if os.path.exists(m):
+        open(m, "w", encoding="utf8").write(s)
+
 def main():
     p = "index.html"
     s = open(p, encoding="utf8").read()
@@ -106,8 +162,7 @@ def main():
               <p class="dds-eyebrow">New From {DM} AI Systems</p>
               <div class="dc-title"><h2 id="chat-h">{DM} CHAT</h2>{LIVE}</div>
               <p class="w3-tag">Warm, Private AI Companions, Day Or Night.</p>
-              <p class="w3-body">Warm, private 24/7 AI companions for daily support and conversation, with six distinct companions (Arjun, Sophie, Jordan, Mira, Kai and Luna) and natural voices.</p>
-              <ul class="dc-names" aria-label="The six DALI CHAT companions">{names}</ul>
+              <p class="w3-body">Warm, private 24/7 AI companions for daily support and conversation, now with three collections of companions and natural voices.</p>
               <ul class="dc-hooks">
                 <li><strong>Free For Personal Use.</strong> A generous daily usage allowance. Upgrade for unlimited chats and extra companions.</li>
                 <li><strong>For Businesses.</strong> Want to integrate or tailor {DM} CHAT for your teams, apps or customer experience? Talk to {DM} AI Systems.</li>
@@ -119,6 +174,7 @@ def main():
               <p class="dc-note">18+ AI companion service. Not clinical therapy or medical advice.</p>
             </div>
           </div>
+          {collections_html()}
         </div>
       </div>
     </section>'''
@@ -140,6 +196,7 @@ def main():
     if MARK not in c:
         open(css, "w", encoding="utf8").write(c.rstrip() + "\n" + CSS)
     products_eco()
+    products_showcase()
     print("dali chat applied")
 
 CSS = MARK + r"""
@@ -191,6 +248,27 @@ CSS = MARK + r"""
   .eco-nodes--five.eco-nodes--six .eco-pos-5{left:15%;top:71%}
   .eco-nodes--five.eco-nodes--six .eco-pos-4{left:15%;top:29%}
 }
+
+/* DALI CHAT collections (preview, 18 Dec 2026) */
+.dc-tag{margin:0 0 8px;font-weight:700;color:#d9fdf6}
+.dc-body{margin:0;color:#c9d1ee;line-height:1.6}
+.dc-cols-wrap{margin-top:24px;padding-top:20px;border-top:1px solid rgb(255 255 255/.08)}
+.dc-cols-h{margin:0 0 14px;font-size:1.05rem;letter-spacing:.01em;text-align:center;color:#eef2ff}
+.dc-cols{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.dc-col-link{--cc:#2dd4bf;position:relative;display:flex;flex-direction:column;gap:10px;height:100%;padding:18px 16px 16px;border-radius:20px;text-decoration:none;color:#e6ebff;background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--cc) 22%,transparent),transparent 62%),rgb(255 255 255/.035);box-shadow:inset 0 0 0 1px rgb(255 255 255/.1),inset 0 1px 0 rgb(255 255 255/.12);overflow:hidden}
+.dc-col-link::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--cc),transparent 85%)}
+.dc-col-anime .dc-col-link{--cc:#f472d6}
+.dc-col-christmas .dc-col-link{--cc:#f87171}
+.dc-col-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px}
+.dc-col-title{font-size:1.08rem;font-weight:800;color:#fff}
+.dc-col-count{font-size:.76rem;font-weight:700;color:var(--cc)}
+.dc-col-line{font-size:.9rem;line-height:1.5;color:#c9d1ee}
+.dc-col-names{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.dc-col-names li{padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:650;color:#e6ebff;background:rgb(255 255 255/.05);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc) 40%,transparent)}
+.dc-col-cta{display:inline-flex;align-items:center;gap:6px;margin-top:auto;font-size:.88rem;font-weight:750;color:#fff}
+.dc-col-cta .ico{width:16px;height:16px;color:var(--cc)}
+@media (hover:hover) and (pointer:fine){.dc-col-link{transition:transform .25s ease,box-shadow .25s ease}.dc-col-link:hover,.dc-col-link:focus-visible{transform:translateY(-3px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc) 60%,transparent),0 14px 30px -18px var(--cc)}}
+@media (min-width:760px){.dc-cols{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.dc-cols-h{text-align:left}}
 """
 
 if __name__ == "__main__":
