@@ -1,0 +1,164 @@
+/* Merry Christmas rebrand for www.dali-ai.co.uk (preview, 19 Dec 2026) */
+:root {
+  --xc-pine: #0b3b2e;
+  --xc-pine-deep: #06231b;
+  --xc-night: #070b1a;
+  --xc-crimson: #9e1b2f;
+  --xc-crimson-deep: #6d1020;
+  --xc-gold: #e8c77a;
+  --xc-gold-soft: #f6e6bd;
+  --xc-snow: #f7f5ef;
+}
+
+/* Fairy lights along the very top */
+.xc-lights { position: absolute; left: 0; right: 0; top: 0; height: 14px; pointer-events: none; z-index: 3; overflow: hidden; }
+.eco-bar { position: relative; }
+.xc-lights::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 3px; height: 1px;
+  background: linear-gradient(90deg, rgba(232,199,122,0.05), rgba(232,199,122,0.55), rgba(232,199,122,0.05));
+}
+.xc-lights i {
+  position: absolute; top: 3px; width: 7px; height: 9px; border-radius: 0 0 50% 50%;
+  background: var(--c, #e8c77a); box-shadow: 0 0 8px 2px var(--c, #e8c77a);
+  animation: xcTwinkle 2.6s ease-in-out infinite; animation-delay: var(--d, 0s);
+}
+.xc-lights i:nth-child(4n) { --c: #ffd98a; }
+.xc-lights i:nth-child(4n+1) { --c: #ff6b6b; }
+.xc-lights i:nth-child(4n+2) { --c: #7be0a8; }
+.xc-lights i:nth-child(4n+3) { --c: #f6e6bd; }
+@keyframes xcTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+/* Snow */
+.xc-snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
+html.xc-snow-off .xc-snow { display: none; }
+
+/* Snow toggle */
+.xc-snow-toggle {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(232, 199, 122, 0.45);
+  background: rgba(11, 59, 46, 0.55); color: var(--xc-gold-soft); border-radius: 999px;
+  padding: 6px 11px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.xc-snow-toggle:hover { border-color: var(--xc-gold); }
+.xc-snow-toggle .xc-flake { font-size: 13px; line-height: 1; }
+@media (max-width: 420px) { .xc-snow-toggle { padding: 6px 9px; font-size: 12px; } }
+
+/* Festive header accents */
+.dk-app .eco-bar { background: linear-gradient(90deg, #06231b, #0b2a24 50%, #2a0d16); border-bottom: 1px solid rgba(232, 199, 122, 0.18); }
+.dk-app .site-header { border-bottom: 1px solid rgba(232, 199, 122, 0.22); box-shadow: 0 1px 0 rgba(158, 27, 47, 0.25); }
+
+/* Hero */
+.xc-hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  background:
+    radial-gradient(1100px 520px at 80% 10%, rgba(158, 27, 47, 0.38), transparent 60%),
+    radial-gradient(900px 520px at 10% 90%, rgba(14, 92, 66, 0.55), transparent 62%),
+    linear-gradient(165deg, #071a15 0%, #0a1124 55%, #1a0a12 100%);
+  color: var(--xc-snow);
+  border-bottom: 1px solid rgba(232, 199, 122, 0.25);
+}
+.xc-hero-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(rgba(246, 230, 189, 0.16) 1px, transparent 1.4px);
+  background-size: 34px 34px; mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 80%);
+}
+.xc-hero-inner { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 40px; align-items: center; padding-top: 64px; padding-bottom: 64px; }
+.xc-badge {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px;
+  border: 1px solid rgba(232, 199, 122, 0.5); background: rgba(158, 27, 47, 0.28);
+  color: var(--xc-gold-soft); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.xc-badge .xc-star { color: var(--xc-gold); }
+.dk-app .xc-hero h1.xc-title { margin: 18px 0 0; max-width: 16ch; font-size: clamp(2.4rem, 5.6vw, 4.4rem); line-height: 1.03; letter-spacing: -0.035em; color: #fff; background: none; -webkit-text-fill-color: currentColor; }
+.xc-title .xc-merry {
+  display: block;
+  background: linear-gradient(100deg, #f6e6bd 0%, #e8c77a 35%, #fff4d6 50%, #e8c77a 65%, #f6e6bd 100%);
+  background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  animation: xcShimmer 7s linear infinite;
+}
+@keyframes xcShimmer { from { background-position: 0% 0; } to { background-position: 220% 0; } }
+.xc-title .xc-chat { color: #fff; }
+.xc-lead { margin: 18px 0 0; font-size: clamp(1.02rem, 1.5vw, 1.2rem); line-height: 1.55; color: rgba(247, 245, 239, 0.88); max-width: 56ch; }
+.xc-points { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; }
+.xc-points li { position: relative; padding-left: 26px; line-height: 1.5; color: rgba(247, 245, 239, 0.9); font-size: 0.98rem; }
+.xc-points li::before { content: ""; position: absolute; left: 2px; top: 0.5em; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff4d6, #e8c77a 60%, #b8913f); box-shadow: 0 0 8px rgba(232, 199, 122, 0.7); }
+.xc-points strong { color: #fff; }
+.xc-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.xc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; padding: 14px 24px; font-weight: 700; font-size: 1rem; text-decoration: none; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.xc-btn-primary { background: linear-gradient(135deg, #b3233a, #8a1428); color: #fff; border: 1px solid rgba(246, 230, 189, 0.55); box-shadow: 0 10px 30px rgba(158, 27, 47, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2); }
+.xc-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 36px rgba(158, 27, 47, 0.55), 0 0 0 3px rgba(232, 199, 122, 0.25); color: #fff; }
+.xc-btn-secondary { background: rgba(255, 255, 255, 0.06); color: var(--xc-gold-soft); border: 1px solid rgba(232, 199, 122, 0.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.xc-btn-secondary:hover { border-color: var(--xc-gold); color: #fff; }
+.xc-note { margin: 14px 0 0; font-size: 0.82rem; color: rgba(247, 245, 239, 0.62); }
+
+/* Portraits */
+.xc-crew { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 18px; justify-items: center; padding: 10px 0; }
+.xc-person { display: flex; flex-direction: column; align-items: center; gap: 9px; text-decoration: none; color: var(--xc-snow); }
+.xc-ring { position: relative; display: block; width: clamp(92px, 11vw, 150px); aspect-ratio: 1; border-radius: 50%; padding: 4px; background: conic-gradient(from 200deg, #e8c77a, #b3233a, #f6e6bd, #1f7a55, #e8c77a); box-shadow: 0 0 26px rgba(232, 199, 122, 0.35), 0 12px 30px rgba(0, 0, 0, 0.45); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.xc-ring img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid #0a1124; }
+.xc-person:hover .xc-ring, .xc-person:focus-visible .xc-ring { transform: translateY(-4px) scale(1.03); box-shadow: 0 0 36px rgba(232, 199, 122, 0.6), 0 14px 34px rgba(0, 0, 0, 0.5); }
+.xc-person-santa .xc-ring { width: clamp(104px, 12.5vw, 172px); box-shadow: 0 0 40px rgba(232, 199, 122, 0.6), 0 12px 30px rgba(0, 0, 0, 0.45); }
+.xc-name { font-weight: 700; font-size: 0.95rem; letter-spacing: 0.01em; }
+.xc-person-santa .xc-name { color: var(--xc-gold-soft); }
+.xc-crew-caption { grid-column: 1 / -1; margin: 4px 0 0; text-align: center; font-size: 0.9rem; color: rgba(247, 245, 239, 0.75); }
+
+/* Subtle festive accents further down the page */
+.dk-app .section .dds-eyebrow { color: var(--xc-gold-soft); }
+.dk-app .dc-card { border-color: rgba(232, 199, 122, 0.35); box-shadow: 0 0 0 1px rgba(232, 199, 122, 0.12), 0 20px 60px rgba(0, 0, 0, 0.35); }
+.dk-app .site-footer { border-top: 1px solid rgba(232, 199, 122, 0.25); }
+.dk-app .footer-h { color: var(--xc-gold-soft); }
+.xc-products-strip { position: relative; overflow: hidden; background: linear-gradient(120deg, #071a15, #1a0a12); border-bottom: 1px solid rgba(232, 199, 122, 0.25); }
+.xc-products-strip .wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding-top: 16px; padding-bottom: 16px; }
+.xc-products-strip p { margin: 0; color: var(--xc-snow); flex: 1 1 260px; }
+.xc-products-strip strong { color: var(--xc-gold-soft); }
+
+@media (max-width: 900px) {
+  .xc-hero-inner { grid-template-columns: 1fr; gap: 30px; padding-top: 40px; padding-bottom: 44px; text-align: center; }
+  .xc-lead, .dk-app .xc-hero h1.xc-title { margin-left: auto; margin-right: auto; }
+  .xc-points { text-align: left; max-width: 520px; margin-left: auto; margin-right: auto; }
+  .xc-actions { justify-content: center; }
+  .xc-crew { gap: 20px 12px; }
+}
+@media (max-width: 420px) {
+  .xc-btn { width: 100%; }
+  .xc-ring { width: 88px; }
+  .xc-person-santa .xc-ring { width: 100px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xc-lights i, .xc-title .xc-merry { animation: none; }
+  .xc-btn, .xc-ring { transition: none; }
+}
+/* Keep the previous homepage hero heading at its original size now it is an h2 */
+.dk-app .w3-hero h2.xc-prev-h1 { margin-top: 18px; font-size: var(--dds-fs-hero); line-height: 1.04; letter-spacing: -0.035em; max-width: 15ch; }
+@media (max-width: 640px) { .dk-app .w3-hero h2.xc-prev-h1 { margin-top: 10px; } }
+
+/* Mobile: show the Christmas companions straight after the headline */
+@media (max-width: 900px) {
+  .xc-hero-inner { display: flex; flex-direction: column; align-items: stretch; }
+  .xc-copy { display: contents; }
+  .xc-badge { order: 1; align-self: center; }
+  .xc-title { order: 2; }
+  .xc-lead { order: 3; }
+  .xc-crew { order: 4; }
+  .xc-points { order: 5; width: 100%; }
+  .xc-actions { order: 6; }
+  .xc-note { order: 7; text-align: center; }
+}
+@media (max-width: 520px) {
+  .xc-badge { font-size: 11px; letter-spacing: 0.05em; padding: 6px 11px; white-space: nowrap; max-width: 100%; }
+  .xc-hero-inner { gap: 18px; padding-top: 30px; }
+  .dk-app .xc-hero h1.xc-title { margin-top: 0; }
+  .xc-crew { gap: 14px 8px; }
+}
+
+/* Mobile: keep the floating help launcher as a neat round icon so it never covers the Christmas portraits */
+@media (max-width: 768px) {
+  .dhc-root:not(.dhc-open) .dhc-bubble { display: none; }
+}
+/* Phones: keep the right hand portraits clear of the corner help button, and give the hero room below so all six can scroll above it */
+@media (max-width: 480px) {
+  .xc-crew { padding-right: 44px; padding-left: 4px; }
+  .xc-ring { width: 80px; }
+  .xc-person-santa .xc-ring { width: 92px; }
+  .xc-name { font-size: 0.88rem; }
+  .xc-hero-inner { padding-bottom: 96px; }
+}
