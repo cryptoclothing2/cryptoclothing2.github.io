@@ -31,14 +31,14 @@
   sec.addEventListener("pointerleave", function () { targets.forEach(function (t) { if (t) t.classList.remove("dsa-hot"); }); });
 })();
 
-/* TRY DALI SUPER AI prompt box (preview, 21 Dec 2026): 2 free prompts with no sign in.
+/* TRY DALI SUPER AI prompt box (preview, 21 Dec 2026): 5 free prompts per day with no sign in.
    Calls POST /api/widget/trial, and falls back to the concierge /api/widget/chat if the trial endpoint is not there.
-   Count is kept in localStorage (dali_super_ai_trial_used). remainingPrompts === 0 or HTTP 429 also ends the trial.
+   Count is kept in localStorage (dali_super_ai_trial_used) as {day, used}, keyed by the UTC date so it resets each day, matching the server. remainingPrompts === 0 or HTTP 429 also ends the trial.
    Replies are rendered with DOM nodes only (no innerHTML). */
 (function () {
   var box = document.getElementById("dsa-try");
   if (!box) return;
-  var MAX = 2, KEY = "dali_super_ai_trial_used", BASE = "https://dali-super-ai.fly.dev";
+  var MAX = 5, KEY = "dali_super_ai_trial_used", BASE = "https://dali-super-ai.fly.dev";
   var WIDGET_KEY = "dali_wk_www_concierge_2026";
   var form = document.getElementById("dsa-try-form");
   var input = document.getElementById("dsa-try-input");
@@ -52,15 +52,31 @@
   var modes = [].slice.call(box.querySelectorAll(".dsa-try-mode"));
   var mode = "CONSENSUS", busy = false, history = [], trialMissing = false;
 
-  function used() { try { var n = parseInt(localStorage.getItem(KEY) || "0", 10); return isNaN(n) ? 0 : Math.max(0, Math.min(MAX, n)); } catch (e) { return memUsed; } }
-  var memUsed = 0;
-  function setUsed(n) { memUsed = n; try { localStorage.setItem(KEY, String(n)); } catch (e) {} }
+  /* Daily allowance: the stored count belongs to one UTC day (YYYY-MM-DD), the same day the server uses. */
+  function today() { return new Date().toISOString().slice(0, 10); }
+  var memUsed = 0, memDay = "";
+  function used() {
+    var day = today();
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return memDay === day ? memUsed : 0;
+      if (raw.charAt(0) !== "{") return 0; /* older lifetime counter from the 2 prompt trial: start fresh */
+      var o = JSON.parse(raw);
+      if (!o || o.day !== day) return 0;
+      var n = parseInt(o.used, 10);
+      return isNaN(n) ? 0 : Math.max(0, Math.min(MAX, n));
+    } catch (e) { return memDay === day ? memUsed : 0; }
+  }
+  function setUsed(n) {
+    memUsed = n; memDay = today();
+    try { localStorage.setItem(KEY, JSON.stringify({ day: memDay, used: n })); } catch (e) {}
+  }
 
   function refresh() {
     var left = MAX - used();
     count.classList.remove("is-low", "is-done");
-    if (left <= 0) { count.textContent = "Free Prompts Used"; count.classList.add("is-done"); lock(); }
-    else { count.textContent = left + (left === 1 ? " Free Prompt Left" : " Free Prompts Left"); if (left === 1) count.classList.add("is-low"); }
+    if (left <= 0) { count.textContent = "Daily Free Prompts Used"; count.classList.add("is-done"); lock(); }
+    else { count.textContent = left + (left === 1 ? " Free Prompt Left Today" : " Free Prompts Left Today"); if (left === 1) count.classList.add("is-low"); }
   }
   function lock() {
     input.disabled = true; run.disabled = true;
@@ -172,7 +188,7 @@
       var d = res.data || {};
       if (res.status === 429 || d.remainingPrompts === 0 && !d.reply) {
         setUsed(MAX);
-        addAnswer("Your free prompts have been used. Continue free with Dali Access below.", null);
+        addAnswer("You have used your 5 free prompts for today. Come back tomorrow for 5 fresh free prompts, or continue with Dali Access below.", null);
         return;
       }
       var reply = d.reply || d.response || d.answer || d.text;
@@ -183,7 +199,7 @@
       addAnswer(String(reply), d, sentMode);
       history.push({ role: "user", content: message }, { role: "assistant", content: String(reply) });
       var n = used() + 1;
-      if (typeof d.remainingPrompts === "number" && d.remainingPrompts <= 0) n = MAX;
+      if (typeof d.remainingPrompts === "number") n = Math.max(n, MAX - Math.max(0, Math.min(MAX, d.remainingPrompts)));
       setUsed(n);
       input.value = "";
     }).catch(function () {
