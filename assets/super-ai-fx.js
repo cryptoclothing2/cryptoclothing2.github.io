@@ -30,3 +30,173 @@
   }, { passive: true });
   sec.addEventListener("pointerleave", function () { targets.forEach(function (t) { if (t) t.classList.remove("dsa-hot"); }); });
 })();
+
+/* TRY DALI SUPER AI prompt box (preview, 21 Dec 2026): 2 free prompts with no sign in.
+   Calls POST /api/widget/trial, and falls back to the concierge /api/widget/chat if the trial endpoint is not there.
+   Count is kept in localStorage (dali_super_ai_trial_used). remainingPrompts === 0 or HTTP 429 also ends the trial.
+   Replies are rendered with DOM nodes only (no innerHTML). */
+(function () {
+  var box = document.getElementById("dsa-try");
+  if (!box) return;
+  var MAX = 2, KEY = "dali_super_ai_trial_used", BASE = "https://dali-super-ai.fly.dev";
+  var WIDGET_KEY = "dali_wk_www_concierge_2026";
+  var form = document.getElementById("dsa-try-form");
+  var input = document.getElementById("dsa-try-input");
+  var run = document.getElementById("dsa-try-run");
+  var count = document.getElementById("dsa-try-count");
+  var status = document.getElementById("dsa-try-status");
+  var statusText = status.querySelector(".dsa-try-status-text");
+  var thread = document.getElementById("dsa-try-thread");
+  var unlock = document.getElementById("dsa-try-unlock");
+  var chips = [].slice.call(box.querySelectorAll(".dsa-try-chip"));
+  var modes = [].slice.call(box.querySelectorAll(".dsa-try-mode"));
+  var mode = "CONSENSUS", busy = false, history = [], trialMissing = false;
+
+  function used() { try { var n = parseInt(localStorage.getItem(KEY) || "0", 10); return isNaN(n) ? 0 : Math.max(0, Math.min(MAX, n)); } catch (e) { return memUsed; } }
+  var memUsed = 0;
+  function setUsed(n) { memUsed = n; try { localStorage.setItem(KEY, String(n)); } catch (e) {} }
+
+  function refresh() {
+    var left = MAX - used();
+    count.classList.remove("is-low", "is-done");
+    if (left <= 0) { count.textContent = "Free Prompts Used"; count.classList.add("is-done"); lock(); }
+    else { count.textContent = left + (left === 1 ? " Free Prompt Left" : " Free Prompts Left"); if (left === 1) count.classList.add("is-low"); }
+  }
+  function lock() {
+    input.disabled = true; run.disabled = true;
+    chips.forEach(function (c) { c.disabled = true; });
+    unlock.hidden = false;
+  }
+
+  modes.forEach(function (b) {
+    b.addEventListener("click", function () {
+      mode = b.getAttribute("data-mode") === "SMART" ? "SMART" : "CONSENSUS";
+      modes.forEach(function (o) { var on = o === b; o.classList.toggle("is-active", on); o.setAttribute("aria-checked", on ? "true" : "false"); });
+    });
+  });
+  chips.forEach(function (c) {
+    c.addEventListener("click", function () { if (input.disabled) return; input.value = c.getAttribute("data-prompt"); input.focus(); });
+  });
+
+  /* Safe markdown-lite rendering */
+  function daliText(parent, text) {
+    var re = /\bDALI\b/g, last = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+      var s = document.createElement("span"); s.className = "dali-mark"; s.textContent = "DALI"; parent.appendChild(s);
+      last = m.index + 4;
+    }
+    if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+  }
+  function inline(parent, text) {
+    var re = /(\*\*[^*\n]+\*\*)|`([^`\n]+)`/g, last = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) daliText(parent, text.slice(last, m.index));
+      if (m[1]) { var b = document.createElement("strong"); daliText(b, m[1].slice(2, -2)); parent.appendChild(b); }
+      else daliText(parent, m[2]);
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) daliText(parent, text.slice(last));
+  }
+  function renderReply(container, src) {
+    var para = null, list = null;
+    String(src).replace(/\r/g, "").split("\n").forEach(function (raw) {
+      var line = raw.replace(/^\s*#{1,6}\s+/, "").trim();
+      if (!line) { para = null; list = null; return; }
+      var li = /^(?:[-*\u2022]|\d+[.)])\s+(.*)$/.exec(line);
+      if (li) { para = null; if (!list) { list = document.createElement("ul"); container.appendChild(list); } var item = document.createElement("li"); inline(item, li[1]); list.appendChild(item); return; }
+      list = null;
+      if (!para) { para = document.createElement("p"); container.appendChild(para); } else para.appendChild(document.createElement("br"));
+      inline(para, line);
+    });
+  }
+
+  function engineName(x) {
+    var t = String(x || "").toLowerCase();
+    if (/openai|gpt/.test(t)) return "OpenAI";
+    if (/xai|grok/.test(t)) return "xAI Grok";
+    if (/gemini|google/.test(t)) return "Google Gemini";
+    return null;
+  }
+  function badges(data, sentMode) {
+    var out = [], seen = {};
+    var consensus = String(data.routingMode || sentMode).toUpperCase() === "CONSENSUS";
+    if (consensus) out.push(["Dali Consensus", true]); else out.push(["Smart Route", true]);
+    var list = Array.isArray(data.modelsUsed) ? data.modelsUsed.slice() : [];
+    if (data.provider) String(data.provider).split("+").forEach(function (p) { list.push(p); });
+    list.forEach(function (x) { var n = engineName(x); if (n && !seen[n]) { seen[n] = 1; out.push([n, false]); } });
+    return out;
+  }
+  function addQuestion(text) {
+    var q = document.createElement("div"); q.className = "dsa-try-msg dsa-try-q"; daliText(q, text); thread.appendChild(q);
+  }
+  function addAnswer(text, data, sentMode) {
+    var a = document.createElement("div"); a.className = "dsa-try-msg dsa-try-a";
+    if (data) {
+      var row = document.createElement("div"); row.className = "dsa-try-badges";
+      badges(data, sentMode).forEach(function (b) { var s = document.createElement("span"); s.className = "dsa-try-badge" + (b[1] ? " dsa-try-badge-consensus" : ""); s.textContent = b[0]; row.appendChild(s); });
+      a.appendChild(row);
+    }
+    renderReply(a, text);
+    thread.appendChild(a);
+    try { a.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+  }
+
+  function post(path, body, withCreds) {
+    var opts = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+    if (withCreds) opts.credentials = "include";
+    return fetch(BASE + path, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, ok: r.ok, data: j || {} }; });
+    });
+  }
+  function ask(message, sentMode) {
+    var chat = function () { return post("/api/widget/chat", { widgetKey: WIDGET_KEY, message: message, mode: sentMode, history: history.slice(-10) }); };
+    if (trialMissing) return chat();
+    return post("/api/widget/trial", { message: message, prompt: message, mode: sentMode }, true).then(function (res) {
+      if (res.status === 404 || res.status === 405 || res.status === 501) { trialMissing = true; return chat(); }
+      return res;
+    }).catch(function () { trialMissing = true; return chat(); });
+  }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (busy || used() >= MAX) { if (used() >= MAX) lock(); return; }
+    var message = input.value.trim();
+    if (!message) { input.focus(); return; }
+    busy = true; run.disabled = true;
+    var sentMode = mode;
+    statusText.textContent = sentMode === "SMART" ? "Smart Route is thinking" : "Dali Consensus is thinking";
+    status.hidden = false;
+    addQuestion(message);
+    ask(message, sentMode).then(function (res) {
+      var d = res.data || {};
+      if (res.status === 429 || d.remainingPrompts === 0 && !d.reply) {
+        setUsed(MAX);
+        addAnswer("Your free prompts have been used. Continue free with Dali Access below.", null);
+        return;
+      }
+      var reply = d.reply || d.response || d.answer || d.text;
+      if (!res.ok || !reply) {
+        addAnswer("Sorry, DALI Super AI could not answer just now. Please try again in a moment, or open DALI Super AI to keep going.", null);
+        return;
+      }
+      addAnswer(String(reply), d, sentMode);
+      history.push({ role: "user", content: message }, { role: "assistant", content: String(reply) });
+      var n = used() + 1;
+      if (typeof d.remainingPrompts === "number" && d.remainingPrompts <= 0) n = MAX;
+      setUsed(n);
+      input.value = "";
+    }).catch(function () {
+      addAnswer("Sorry, DALI Super AI could not be reached just now. Please check your connection and try again.", null);
+    }).then(function () {
+      busy = false; status.hidden = true;
+      refresh();
+      if (used() < MAX) { run.disabled = false; }
+    });
+  });
+  input.addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); if (form.requestSubmit) form.requestSubmit(); else run.click(); }
+  });
+
+  refresh();
+})();

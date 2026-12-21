@@ -192,3 +192,77 @@
    which left it faded and shifted down over the LIVE NOW badge / tagline until revealed. */
 #dali-super-ai-showcase #dsa-h.dsa-h,#dali-super-ai-showcase #dsa-h.fx-rv,#dali-super-ai-showcase #dsa-h.fx-h{opacity:1!important;transform:none!important;translate:none!important;transition:none!important;animation:none!important;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#fff!important;color:#fff!important}
 #dali-super-ai-showcase #dsa-h .dali-mark{-webkit-text-fill-color:transparent!important}
+
+/* TRY DALI SUPER AI prompt box (preview, 21 Dec 2026). Open and ready to type, directly under the showcase header.
+   FX are transform/opacity only; the plasma border is a rotating conic gradient behind the box, clipped by overflow. */
+.dsa-try{position:relative;isolation:isolate;overflow:hidden;margin:26px auto 30px;max-width:860px;padding:22px 18px 20px;border-radius:26px;background:linear-gradient(165deg,rgba(14,16,42,.94),rgba(5,6,18,.96));box-shadow:0 0 0 1px rgba(165,243,252,.28),0 0 46px -12px rgba(34,229,255,.55),0 0 80px -24px rgba(168,85,247,.75),inset 0 1px 0 rgba(255,255,255,.12)}
+.dsa-try-plasma{position:absolute;left:50%;top:50%;width:180%;aspect-ratio:1;margin:0;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;background:conic-gradient(from 0deg,#22e5ff,#a855f7,#f0abfc,#14f195,#22e5ff);opacity:.9}
+.dsa-try::before,.dsa-try-unlock::before{content:"";position:absolute;inset:2px;border-radius:24px;z-index:-1;background:linear-gradient(165deg,rgba(14,16,42,.97),rgba(5,6,18,.98))}
+.dsa-try>*:not(.dsa-try-plasma),.dsa-try-unlock>*:not(.dsa-try-plasma){position:relative}
+.dsa-try-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px 14px}
+.dsa-try-heading{flex:1 1 240px;min-width:0}
+.dsa-try-h{margin:0 0 6px;font-size:clamp(1.45rem,4.6vw,2rem);line-height:1.15;letter-spacing:-.01em;color:#fff;background:linear-gradient(90deg,#fff,#cffafe 40%,#e9d5ff);-webkit-background-clip:text;background-clip:text}
+.dsa-try-h .dali-mark{-webkit-text-fill-color:transparent}
+.dsa-try-sub{margin:0;color:#c7cdf0;font-size:.95rem;line-height:1.5}
+.dsa-try-count{flex:none;margin:2px 0 0;padding:7px 13px;border-radius:999px;font-weight:800;font-size:.82rem;letter-spacing:.02em;color:#04121a;background:linear-gradient(100deg,#5dffb0,#22e5ff 60%,#a7f3d0);box-shadow:0 0 18px -2px rgba(20,241,149,.75),inset 0 1px 0 rgba(255,255,255,.6)}
+.dsa-try-count.is-low{background:linear-gradient(100deg,#fde68a,#f0abfc);box-shadow:0 0 18px -2px rgba(240,171,252,.75)}
+.dsa-try-count.is-done{color:#f5f3ff;background:linear-gradient(100deg,#6d28d9,#c026d3);box-shadow:0 0 18px -2px rgba(192,38,211,.75)}
+.dsa-try-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 12px;padding:5px;border-radius:18px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(140,160,255,.2)}
+.dsa-try-mode{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;padding:8px 10px;border:0;border-radius:14px;cursor:pointer;color:#c7cdf0;background:transparent;font:inherit;transition:color .2s ease,box-shadow .2s ease}
+.dsa-try-mode-name{font-weight:800;font-size:.98rem}
+.dsa-try-mode-sub{font-size:.76rem;opacity:.85}
+.dsa-try-mode.is-active{color:#fff;background:linear-gradient(110deg,rgba(8,145,178,.85),rgba(109,40,217,.9) 55%,rgba(192,38,211,.85));box-shadow:0 0 0 1px rgba(165,243,252,.6),0 0 22px -4px rgba(34,229,255,.75),inset 0 1px 0 rgba(255,255,255,.3);text-shadow:0 1px 0 rgba(0,0,0,.55)}
+.dsa-try-mode:focus-visible,.dsa-try-chip:focus-visible,.dsa-try-field textarea:focus-visible{outline:3px solid #a5f3fc;outline-offset:2px}
+.dsa-try-field{position:relative;border-radius:18px;padding:2px;background:linear-gradient(110deg,#22e5ff,#a855f7 50%,#f0abfc);box-shadow:0 0 26px -8px rgba(34,229,255,.8),0 0 40px -14px rgba(168,85,247,.9)}
+.dsa-try-field textarea{display:block;width:100%;box-sizing:border-box;min-height:92px;resize:vertical;padding:14px 15px;border:0;border-radius:16px;font:inherit;font-size:1rem;line-height:1.5;color:#f4f6ff;background:linear-gradient(160deg,#0b0d24,#07081a);caret-color:#22e5ff}
+.dsa-try-field textarea::placeholder{color:#8e96c8}
+.dsa-try-field textarea:disabled{opacity:.6}
+.dsa-try-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.dsa-try-chip{padding:8px 13px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-size:.86rem;font-weight:600;color:#e6ebff;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(165,243,252,.35),0 0 14px -6px rgba(168,85,247,.7);transition:box-shadow .2s ease,transform .2s ease}
+.dsa-try-chip:hover{box-shadow:inset 0 0 0 1px rgba(165,243,252,.8),0 0 18px -4px rgba(34,229,255,.8);transform:translateY(-1px)}
+.dsa-try-chip:disabled{opacity:.45;cursor:default;transform:none}
+.dsa-try-actions{display:flex;justify-content:flex-end;margin-top:14px}
+.dsa-try-run{border:0;cursor:pointer;font:inherit;font-weight:800;min-width:180px}
+.dsa-try-run:disabled{opacity:.55;cursor:default}
+.dsa-try-run::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.42) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+.dsa-try-status{display:flex;align-items:center;gap:7px;margin-top:16px;color:#c7cdf0;font-size:.92rem}
+.dsa-try-status[hidden],.dsa-try-unlock[hidden]{display:none}
+.dsa-try-orb{width:9px;height:9px;border-radius:50%;background:#22e5ff;box-shadow:0 0 10px #22e5ff}
+.dsa-try-orb:nth-child(2){background:#a78bfa;box-shadow:0 0 10px #a78bfa}
+.dsa-try-orb:nth-child(3){background:#f0abfc;box-shadow:0 0 10px #f0abfc}
+.dsa-try-status-text{margin-left:4px}
+.dsa-try-thread{display:grid;gap:12px;margin-top:16px}
+.dsa-try-thread:empty{display:none}
+.dsa-try-msg{padding:14px 15px;border-radius:18px;line-height:1.55}
+.dsa-try-q{justify-self:end;max-width:88%;color:#eef2ff;background:linear-gradient(120deg,rgba(8,145,178,.35),rgba(109,40,217,.4));box-shadow:inset 0 0 0 1px rgba(165,243,252,.35)}
+.dsa-try-a{color:#e6ebff;background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1px rgba(168,85,247,.4),0 0 24px -12px rgba(34,229,255,.7)}
+.dsa-try-a p{margin:0 0 8px}.dsa-try-a p:last-child{margin:0}
+.dsa-try-a ul{margin:4px 0 8px;padding-left:20px}
+.dsa-try-badges{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.dsa-try-badge{padding:4px 10px;border-radius:999px;font-size:.74rem;font-weight:800;letter-spacing:.02em;color:#e0faff;background:rgba(34,229,255,.1);box-shadow:inset 0 0 0 1px rgba(34,229,255,.5)}
+.dsa-try-badge-consensus{color:#fff;background:linear-gradient(100deg,rgba(8,145,178,.7),rgba(168,85,247,.7));box-shadow:inset 0 0 0 1px rgba(240,171,252,.6),0 0 14px -4px rgba(168,85,247,.9)}
+.dsa-try-a a{color:#a5f3fc}
+.dsa-try .dali-mark,.dsa-try-unlock .dali-mark{}
+.dsa-try-unlock{position:relative;isolation:isolate;overflow:hidden;margin-top:18px;padding:22px 18px;border-radius:22px;text-align:center;box-shadow:0 0 40px -10px rgba(20,241,149,.55),0 0 70px -20px rgba(168,85,247,.8)}
+.dsa-try-unlock::before{border-radius:20px}
+.dsa-try-unlock-h{margin:0 0 8px;font-size:clamp(1.3rem,4.2vw,1.7rem);color:#fff;background:linear-gradient(90deg,#a7f3d0,#a5f3fc 45%,#e9d5ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.dsa-try-unlock-p{margin:0 auto 16px;max-width:520px;color:#dfe4ff;line-height:1.55}
+.dsa-try-unlock-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+@media (max-width:520px){.dsa-try{padding:18px 14px 16px;border-radius:22px}.dsa-try::before{border-radius:20px}.dsa-try-actions .dsa-try-run{width:100%}.dsa-try-unlock-actions .dsa-btn{width:100%}}
+@media (prefers-reduced-motion:no-preference){
+  .dsa-try-plasma{animation:dsa-try-spin 9s linear infinite}
+  .dsa-try-run::after{animation:dsa-sheen 4.5s ease-in-out infinite}
+  .dsa-try-orb{animation:dsa-try-pulse 1.1s ease-in-out infinite}
+  .dsa-try-orb:nth-child(2){animation-delay:.18s}.dsa-try-orb:nth-child(3){animation-delay:.36s}
+  .dsa-try-msg,.dsa-try-unlock{animation:dsa-try-in .45s ease both}
+}
+@keyframes dsa-try-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes dsa-try-pulse{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(-4px);opacity:1}}
+@keyframes dsa-try-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.dsa-paused .dsa-try-plasma,.dsa-paused .dsa-try-run::after{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.dsa-try-plasma{opacity:.7}}
+/* Keep the plasma behind the inner surface: the panel rule gives every child z-index 2, so override it here. */
+.dsa-showcase .dsa-try>.dsa-try-plasma,.dsa-showcase .dsa-try-unlock>.dsa-try-plasma{position:absolute;z-index:-2}
+.dsa-try::before,.dsa-try-unlock::before{z-index:-1}
+.dsa-showcase .dsa-try>:not(.dsa-try-plasma),.dsa-showcase .dsa-try-unlock>:not(.dsa-try-plasma){position:relative;z-index:1}
+.dsa-try-mode-name{white-space:nowrap}
