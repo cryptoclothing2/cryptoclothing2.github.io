@@ -29,7 +29,7 @@
 
   /* ---- Built in guide answers (used when the DALI Super AI service cannot answer) ---- */
   var GUIDE = {
-    plans: "**DALI Membership** brings the DALI products together in one plan.\n\n- **Weekly:** £5.99 a week\n- **Monthly:** £13.99 a month\n- **Yearly:** £99.99 a year\n\nEach plan starts with a 3 Day Free Trial. Each product can also be bought on its own, and the DALI Community Hub is free.\n\nSee pricing: https://www.dali-ai.co.uk/pricing/",
+    plans: "**DALI Suite** brings the DALI products together in one plan.\n\n- **Weekly:** £5.99 a week\n- **Monthly:** £13.99 a month\n- **Yearly:** £99.99 a year\n\nEach plan starts with a 3 Day Free Trial. Each product can also be bought on its own, and the DALI Community Hub is free.\n\nSee pricing: https://www.dali-ai.co.uk/pricing/",
     chat: "**DALI CHAT** offers warm, private AI companions in three collections: **Original**, **Anime** and **Christmas**, with natural voices. It is **completely free to use**, and there is no charge on DALI CHAT across all three collections and companions. Businesses can ask us to tailor DALI CHAT for their teams, apps or customers.\n\nOpen DALI CHAT: https://chat.dali-ai.co.uk",
     payments: "**DALI PAY** lets UK businesses share payment links and take card payments through Stripe. **DALI BOOK** handles bookings and deposits, and **DALI INVOICE** creates and sends invoices.\n\n- DALI PAY: https://www.dali-ai.co.uk/products/dali-pay/\n- DALI BOOK: https://www.dali-ai.co.uk/products/dali-book/\n- DALI INVOICE: https://www.dali-ai.co.uk/products/dali-invoice/",
     business: "**DALI AI Systems** builds custom AI for businesses. **DALI Super AI** brings OpenAI, xAI Grok and Google Gemini together, and we can tailor AI assistants, chat and automation for your teams, apps or customer experience.\n\nTell us what you need: https://www.dali-ai.co.uk/contact/",
@@ -37,7 +37,7 @@
     intel: "**DALI INTEL** helps UK businesses find and follow public sector opportunities and tenders, with clear summaries to support better decisions.\n\nExplore DALI INTEL: https://www.dali-ai.co.uk/products/dali-intel/",
     connect: "**DALI CONNECT** is the DALI messaging space for conversations with the DALI team and community.\n\nExplore DALI CONNECT: https://www.dali-ai.co.uk/products/dali-connect/",
     signin: "**DALI Super AI** is our flagship multi-model AI, bringing OpenAI, xAI Grok and Google Gemini together. Sign in simply with Google, Microsoft/Outlook, Facebook or Email.\n\n- Sign in: https://dali-super-ai.fly.dev/login\n- Create a free Dali Access account: https://dali-super-ai.fly.dev/register",
-    community: "The **DALI Community Hub** is free to join. SuperChat in the Community Hub is £1.99 a week on its own, and it is included in the DALI Membership.\n\nExplore the Community Hub: https://www.dali-ai.co.uk/community/",
+    community: "The **DALI Community Hub** is free to join. SuperChat in the Community Hub is £1.99 a week on its own, and it is included in the DALI Suite.\n\nExplore the Community Hub: https://www.dali-ai.co.uk/community/",
     trial: "Each DALI plan starts with a **3 Day Free Trial**. You can start it from the pricing page.\n\nSee pricing: https://www.dali-ai.co.uk/pricing/",
     support: "You can reach our support team by email at **" + SUPPORT + "**. We are happy to help."
   };
@@ -52,7 +52,7 @@
     ["signin", /\b(sign in|sign up|log in|login|account|register)\b/],
     ["community", /\b(community|hub|superchat)\b/],
     ["business", /\b(business|businesses|custom|bespoke|integrate|integration|company|enterprise)\b/],
-    ["plans", /\b(plan|plans|price|prices|pricing|cost|costs|how much|membership|compare|£|subscribe)\b/]
+    ["plans", /\b(plan|plans|price|prices|pricing|cost|costs|how much|membership|suite|compare|£|subscribe)\b/]
   ];
   var STARTER_GUIDE = { "Compare DALI Plans": "plans", "Explore DALI CHAT": "chat", "Payments & Bookings": "payments", "Custom Business AI": "business" };
 

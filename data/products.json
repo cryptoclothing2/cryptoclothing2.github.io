@@ -85,7 +85,7 @@
       "pricing": {
         "id": "book-and-pay-plans",
         "title": "One package: 3 Day Free Trial, then weekly, monthly or yearly",
-        "intro": "The DALI Membership includes DALI PAY, BOOK, INVOICE, INTEL and SuperChat, with a fair use allowance for each. Card processing is paid by the business to Stripe and is separate from these prices. The DALI Membership is available now, with a 3 Day Free Trial, and you start it in DALI PAY.",
+        "intro": "The DALI Suite includes DALI PAY, BOOK, INVOICE, INTEL and SuperChat, with a fair use allowance for each. Card processing is paid by the business to Stripe and is separate from these prices. The DALI Suite is available now, with a 3 Day Free Trial, and you start it in DALI PAY.",
         "tiers": [
           {
             "name": "Weekly",
@@ -146,7 +146,7 @@
           "label": "Start Free",
           "href": "https://pay.dali-ai.co.uk/register"
         },
-        "footnote": "The DALI Membership is available now, with a 3 Day Free Trial, and you start it in DALI PAY. Prices are final. DALI AI Systems is not VAT registered, so no VAT is added."
+        "footnote": "The DALI Suite is available now, with a 3 Day Free Trial, and you start it in DALI PAY. Prices are final. DALI AI Systems is not VAT registered, so no VAT is added."
       },
       "platforms": [
         "web",

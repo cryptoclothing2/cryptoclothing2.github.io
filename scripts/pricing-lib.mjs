@@ -1,4 +1,4 @@
-// One place for the DALI Membership price, savings and allowances on www. Reads assets/dali-pricing.json. Savings are worked out from whole pence.
+// One place for the DALI Suite price, savings and allowances on www. Reads assets/dali-pricing.json. Savings are worked out from whole pence.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -30,7 +30,7 @@ export const HEADLINE = TRIAL + ", then " + pounds(j.suitePence.week) + " a week
 export const perDayPence = (pence, i) => (i === "week" ? Math.round(pence / 7) : i === "month" ? Math.round((pence * 12) / 365) : Math.round(pence / 365));
 export const perDayLabel = (pence, i) => "Just " + perDayPence(pence, i) + "p a day";
 
-// Newcomer offer (owner, 15 Dec 2026): each product's own weekly price, their total, and the Membership weekly price against it. Whole pence throughout.
+// Newcomer offer (owner, 15 Dec 2026): each product's own weekly price, their total, and the Suite weekly price against it. Whole pence throughout.
 export const standalone = j.products.map((p) => ({ key: p.key, name: p.name, week: p.standalonePence, day: perDayPence(p.standalonePence, "week") }));
 export const standaloneTotal = standalone.reduce((a, x) => a + x.week, 0);
 export const offer = {
