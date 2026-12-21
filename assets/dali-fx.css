@@ -1,11 +1,12 @@
-/* DALI FX layer (owner makeover, 13 Dec 2026). One shared file for www. Animates transform and opacity only, pauses off screen, and is static under reduced motion. Content stays visible without JavaScript. */
-:root{--fx-v:#9945FF;--fx-g:#14F195;--fx-c:#00C2FF}
+/* DALI FX layer (owner makeover, upgraded 21 Dec 2026: iridescent plasma borders, holographic prism light sweeps & kinetic neural conduits).
+   One shared file for www. Animates transform and opacity only, pauses off screen, and is static under reduced motion. Content stays visible without JavaScript. */
+:root{--fx-v:#9945FF;--fx-g:#14F195;--fx-c:#00C2FF;--fx-m:#FF3DF0}
 .fx-rel{position:relative}
 .fx-iso{isolation:isolate}
 
 /* Scroll progress */
 #fx-progress{position:fixed;left:0;top:0;right:0;height:3px;z-index:1000;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);
-background:linear-gradient(90deg,var(--fx-v),var(--fx-c) 50%,var(--fx-g));box-shadow:0 0 12px rgba(0,194,255,.55)}
+background:linear-gradient(90deg,var(--fx-v),var(--fx-c) 45%,var(--fx-g) 80%,var(--fx-m));box-shadow:0 0 12px rgba(0,194,255,.6)}
 
 /* Scroll reveal choreography (uses the independent translate property so card hover transforms keep working) */
 html.fx-ready .fx-rv{opacity:0;translate:0 26px;transition:opacity .8s cubic-bezier(.2,.7,.2,1) var(--fx-d,0s),translate .9s cubic-bezier(.2,.7,.2,1) var(--fx-d,0s)}
@@ -30,26 +31,50 @@ html.fx-ready .fx-rv.fx-in{opacity:1;translate:0 0}
 /* Hero spark field */
 .fx-sparks{position:absolute!important;inset:0!important;margin:0!important;z-index:-1;width:100%;height:100%;pointer-events:none}
 
-/* Glass spotlight that follows the pointer or finger */
+/* Iridescent glass spotlight that follows the pointer or finger */
 .fx-spot{position:absolute!important;inset:0!important;margin:0!important;border-radius:inherit;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .4s ease;z-index:1;mix-blend-mode:screen}
 .fx-spot i{position:absolute;left:0;top:0;width:360px;height:360px;border-radius:50%;
-background:radial-gradient(closest-side,rgba(0,194,255,.28),rgba(153,69,255,.16) 45%,rgba(20,241,149,0) 100%);
-transform:translate3d(calc(var(--fx-x,50%) - 180px),calc(var(--fx-y,30%) - 180px),0)}
+background:radial-gradient(closest-side,rgba(0,194,255,.34),rgba(153,69,255,.22) 38%,rgba(20,241,149,.12) 66%,rgba(20,241,149,0));
+transform:translate3d(calc(var(--fx-x,-999px) - 180px),calc(var(--fx-y,-999px) - 180px),0);will-change:transform}
 .fx-lit>.fx-spot{opacity:1}
 
-/* Rotating conic border on product and pricing cards */
-.fx-ring{position:absolute!important;inset:0!important;margin:0!important;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:2;overflow:hidden;opacity:.95;
+/* Dual-pole iridescent plasma border on flagship, product, panel and pricing cards */
+.fx-ring{position:absolute!important;inset:0!important;margin:0!important;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:2;overflow:hidden;opacity:.92;
 -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .fx-ring i{position:absolute;left:50%;top:50%;width:var(--fx-dg,900px);height:var(--fx-dg,900px);margin:calc(var(--fx-dg,900px) / -2) 0 0 calc(var(--fx-dg,900px) / -2);
-background:conic-gradient(from 0deg,rgba(153,69,255,0) 0deg,rgba(153,69,255,0) 150deg,#9945FF 220deg,#00C2FF 270deg,#14F195 315deg,rgba(20,241,149,0) 360deg);
-animation:fx-spin 9s linear infinite}
+background:conic-gradient(from 0deg,rgba(153,69,255,0) 0deg,#9945FF 32deg,#00C2FF 62deg,#fff 74deg,#14F195 92deg,rgba(20,241,149,0) 130deg,rgba(153,69,255,0) 190deg,#FF3DF0 232deg,#9945FF 264deg,#00C2FF 296deg,#14F195 326deg,rgba(20,241,149,0) 360deg);
+animation:fx-spin 10s linear infinite;animation-delay:var(--fx-ph,0s);will-change:transform}
 @keyframes fx-spin{to{transform:rotate(360deg)}}
 
-/* Glowing section dividers that draw in */
-.fx-line{position:absolute!important;margin:0!important;left:8%;right:8%;top:0;height:1px;pointer-events:none;transform:scaleX(0);transform-origin:50% 50%;opacity:0;
-background:linear-gradient(90deg,rgba(153,69,255,0),var(--fx-v) 20%,var(--fx-c) 50%,var(--fx-g) 80%,rgba(20,241,149,0));box-shadow:0 0 14px rgba(0,194,255,.6);
+/* Holographic prism light sweep across glass cards (GPU transform + opacity only, smooth on iPhone) */
+.fx-holo{position:absolute!important;inset:0!important;margin:0!important;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:1;mix-blend-mode:screen}
+.fx-holo i{position:absolute;inset:-40% -80%;
+background:linear-gradient(108deg,transparent 0%,transparent 34%,rgba(153,69,255,.16) 41%,rgba(0,194,255,.24) 46%,rgba(255,255,255,.28) 50%,rgba(20,241,149,.22) 54%,rgba(255,61,240,.14) 59%,transparent 66%,transparent 100%);
+transform:translate3d(-72%,0,0);opacity:0;
+animation:fx-holo-sweep var(--fx-hd,11s) cubic-bezier(.35,.05,.25,1) var(--fx-hl,0s) infinite;will-change:transform,opacity}
+@keyframes fx-holo-sweep{
+  0%{transform:translate3d(-72%,0,0);opacity:0}
+  10%{opacity:.9}
+  34%{transform:translate3d(72%,0,0);opacity:.85}
+  42%{transform:translate3d(72%,0,0);opacity:0}
+  100%{transform:translate3d(72%,0,0);opacity:0}
+}
+
+/* Kinetic neural energy conduits between sections */
+.fx-line{position:absolute!important;margin:0!important;left:8%;right:8%;top:0;height:1px;pointer-events:none;overflow:visible;transform:scaleX(0);transform-origin:50% 50%;opacity:0;
+background:linear-gradient(90deg,rgba(153,69,255,0),var(--fx-v) 20%,var(--fx-c) 50%,var(--fx-g) 80%,rgba(20,241,149,0));box-shadow:0 0 14px rgba(0,194,255,.55);
 transition:transform 1.4s cubic-bezier(.2,.7,.2,1),opacity 1s ease}
-.fx-line.fx-in{transform:scaleX(1);opacity:.9}
+.fx-line.fx-in{transform:scaleX(1);opacity:.92}
+.fx-line::after{content:"";position:absolute;left:0;top:-2px;width:22%;height:5px;border-radius:999px;
+background:linear-gradient(90deg,transparent,rgba(153,69,255,.85) 25%,rgba(0,194,255,1) 52%,#fff 65%,rgba(20,241,149,.9) 82%,transparent);
+transform:translate3d(-110%,0,0);opacity:0;animation:fx-pulse-rail 6.5s cubic-bezier(.4,0,.2,1) var(--fx-ld,0s) infinite;will-change:transform,opacity}
+@keyframes fx-pulse-rail{
+  0%{transform:translate3d(-60%,0,0);opacity:0}
+  12%{opacity:1}
+  58%{transform:translate3d(410%,0,0);opacity:.95}
+  68%{transform:translate3d(440%,0,0);opacity:0}
+  100%{transform:translate3d(440%,0,0);opacity:0}
+}
 
 /* Footer starfield and aurora glow */
 .fx-stars{position:absolute!important;inset:0!important;margin:0!important;z-index:-1;overflow:hidden;pointer-events:none}
@@ -60,12 +85,13 @@ background-size:420px 300px;opacity:.55;animation:fx-twinkle 7s ease-in-out infi
 @keyframes fx-twinkle{from{opacity:.25}to{opacity:.7}}
 @keyframes fx-breathe{from{opacity:.55}to{opacity:1}}
 
-/* Pause off screen */
-.fx-off .fx-aurora i,.fx-off.fx-aurora i,.fx-off .fx-ring i,.fx-off>.fx-ring i,.fx-off .fx-stars::before,.fx-off .fx-stars::after{animation-play-state:paused}
+/* Pause off screen for 60fps iPhone smoothness */
+.fx-off .fx-aurora i,.fx-off.fx-aurora i,.fx-off .fx-ring i,.fx-off>.fx-ring i,.fx-off .fx-holo i,.fx-off>.fx-holo i,.fx-off .fx-line::after,.fx-off>.fx-line::after,.fx-off .fx-stars::before,.fx-off .fx-stars::after{animation-play-state:paused}
 
 @media (prefers-reduced-motion:reduce){
 #fx-progress{display:none}
-.fx-aurora i,.fx-ring i,.fx-stars::before,.fx-stars::after{animation:none}
+.fx-aurora i,.fx-ring i,.fx-holo i,.fx-line::after,.fx-stars::before,.fx-stars::after{animation:none}
+.fx-holo,.fx-line::after{display:none}
 .fx-h{animation:none!important}
 .fx-line{transform:none;opacity:.8;transition:none}
 html.fx-ready .fx-rv{opacity:1;translate:none;transition:none}

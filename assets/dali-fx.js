@@ -1,4 +1,5 @@
-/* DALI FX layer (owner makeover, 13 Dec 2026). Progressive enhancement only. No network requests, storage or tracking.
+/* DALI FX layer (owner makeover, upgraded 21 Dec 2026: iridescent plasma borders, holographic prism sweeps & kinetic neural conduits).
+   Progressive enhancement only. No network requests, storage or tracking.
    Animates transform and opacity, one canvas at most per page, everything pauses off screen and when the tab is hidden. */
 (function () {
   "use strict";
@@ -18,7 +19,7 @@
   /* Aurora behind heroes (when the page has no WebGL hero of its own) and key sections */
   var hasGL = !!d.querySelector('script[src*="fx-home"]');
   var auroraHosts = $$("main > section.hero, main > section.w3-hero, main .band-hero, #ecosystem, #get-started, #brand, #membership, #community");
-  auroraHosts.forEach(function (s, i) {
+  auroraHosts.forEach(function (s) {
     if (hasGL && s.classList.contains("w3-hero")) return;
     host(s, true);
     var a = mk("div", "fx-aurora" + (s.classList.contains("hero") || s.classList.contains("w3-hero") ? "" : " fx-aurora-soft"), 3);
@@ -30,24 +31,45 @@
   var foot = d.querySelector(".site-footer");
   if (foot) { host(foot, true); foot.insertBefore(mk("div", "fx-stars"), foot.firstChild); pauseIO.observe(foot); }
 
-  /* Rotating conic borders */
-  $$("main .product-card, main .plan-card").forEach(function (c) {
+  /* Dual-pole iridescent plasma borders on flagship, product, panel and pricing cards */
+  var ringSel = "main .product-card, main .plan-card, main .w3-card, main .w3-panel, main .ah-hub-card";
+  $$(ringSel).forEach(function (c, i) {
+    if (c.closest(".eco, .dsa-panel, .xc-hero")) return;
     host(c);
     var r = mk("span", "fx-ring", 1);
+    r.style.setProperty("--fx-ph", (-((i * 1.7) % 10)).toFixed(2) + "s");
     c.appendChild(r);
     var b = c.getBoundingClientRect();
     r.style.setProperty("--fx-dg", Math.ceil(Math.hypot(b.width, b.height) + 8) + "px");
     pauseIO.observe(c);
-  /* DALI BOOK sample booking page: pause the slot pulse and shine while off screen */
-  $$(".book-cal").forEach(function (c) { pauseIO.observe(c); });
   });
 
-  /* Glowing dividers between sections */
-  $$("main > section.section").forEach(function (s) {
+  /* Holographic prism light sweeps across glass cards and panels */
+  if (!reduce) {
+    var holoSel = "main .product-card, main .plan-card, main .w3-card, main .w3-panel, main .ah-hub-card, main .na-panel";
+    $$(holoSel).forEach(function (c, i) {
+      if (c.closest(".eco, .dsa-panel, .xc-hero")) return;
+      host(c);
+      var h = mk("span", "fx-holo", 1);
+      h.style.setProperty("--fx-hd", (9.5 + (i % 4) * 1.35).toFixed(2) + "s");
+      h.style.setProperty("--fx-hl", (((i * 1.9) % 7.5)).toFixed(2) + "s");
+      c.appendChild(h);
+      pauseIO.observe(c);
+    });
+  }
+
+  /* DALI BOOK sample booking page: pause the slot pulse and shine while off screen */
+  $$(".book-cal").forEach(function (c) { pauseIO.observe(c); });
+
+  /* Kinetic neural energy conduits between sections */
+  $$("main > section.section").forEach(function (s, i) {
     var prev = s.previousElementSibling;
     if (!prev || prev.tagName !== "SECTION") return;
     host(s);
-    s.appendChild(mk("span", "fx-line"));
+    var ln = mk("span", "fx-line");
+    ln.style.setProperty("--fx-ld", ((i * 1.1) % 4.5).toFixed(2) + "s");
+    s.appendChild(ln);
+    pauseIO.observe(s);
   });
 
   /* Spotlight glass cards, with a gentle tilt on pointer devices */
