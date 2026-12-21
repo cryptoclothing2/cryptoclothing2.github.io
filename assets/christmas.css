@@ -47,14 +47,32 @@ html.xc-snow-off .xc-snow { display: none; }
 .dk-app .site-header { border-bottom: 1px solid rgba(232, 199, 122, 0.22); box-shadow: 0 1px 0 rgba(158, 27, 47, 0.25); }
 
 /* Hero */
+/* Christmas hero background (owner request, 21 Dec 2026): rich festive red behind Merry Christmas and the portraits,
+   grading down into festive green around the Talk To Santa button, then blending into the DALI Super AI top colour (#05060f). */
 .xc-hero {
   position: relative; overflow: hidden; isolation: isolate;
   background:
-    radial-gradient(1100px 520px at 80% 10%, rgba(158, 27, 47, 0.38), transparent 60%),
-    radial-gradient(900px 520px at 10% 90%, rgba(14, 92, 66, 0.55), transparent 62%),
-    linear-gradient(165deg, #071a15 0%, #0a1124 55%, #1a0a12 100%);
+    radial-gradient(120% 34% at 50% 0%, rgba(226, 52, 70, 0.42), rgba(190, 30, 50, 0.14) 55%, transparent 78%),
+    radial-gradient(70% 26% at 85% 14%, rgba(196, 30, 52, 0.45), transparent 70%),
+    radial-gradient(70% 26% at 12% 22%, rgba(170, 20, 40, 0.40), transparent 70%),
+    radial-gradient(120% 20% at 50% 76%, rgba(34, 150, 86, 0.34), rgba(22, 110, 64, 0.12) 55%, transparent 80%),
+    linear-gradient(180deg,
+      #8f1122 0%,
+      #9a1426 10%,
+      #8c1020 24%,
+      #7a0d1c 38%,
+      #6a0c1b 46%,
+      #4c1519 53%,
+      #2c3a22 59%,
+      #16522f 65%,
+      #115530 72%,
+      #0f4a2a 80%,
+      #0d4527 86%,
+      #0a3322 91%,
+      #071d1a 96%,
+      #05060f 100%);
   color: var(--xc-snow);
-  border-bottom: 1px solid rgba(232, 199, 122, 0.25);
+  border-bottom: none;
 }
 .xc-hero-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background-image: radial-gradient(rgba(246, 230, 189, 0.16) 1px, transparent 1.4px);
