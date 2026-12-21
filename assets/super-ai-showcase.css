@@ -266,3 +266,10 @@
 .dsa-try::before,.dsa-try-unlock::before{z-index:-1}
 .dsa-showcase .dsa-try>:not(.dsa-try-plasma),.dsa-showcase .dsa-try-unlock>:not(.dsa-try-plasma){position:relative;z-index:1}
 .dsa-try-mode-name{white-space:nowrap}
+
+/* TRY DALI SUPER AI: next step callout, 10 free prompts per day with free Google sign in (preview, 21 Dec 2026) */
+.dsa-try-next{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin:14px 0 0;padding:10px 14px;border-radius:14px;border:1px solid rgba(20,241,149,.38);background:linear-gradient(90deg,rgba(20,241,149,.10),rgba(3,225,255,.08) 50%,rgba(153,69,255,.12));color:#e6ebff;font-size:.92rem;line-height:1.45;text-align:center}
+.dsa-try-next strong{color:#a7f3d0}
+.dsa-try-next-link{display:inline-flex;align-items:center;min-height:36px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:.86rem;color:#fff;text-decoration:none;background:linear-gradient(90deg,#14f195,#03e1ff 50%,#9945ff);box-shadow:0 0 18px -4px rgba(3,225,255,.7);-webkit-text-stroke:.4px rgba(0,0,0,.55)}
+.dsa-try-next-link:hover,.dsa-try-next-link:focus-visible{filter:brightness(1.12)}
+.dsa-try-unlock-p strong{color:#a7f3d0}

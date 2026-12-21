@@ -188,7 +188,7 @@
       var d = res.data || {};
       if (res.status === 429 || d.remainingPrompts === 0 && !d.reply) {
         setUsed(MAX);
-        addAnswer("You have used your 5 free prompts for today. Come back tomorrow for 5 fresh free prompts, or continue with Dali Access below.", null);
+        addAnswer("You have used your 5 free prompts for today. Come back tomorrow for 5 fresh free prompts, or sign in free with Google below to unlock 10 free prompts per day.", null);
         return;
       }
       var reply = d.reply || d.response || d.answer || d.text;
