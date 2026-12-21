@@ -54,6 +54,8 @@
 <script src="/assets/eco-orb-fx.js" defer></script>
   <link rel="stylesheet" href="/assets/dali-fx.css">
 <link rel="stylesheet" href="/assets/christmas.css?v=1">
+<link rel="stylesheet" href="/assets/super-ai-showcase.css?v=1">
+<script src="/assets/super-ai-fx.js?v=1" defer></script>
 <script src="/assets/christmas.js?v=1" defer></script>
 </head>
 <body class="dk-app">
@@ -112,6 +114,134 @@
         </div>
       </div>
     </section>
+
+    <!-- DALI SUPER AI SHOWCASE: START.
+         Self-contained, modular section (markup below, styles in /assets/super-ai-showcase.css,
+         pointer glow in /assets/super-ai-fx.js).
+         Post-Christmas: move this whole block into the main hero slot and keep the DALI CHAT
+         showcase as the secondary slot. -->
+    <section class="dsa-showcase" id="dali-super-ai-showcase" aria-labelledby="dsa-h">
+      <div class="dsa-bg" aria-hidden="true"><span class="dsa-aurora dsa-aurora-1"></span><span class="dsa-aurora dsa-aurora-2"></span><span class="dsa-aurora dsa-aurora-3"></span><span class="dsa-stars"></span><span class="dsa-grid"></span></div>
+      <div class="wrap">
+        <div class="dsa-panel">
+          <span class="dsa-spec dsa-spec-border" aria-hidden="true"></span>
+          <span class="dsa-spec dsa-spec-surface" aria-hidden="true"></span>
+          <div class="dsa-head">
+            <span class="dsa-centre" aria-hidden="true">
+              <span class="dsa-orbit dsa-orbit-a"><i></i></span>
+              <span class="dsa-orbit dsa-orbit-b"><i></i></span>
+              <span class="pi-host dsa-badge"><span class="pi pi-super"><span class="pi-aura"></span><span class="pi-prism"><span class="pi-mesh"></span><span class="pi-shine"></span><span class="dsa-prism-sweep"></span><svg class="pi-emblem" viewBox="0 0 46 40" aria-hidden="true" focusable="false"><defs><linearGradient id="dsa-em-l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="var(--em-a)"/><stop offset="1" stop-color="var(--em-b)"/></linearGradient><linearGradient id="dsa-em-m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--em-a)" stop-opacity=".6"/><stop offset="1" stop-color="var(--em-b)" stop-opacity=".2"/></linearGradient></defs><path d="M23 20 11 10M23 20l12-10M23 20v13M11 10l12-3 12 3M11 10v13l12 10 12-10V10" stroke="url(#dsa-em-l)" fill="none" stroke-width="1.2" stroke-linecap="round" opacity=".85"/><circle cx="11" cy="10" r="3" fill="url(#dsa-em-m)" stroke="url(#dsa-em-l)" stroke-width="1.4"/><circle cx="35" cy="10" r="3" fill="url(#dsa-em-m)" stroke="url(#dsa-em-l)" stroke-width="1.4"/><circle cx="23" cy="33" r="3" fill="url(#dsa-em-m)" stroke="url(#dsa-em-l)" stroke-width="1.4"/><path d="M23 13.2l1.9 4.9 4.9 1.9-4.9 1.9L23 26.8l-1.9-4.9-4.9-1.9 4.9-1.9z" fill="url(#dsa-em-l)" stroke="#ffffff" stroke-width=".6" stroke-linejoin="round"/></svg></span></span></span>
+            </span>
+            <div class="dsa-head-copy">
+              <p class="dsa-eyebrow">New From <span class="dali-mark">DALI</span> AI Systems</p>
+              <div class="dsa-title"><h2 id="dsa-h"><span class="dali-mark">DALI</span> Super AI</h2><span class="chip chip-live badge-live-now"><span class="chip-dot" aria-hidden="true"></span>LIVE NOW</span></div>
+              <p class="dsa-tag">Multiple intelligences. One powerful platform.</p>
+            </div>
+          </div>
+
+          <h3 class="dsa-lead">Why Choose One AI When Dali Can Intelligently Work With Several?</h3>
+
+          <div class="dsa-engines dsa-hub">
+            <p class="dsa-engines-label">Three Active AI Engines, One Unified Platform</p>
+            <div class="dsa-hub-stage">
+              <svg class="dsa-hub-lines" viewBox="0 0 600 230" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="dsa-ln-1" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="300" y2="0"><stop offset="0" stop-color="#22e5ff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+                  <linearGradient id="dsa-ln-2" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="300" y2="0"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+                  <linearGradient id="dsa-ln-3" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="300" y2="0"><stop offset="0" stop-color="#f0abfc"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+                </defs>
+                <g class="dsa-hub-base" fill="none" stroke-width="2" stroke-linecap="round">
+                  <path d="M150 38C225 38 225 115 300 115" stroke="url(#dsa-ln-1)"/>
+                  <path d="M150 115H300" stroke="url(#dsa-ln-2)"/>
+                  <path d="M150 192C225 192 225 115 300 115" stroke="url(#dsa-ln-3)"/>
+                </g>
+                <g class="dsa-hub-flow" fill="none" stroke-width="3.5" stroke-linecap="round">
+                  <path d="M150 38C225 38 225 115 300 115" stroke="#a5f3fc"/>
+                  <path d="M150 115H300" stroke="#ddd6fe"/>
+                  <path d="M150 192C225 192 225 115 300 115" stroke="#f5d0fe"/>
+                </g>
+              </svg>
+              <div class="dsa-nodes">
+                <div class="dsa-node dsa-e1"><span class="dsa-node-orb" aria-hidden="true"><i></i></span><span class="dsa-node-name">OpenAI</span></div>
+                <div class="dsa-node dsa-e2"><span class="dsa-node-orb" aria-hidden="true"><i></i></span><span class="dsa-node-name">xAI Grok</span></div>
+                <div class="dsa-node dsa-e3"><span class="dsa-node-orb" aria-hidden="true"><i></i></span><span class="dsa-node-name">Google Gemini</span></div>
+              </div>
+              <div class="dsa-core">
+                <span class="dsa-core-ring" aria-hidden="true"></span>
+                <span class="dsa-core-title">Smart Route</span>
+                <span class="dsa-core-amp" aria-hidden="true">&amp;</span>
+                <span class="dsa-core-title">Dali Consensus</span>
+              </div>
+            </div>
+            <ul class="dsa-modes">
+              <li><strong>Smart Route</strong> sends each request to the engine best suited to it.</li>
+              <li><strong>Dali Consensus</strong> brings the engines together for one considered answer.</li>
+            </ul>
+          </div>
+
+          <ul class="dsa-lines">
+            <li>More possibilities. Fewer subscriptions.</li>
+            <li>Powerful AI, accessible pricing.</li>
+            <li>Build your own AI agent with Dali.</li>
+          </ul>
+
+          <p class="dsa-compare"><span class="dsa-compare-label">Compare The Value</span>Typical single-AI daily plan elsewhere: from £18.99/mo (£65+/mo for three separate plans) vs <strong>£12.99/mo</strong> with <span class="dali-mark">DALI</span> Super AI</p>
+
+          <div class="dsa-actions">
+            <a class="dsa-btn dsa-btn-primary" href="https://dali-super-ai.fly.dev" target="_blank" rel="noopener noreferrer"><span>Open <span class="dali-mark">DALI</span> Super AI</span><svg class="dsa-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="dsa-btn dsa-btn-secondary" href="https://dali-super-ai.fly.dev/widget-demo" target="_blank" rel="noopener noreferrer"><span>Try Widget Demo</span><svg class="dsa-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+
+          <div class="dsa-pricing">
+            <h3 class="dsa-pricing-h">Introductory Launch Rates</h3>
+            <ul class="dsa-plans">
+              <li class="dsa-plan">
+                <span class="dsa-spec dsa-spec-border" aria-hidden="true"></span>
+                <p class="dsa-plan-name">Dali Access</p>
+                <p class="dsa-plan-price"><strong>£0/mo</strong></p>
+                <p class="dsa-plan-credits">1,000 <span class="dali-mark">DALI</span> Credits</p>
+              </li>
+              <li class="dsa-plan dsa-plan-featured">
+                <span class="dsa-spec dsa-spec-border" aria-hidden="true"></span>
+                <p class="dsa-plan-name">Dali Core</p>
+                <p class="dsa-plan-price"><s>£14.99</s> <strong>£12.99/mo</strong></p>
+                <p class="dsa-plan-discount">13% Launch Discount</p>
+                <p class="dsa-plan-credits">22,500 <span class="dali-mark">DALI</span> Credits</p>
+                <p class="dsa-plan-trial">3-Day Free Trial For Eligible New Subscribers</p>
+              </li>
+              <li class="dsa-plan">
+                <span class="dsa-spec dsa-spec-border" aria-hidden="true"></span>
+                <p class="dsa-plan-name">Dali Executive</p>
+                <p class="dsa-plan-price"><s>£39.99</s> <strong>£29.99/mo</strong></p>
+                <p class="dsa-plan-discount">25% Launch Discount</p>
+                <p class="dsa-plan-credits">60,000 <span class="dali-mark">DALI</span> Credits</p>
+                <p class="dsa-plan-trial">3-Day Free Trial For Eligible New Subscribers</p>
+              </li>
+              <li class="dsa-plan">
+                <span class="dsa-spec dsa-spec-border" aria-hidden="true"></span>
+                <p class="dsa-plan-name">Dali Sovereign</p>
+                <p class="dsa-plan-selfserve">Self-Serve</p>
+                <p class="dsa-plan-price"><s>£179.99</s> <strong>£125.99/mo</strong></p>
+                <p class="dsa-plan-discount">30% Launch Partner Discount</p>
+                <p class="dsa-plan-credits">250,000 <span class="dali-mark">DALI</span> Credits</p>
+                <p class="dsa-plan-trial">3-Day Free Trial For Eligible New Subscribers</p>
+              </li>
+            </ul>
+            <div class="dsa-topups">
+              <p class="dsa-topups-h">One-Off <span class="dali-mark">DALI</span> Credit Top-Up Packs</p>
+              <ul class="dsa-topup-list">
+                <li><span>Boost</span> <strong>£5</strong></li>
+                <li><span>Power</span> <strong>£15</strong></li>
+                <li><span>Scale</span> <strong>£35</strong></li>
+                <li><span>Apex</span> <strong>£99</strong></li>
+              </ul>
+            </div>
+            <p class="dsa-note">Billed in GBP; international cards accepted worldwide.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- DALI SUPER AI SHOWCASE: END -->
 
     <section class="w3-hero" aria-labelledby="hero-h">
       <div class="w3-hero-bg" aria-hidden="true"><span class="w3-aurora w3-a1"></span><span class="w3-aurora w3-a2"></span><span class="w3-grid"></span></div>
