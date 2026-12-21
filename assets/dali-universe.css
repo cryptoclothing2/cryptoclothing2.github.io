@@ -341,3 +341,57 @@ a:hover .tile-icon, a:hover .eco-icon, .card:hover .tile-icon { transform: scale
 .dc-col-cta .ico{width:16px;height:16px;color:var(--cc)}
 @media (hover:hover) and (pointer:fine){.dc-col-link{transition:transform .25s ease,box-shadow .25s ease}.dc-col-link:hover,.dc-col-link:focus-visible{transform:translateY(-3px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc) 60%,transparent),0 14px 30px -18px var(--cc)}}
 @media (min-width:760px){.dc-cols{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.dc-cols-h{text-align:left}}
+/* DALI CHAT rainbow speech bubble icon and FREE sticker (preview, 21 Dec 2026) */
+.dc-rb-host.dc-rb-host{position:relative;display:grid;place-items:center;overflow:visible}
+.dc-rb-host .dc-rb{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 10px rgba(255,122,61,.45)) drop-shadow(0 0 18px rgba(59,130,246,.4)) drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.eco-icon.dc-rb-host .dc-rb{width:112%;height:112%}
+.dc-brand{position:relative;display:inline-flex;align-items:flex-start;justify-content:center;flex:none;gap:6px;padding:8px 0 2px}
+.dc-free-sticker{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:76px;height:76px;margin-top:-6px;margin-left:-10px;border-radius:50%;transform:rotate(12deg);
+  color:#04140b;background:radial-gradient(circle at 32% 26%,#d9ffe9 0%,#5dff9f 28%,#14f195 58%,#06c270 100%);
+  border:3px solid #ffe08a;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 0 22px rgba(20,241,149,.75),0 0 34px -4px rgba(255,214,102,.7),0 10px 18px -8px rgba(0,0,0,.8),inset 0 -6px 10px rgba(0,90,50,.28),inset 0 5px 8px rgba(255,255,255,.55);
+  font-weight:900;line-height:1;text-align:center;pointer-events:none}
+.dc-free-sticker::before{content:"";position:absolute;inset:5px;border-radius:50%;border:1.5px dashed rgba(4,20,11,.45);pointer-events:none}
+.dc-free-word{font-size:23px;letter-spacing:.04em;text-shadow:0 1px 0 rgba(255,255,255,.55)}
+.dc-free-sub{margin-top:3px;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:900}
+@media (max-width:420px){
+  .dc-free-sticker{width:70px;height:70px;margin-left:-8px}
+  .dc-free-word{font-size:21px}
+}
+@media (min-width:760px){
+  .dc-brand{align-items:flex-start;gap:0;padding:6px 0}
+  .dc-free-sticker{width:92px;height:92px;margin:-4px 0 0 -14px}
+  .dc-free-word{font-size:27px}
+  .dc-free-sub{font-size:11px;margin-top:4px}
+}
+/* DALI CHAT next gen FX: orbiting holographic prism ring, rainbow aura and glass light sweep (preview, 21 Dec 2026). Transform and opacity only, so it stays smooth on iPhone. */
+.dc-rb-host.dc-rb-host{isolation:isolate}
+.dc-rb-host.dc-rb-host.dc-rb-host::before{content:""!important;display:block!important;position:absolute;left:50%;top:50%;width:150%;height:150%;margin:-75% 0 0 -75%;border-radius:50%;z-index:-2;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,122,61,.55),rgba(255,79,139,.40) 38%,rgba(124,92,255,.34) 58%,rgba(34,211,238,.24) 74%,transparent 84%);animation:dc-rb-aura 4.8s ease-in-out infinite}
+.dc-rb-host.dc-rb-host.dc-rb-host::after{content:""!important;display:block!important;position:absolute;left:50%;top:50%;width:128%;height:128%;margin:-64% 0 0 -64%;border-radius:50%;z-index:-1;pointer-events:none;
+  background:conic-gradient(from 0deg,rgba(255,176,46,0) 0deg,#ffb02e 40deg,#ff4f8b 90deg,rgba(217,70,239,0) 140deg,rgba(124,92,255,0) 180deg,#7c5cff 220deg,#22d3ee 280deg,rgba(34,211,238,0) 330deg,rgba(255,176,46,0) 360deg);
+  -webkit-mask:radial-gradient(closest-side,transparent 78%,#000 82%,#000 94%,transparent 98%);mask:radial-gradient(closest-side,transparent 78%,#000 82%,#000 94%,transparent 98%);filter:drop-shadow(0 0 5px rgba(255,120,200,.55));
+  animation:dc-rb-orbit 9s linear infinite}
+.dc-icon.dc-rb-host::after{width:122%;height:122%;margin:-61% 0 0 -61%}
+.dc-rb-host .dc-rb-shine{animation:dc-rb-sweep 5.5s cubic-bezier(.45,0,.35,1) infinite!important}
+@keyframes dc-rb-orbit{to{transform:rotate(360deg)}}
+@keyframes dc-rb-aura{0%,100%{transform:scale(.94);opacity:.75}50%{transform:scale(1.06);opacity:1}}
+@keyframes dc-rb-sweep{0%,18%{transform:translateX(0)}62%,100%{transform:translateX(86px)}}
+
+/* FREE sticker: holographic foil with an iridescent shimmer sweep, neon plasma rim and deep 3D shadow */
+.dc-free-sticker{isolation:isolate;overflow:visible;
+  background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 34%),conic-gradient(from 210deg,#7dffbf,#5eead4,#a5f3fc,#c4b5fd,#f9a8d4,#fde68a,#7dffbf,#14f195,#7dffbf);
+  border:0;box-shadow:0 0 0 2px rgba(255,255,255,.7),0 0 18px rgba(20,241,149,.8),0 0 36px -2px rgba(167,139,250,.65),0 14px 22px -8px rgba(0,0,0,.9),0 4px 0 rgba(3,60,36,.55),inset 0 -7px 12px rgba(0,70,40,.25),inset 0 6px 9px rgba(255,255,255,.6)}
+.dc-free-sticker::before{inset:-5px;border:0;border-radius:50%;z-index:-1;
+  background:conic-gradient(from 0deg,#14f195,#22d3ee,#a78bfa,#ff4fd8,#ffe08a,#14f195);
+  -webkit-mask:radial-gradient(closest-side,transparent 86%,#000 89%);mask:radial-gradient(closest-side,transparent 86%,#000 89%);
+  filter:drop-shadow(0 0 6px rgba(34,229,255,.8));animation:dc-rb-orbit 5s linear infinite reverse}
+.dc-free-sticker::after{content:"";position:absolute;inset:0;border-radius:50%;z-index:0;pointer-events:none;overflow:hidden;
+  background:linear-gradient(115deg,rgba(255,255,255,0) 36%,rgba(255,255,255,.85) 48%,rgba(186,255,240,.55) 52%,rgba(255,170,240,.45) 56%,rgba(255,255,255,0) 68%);background-size:260% 100%;background-repeat:no-repeat;
+  mix-blend-mode:screen;animation:dc-free-foil 4.2s ease-in-out infinite}
+.dc-free-word,.dc-free-sub{position:relative;z-index:1}
+.dc-free-word{color:#03150c;text-shadow:0 1px 0 rgba(255,255,255,.7),0 0 10px rgba(255,255,255,.45)}
+@keyframes dc-free-foil{0%,12%{background-position:130% 0}70%,100%{background-position:-40% 0}}
+@media (prefers-reduced-motion:reduce){
+  .dc-rb-host.dc-rb-host.dc-rb-host::before,.dc-rb-host.dc-rb-host::after,.dc-rb-host .dc-rb-shine,.dc-free-sticker::before,.dc-free-sticker::after{animation:none!important}
+  .dc-rb-shine{transform:translateX(40px);opacity:.6}
+}

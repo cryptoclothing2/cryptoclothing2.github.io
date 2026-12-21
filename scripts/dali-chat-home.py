@@ -17,20 +17,12 @@ ARROW = '<svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden
 MARK = "/* DALI CHAT homepage (preview, 18 Dec 2026) */"
 
 def chat_emblem(uid):
-    g = uid
-    defs = (f'<defs><linearGradient id="{g}-l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="var(--em-a)"/><stop offset="1" stop-color="var(--em-b)"/></linearGradient>'
-            f'<linearGradient id="{g}-m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--em-a)" stop-opacity=".6"/><stop offset="1" stop-color="var(--em-b)" stop-opacity=".22"/></linearGradient>'
-            f'<linearGradient id="{g}-d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="var(--em-a)"/></linearGradient></defs>')
-    S = f'stroke="url(#{g}-l)" stroke-linejoin="round"'
-    # Speech bubble with the DALI D, taken from the official DALI CHAT logo (/workspace/dali-chat/public/logo.svg).
-    body = (f'<path d="M23 3.5C13.6 3.5 6 9.6 6 17.2c0 4.2 2.4 8 6.2 10.5l-1.6 5.3c-.2.8.7 1.5 1.4 1l6.3-4c1.5.4 3 .6 4.7.6 9.4 0 17-6.1 17-13.4S32.4 3.5 23 3.5z" fill="url(#{g}-m)" {S} stroke-width="1.8"/>'
-            f'<path d="M17.6 10.8h5.6c4.6 0 7.6 2.7 7.6 6.5s-3 6.5-7.6 6.5h-5.6c-.7 0-1.2-.5-1.2-1.2V12c0-.7.5-1.2 1.2-1.2zm3.4 3.7v5.8h2c2.2 0 3.6-1.2 3.6-2.9s-1.4-2.9-3.6-2.9z" fill="url(#{g}-d)" fill-rule="evenodd"/>'
-            f'<path d="M39.5 29.5l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="#ffffff" opacity=".9"/>')
-    return f'<svg class="pi-emblem" viewBox="0 0 46 40" aria-hidden="true" focusable="false">{defs}{body}</svg>'
+    # Glossy rainbow speech bubble with a bold white italic D, matching the DALI CHAT logo (owner reference, 21 Dec 2026).
+    u = uid
+    return ('<svg class="dc-rb" viewBox="0 0 64 60" aria-hidden="true" focusable="false"><defs><clipPath id="' + u + '-clip"><path d="M32 4.5C18 4.5 7 13.2 7 24.6c0 6.5 3.4 12.2 9 15.9l-3.4 9.6c-.5 1.4 1.1 2.5 2.3 1.6l10.3-7.3c2.2.6 4.4.9 6.8.9 14 0 25-8.7 25-20.7S46 4.5 32 4.5z"/></clipPath><linearGradient id="' + u + '-rb" x1="0" y1=".15" x2="1" y2=".85"><stop offset="0" stop-color="#ffb02e"/><stop offset=".2" stop-color="#ff7a3d"/><stop offset=".4" stop-color="#ff4f8b"/><stop offset=".56" stop-color="#d946ef"/><stop offset=".72" stop-color="#7c5cff"/><stop offset=".86" stop-color="#3b82f6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient><radialGradient id="' + u + '-gl" cx=".32" cy=".12" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="' + u + '-dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef2ff"/></linearGradient></defs><path class="dc-rb-body" d="M32 4.5C18 4.5 7 13.2 7 24.6c0 6.5 3.4 12.2 9 15.9l-3.4 9.6c-.5 1.4 1.1 2.5 2.3 1.6l10.3-7.3c2.2.6 4.4.9 6.8.9 14 0 25-8.7 25-20.7S46 4.5 32 4.5z" fill="url(#' + u + '-rb)"/><path d="M32 4.5C18 4.5 7 13.2 7 24.6c0 6.5 3.4 12.2 9 15.9l-3.4 9.6c-.5 1.4 1.1 2.5 2.3 1.6l10.3-7.3c2.2.6 4.4.9 6.8.9 14 0 25-8.7 25-20.7S46 4.5 32 4.5z" fill="url(#' + u + '-gl)"/><path d="M23.2 15.2h11.2c8.2 0 13.4 4.6 13.4 11.4s-5.2 11.4-13.4 11.4H23.2c-1.1 0-1.9-.8-1.9-1.9V17.1c0-1.1.8-1.9 1.9-1.9zm4.9 6.4v10.1h5.6c3.9 0 6.3-1.9 6.3-5.05s-2.4-5.05-6.3-5.05z" fill="url(#' + u + '-dg)" fill-rule="evenodd" transform="translate(3.2 0) skewX(-9)"/><g clip-path="url(#' + u + '-clip)"><g class="dc-rb-shine"><path d="M-6 -4h9l-12 68h-9z" fill="#fff" opacity=".22"/><path d="M6 -4h4l-12 68h-4z" fill="#fff" opacity=".6"/></g></g></svg>')
 
 def chat_prism(uid):
-    return (f'<span class="pi pi-chat" aria-hidden="true"><span class="pi-aura"></span>'
-            f'<span class="pi-prism"><span class="pi-mesh"></span><span class="pi-shine"></span>{chat_emblem(uid)}</span></span>')
+    return '<span class="pi-host dc-rb-host" aria-hidden="true">' + chat_emblem(uid) + '</span>'
 
 def rep(s, old, new, label):
     if s.count(old) != 1:
@@ -75,7 +67,7 @@ def products_eco(p="products/index.html"):
         raise SystemExit("MISS products ID node")
     i = s.index(id_start)
     chat_node = (f'<li class="eco-node eco-pos-5 accent-chat"><a href="{CHAT}" target="_blank" rel="noopener noreferrer" data-eco="dali-chat">'
-                 f'<span class="eco-icon pi-host">{chat_prism("pi-p-8-chat")}</span><span class="eco-name">DALI CHAT</span>{LIVE}</a></li>')
+                 f'<span class="pi-host">{chat_prism("pi-p-8-chat")}</span><span class="eco-name">DALI CHAT</span>{LIVE}</a></li>')
     s = s[:i] + chat_node + s[i:]
     s = rep(s, '<ul class="eco-nodes eco-nodes--five" aria-label="DALI ecosystem modules">', '<ul class="eco-nodes eco-nodes--five eco-nodes--six" aria-label="DALI ecosystem modules">', "products eco list")
     open(p, "w", encoding="utf8").write(s)
@@ -111,14 +103,14 @@ def products_showcase(p="products/index.html"):
     block = f"""<section class="section dc-section dc-products" id="dali-chat" aria-labelledby="chat-h"><div class="wrap">
         <div class="dc-card dds-glass dds-glass-edge">
           <div class="dc-main">
-            <span class="pi-host dc-icon">{chat_prism("dc-prod")}</span>
+            <span class="dc-brand">{chat_prism("dc-prod").replace('dc-rb-host"', 'dc-rb-host dc-icon"')}<span class="dc-free-sticker" role="img" aria-label="Free, No Charge"><span class="dc-free-word" aria-hidden="true">FREE</span><span class="dc-free-sub" aria-hidden="true">No Charge</span></span></span>
             <div class="dc-copy">
               <p class="eyebrow">New From {DM} AI Systems</p>
               <div class="dc-title"><h2 id="chat-h">{DM} CHAT</h2>{LIVE}</div>
               <p class="dc-tag">Warm, Private AI Companions, Day Or Night.</p>
               <p class="dc-body">Warm, private 24/7 AI companions for daily support and conversation, now with three collections of companions and natural voices.</p>
               <ul class="dc-hooks">
-                <li><strong>Free For Personal Use.</strong> A generous daily usage allowance. Upgrade for unlimited chats and extra companions.</li>
+                <li><strong>Completely Free To Use.</strong> There is no charge on {DM} CHAT across all three collections and companions.</li>
                 <li><strong>For Businesses.</strong> Want to integrate or tailor {DM} CHAT for your teams, apps or customer experience? Talk to {DM} AI Systems.</li>
               </ul>
               <div class="actions">
@@ -157,14 +149,14 @@ def main():
       <div class="wrap">
         <div class="dc-card dds-glass dds-glass-edge dds-reveal">
           <div class="dc-main">
-            <span class="pi-host dc-icon">{chat_prism("dc-show")}</span>
+            <span class="dc-brand">{chat_prism("dc-show").replace('dc-rb-host"', 'dc-rb-host dc-icon"')}<span class="dc-free-sticker" role="img" aria-label="Free, No Charge"><span class="dc-free-word" aria-hidden="true">FREE</span><span class="dc-free-sub" aria-hidden="true">No Charge</span></span></span>
             <div class="dc-copy">
               <p class="dds-eyebrow">New From {DM} AI Systems</p>
               <div class="dc-title"><h2 id="chat-h">{DM} CHAT</h2>{LIVE}</div>
               <p class="w3-tag">Warm, Private AI Companions, Day Or Night.</p>
               <p class="w3-body">Warm, private 24/7 AI companions for daily support and conversation, now with three collections of companions and natural voices.</p>
               <ul class="dc-hooks">
-                <li><strong>Free For Personal Use.</strong> A generous daily usage allowance. Upgrade for unlimited chats and extra companions.</li>
+                <li><strong>Completely Free To Use.</strong> There is no charge on {DM} CHAT across all three collections and companions.</li>
                 <li><strong>For Businesses.</strong> Want to integrate or tailor {DM} CHAT for your teams, apps or customer experience? Talk to {DM} AI Systems.</li>
               </ul>
               <div class="actions">
@@ -183,7 +175,7 @@ def main():
     id_start = '<li class="eco-node eco-pos-4 accent-id">'
     i = s.index(id_start)
     chat_node = (f'<li class="eco-node eco-pos-5 accent-chat"><a href="{CHAT}" target="_blank" rel="noopener noreferrer" data-eco="dali-chat">'
-                 f'<span class="eco-icon pi-host">{chat_prism("pi-h-6-chat")}</span><span class="eco-name">DALI CHAT</span>{LIVE}</a></li>')
+                 f'<span class="pi-host">{chat_prism("pi-h-6-chat")}</span><span class="eco-name">DALI CHAT</span>{LIVE}</a></li>')
     s = s[:i] + chat_node + s[i:]
     s = rep(s, '<ul class="eco-nodes eco-nodes--five" aria-label="DALI ecosystem modules">', '<ul class="eco-nodes eco-nodes--five eco-nodes--six" aria-label="DALI ecosystem modules">', "eco list")
     # Lead copy left unchanged.
