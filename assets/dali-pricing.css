@@ -381,3 +381,15 @@ transform:translate3d(0,0,0);animation:dali-btn-flow 14s linear infinite}
 .solo-card .plan-row-name .best-value { white-space: nowrap; }
 .tiers.product-plans { grid-template-columns: minmax(0, 1fr); max-width: 920px; margin-inline: auto; }
 @media (min-width: 760px) { .tiers.product-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Suite card, On Their Own rows (owner, 21 Dec 2026): weekly price with monthly and yearly underneath, right aligned, on one line each at 320px and up. */
+.offer-link { display: grid; justify-items: end; gap: 1px; margin-top: 0; text-align: right; flex: none; line-height: 1.25; }
+.offer-link-week { white-space: nowrap; font-weight: 700; }
+.offer-link-week strong { font-weight: 800; }
+.offer-link-more { white-space: nowrap; font-size: 0.76rem; font-weight: 600; opacity: 0.85; }
+@media (max-width: 359px) {
+  /* 320px phones: let each row shrink to the card and wrap the prices under the product name, so nothing is clipped. */
+  .offer-item { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  .offer-list { grid-template-columns: minmax(0, 1fr); }
+  .offer-link { flex: 1 0 100%; }
+}

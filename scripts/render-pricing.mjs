@@ -75,7 +75,14 @@ const showcase = '<section class="section section-tight showcase" id="showcase" 
 
 // Newcomer offer (owner, 15 Dec 2026): what each product costs on its own, the total, then the Suite as the hook, shown big as a daily rate. Static markup, no checkout: the button goes to DALI PAY.
 function offerSection() {
-  const list = standalone.map((x) => '<li class="offer-item"><span class="offer-name">' + d(x.name) + (x.key === "connect" ? '<small class="offer-where">In The Community Hub</small>' : "") + '</span><a class="text-link offer-link" href="' + "/products/dali-" + x.key + "/" + (x.key === "pay" ? "#fees" : "#plans") + '">See Pricing</a></li>').join("");
+  // Owner, 21 Dec 2026 (t579u, t580u): each row shows the product's own weekly price, with its monthly and yearly prices underneath where the product has them.
+  const byKey = Object.fromEntries(j.products.map((p) => [p.key, p]));
+  const rowPrices = (x) => {
+    const p = byKey[x.key];
+    const more = p.standaloneMonthPence && p.standaloneYearPence ? '<span class="offer-link-more">' + pounds(p.standaloneMonthPence) + " a month, " + pounds(p.standaloneYearPence) + " a year</span>" : "";
+    return '<span class="offer-link-week"><strong class="num">' + pounds(x.week) + '</strong> a week</span>' + more;
+  };
+  const list = standalone.map((x) => '<li class="offer-item"><span class="offer-name">' + d(x.name) + (x.key === "connect" ? '<small class="offer-where">In The Community Hub</small>' : "") + '</span><a class="text-link offer-link" href="' + "/products/dali-" + x.key + "/" + (x.key === "pay" ? "#fees" : "#plans") + '">' + rowPrices(x) + '</a></li>').join("");
   return '    <section class="section section-tight offer" id="membership" aria-labelledby="offer-h">\n      <div class="wrap">\n        <div class="offer-card">\n          <div class="offer-glow" aria-hidden="true"></div>\n' +
     '          <p class="offer-badge">Newcomer Offer</p>\n' +
     '          <h2 id="offer-h">All Of ' + D + ' For Just ' + offer.memberDay + 'p A Day</h2>\n' +
