@@ -55,7 +55,11 @@ const ALLOW = [
   "Discover the next generation of payments. DALI PAY is building a future where cryptocurrency, traditional money and everyday messaging platforms connect seamlessly. Crypto payments are not available yet. Experience our free interactive demo and be part of our journey.",
   // Owner supplied homepage supporting headline (web3 directive, 5 Dec 2026).
   "Intelligent software. Blockchain assisted payments. Seamless digital experiences.",
-  "WhatsApp is a trademark of WhatsApp LLC. DALI is not affiliated with or endorsed by WhatsApp or Meta."
+  "WhatsApp is a trademark of WhatsApp LLC. DALI is not affiliated with or endorsed by WhatsApp or Meta.",
+  // DALI Super AI launch pricing and market comparison (approved prices, 20 Dec 2026): these clash with the retired membership prices above.
+  "Typical single-AI daily plan elsewhere: from £18.99/mo (£65+/mo for three separate plans) vs £12.99/mo with DALI Super AI",
+  "£12.99/mo",
+  "£179.99",
 ];
 
 // DALI AI Systems Ltd is incorporated (owner confirmed 10 Dec 2026), so the company name
