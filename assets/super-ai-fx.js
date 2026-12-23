@@ -90,8 +90,17 @@
       modes.forEach(function (o) { var on = o === b; o.classList.toggle("is-active", on); o.setAttribute("aria-checked", on ? "true" : "false"); });
     });
   });
+  /* "Open This Prompt In DALI One": carries the typed prompt to the DALI One search bar. */
+  var openLink = document.getElementById("dsa-try-open");
+  var OPEN = BASE + "/";
+  function syncOpen() {
+    if (!openLink) return;
+    var q = input.value.trim();
+    openLink.href = q ? OPEN + "?q=" + encodeURIComponent(q) + "#dali-search" : OPEN + "#dali-search";
+  }
+  input.addEventListener("input", syncOpen);
   chips.forEach(function (c) {
-    c.addEventListener("click", function () { if (input.disabled) return; input.value = c.getAttribute("data-prompt"); input.focus(); });
+    c.addEventListener("click", function () { if (input.disabled) return; input.value = c.getAttribute("data-prompt"); syncOpen(); input.focus(); });
   });
 
   /* Safe markdown-lite rendering */
@@ -202,6 +211,7 @@
       if (typeof d.remainingPrompts === "number") n = Math.max(n, MAX - Math.max(0, Math.min(MAX, d.remainingPrompts)));
       setUsed(n);
       input.value = "";
+      syncOpen();
     }).catch(function () {
       addAnswer("Sorry, DALI One could not be reached just now. Please check your connection and try again.", null);
     }).then(function () {
@@ -215,4 +225,5 @@
   });
 
   refresh();
+  syncOpen();
 })();
