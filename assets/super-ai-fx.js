@@ -38,7 +38,7 @@
 (function () {
   var box = document.getElementById("dsa-try");
   if (!box) return;
-  var MAX = 5, KEY = "dali_super_ai_trial_used", BASE = "https://dali-super-ai.fly.dev";
+  var MAX = 5, KEY = "dali_super_ai_trial_used", BASE = "https://one.dali-ai.co.uk";
   var WIDGET_KEY = "dali_wk_www_concierge_2026";
   var form = document.getElementById("dsa-try-form");
   var input = document.getElementById("dsa-try-input");

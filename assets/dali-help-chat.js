@@ -3,7 +3,7 @@
    in the right direction with ManyChat style quick reply buttons, and shares verified Albert Einstein quotes.
    Visitors can also type a question, and Albie matches keywords to the right guided answer.
    For open questions that match no keyword, Albie asks DALI One (OpenAI, xAI Grok and Google Gemini) through
-   POST https://dali-super-ai.fly.dev/api/widget/chat, and falls back to a helpful menu if that service cannot answer.
+   POST https://one.dali-ai.co.uk/api/widget/chat, and falls back to a helpful menu if that service cannot answer.
    Conversation history is kept in the page only (last 10 turns) and is not stored. The stylesheet loads once the page is idle. */
 (function () {
   "use strict";
@@ -11,7 +11,7 @@
   window.__daliHelpChat = true;
 
   /* ---- Settings: change the key here in one place ---- */
-  var API_URL = "https://dali-super-ai.fly.dev/api/widget/chat";
+  var API_URL = "https://one.dali-ai.co.uk/api/widget/chat";
   var WIDGET_KEY = "dali_wk_www_concierge_2026";
   var MODE_CONSENSUS = "CONSENSUS";
   var HISTORY_MAX = 10;
@@ -25,7 +25,7 @@
   var VOICE = "/assets/albie-voice/"; /* pre-generated Albie voice clips: welcome.mp3, quote-0.mp3 to quote-8.mp3 */
   var SUPPORT = "support@dali-ai.co.uk";
   var BUBBLE_KEY = "daliHelpBubbleSeen";
-  var DALI_ONE = "https://dali-super-ai.fly.dev";
+  var DALI_ONE = "https://one.dali-ai.co.uk";
 
   /* ---- Verified Albert Einstein quotes (text and year) ---- */
   var QUOTES = [
@@ -130,7 +130,7 @@
       buttons: [{ label: "View Pricing Page", href: "/pricing/", primary: true }, { label: "Try DALI One (Free)", action: "daliOne" }, MENU_ONLY]
     },
     signin: {
-      text: "**DALI One** brings OpenAI, xAI Grok and Google Gemini together. You can sign in with Google, Microsoft/Outlook, Facebook or Email.\n\n- Sign in: https://dali-super-ai.fly.dev/login\n- Create a free account: https://dali-super-ai.fly.dev/register",
+      text: "**DALI One** brings OpenAI, xAI Grok and Google Gemini together. You can sign in with Google, Microsoft/Outlook, Facebook or Email.\n\n- Sign in: https://one.dali-ai.co.uk/login\n- Create a free account: https://one.dali-ai.co.uk/register",
       buttons: [{ label: "Open DALI One", href: DALI_ONE, external: true, primary: true }, MENU_ONLY]
     },
     business: {
