@@ -1,0 +1,55 @@
+/* Slim festive red banner at the very top of the page, replacing the large Merry Christmas section (owner request, 23 Dec 2026).
+   christmas.css stays linked because it also carries the compact DALI CHAT showcase layout. */
+
+/* Banner */
+.xb-banner {
+  position: relative;
+  z-index: 6;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.10)),
+    linear-gradient(90deg, #6d1020 0%, #9e1b2f 50%, #6d1020 100%);
+  border-bottom: 1px solid rgba(232, 199, 122, 0.38);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+.xb-banner .xb-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 38px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  text-align: center;
+}
+body.dk-app .xb-banner p.xb-text {
+  margin: 0;
+  color: #fffaf2;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.035em;
+}
+body.dk-app .xb-banner p.xb-text strong {
+  color: #f3d99a;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+}
+.xb-banner .xb-rule {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(232, 199, 122, 0.85));
+}
+.xb-banner .xb-rule-r { background: linear-gradient(90deg, rgba(232, 199, 122, 0.85), transparent); }
+
+@media (max-width: 640px) {
+  .xb-banner .xb-inner { gap: 0; min-height: 36px; padding-top: 7px; padding-bottom: 7px; }
+  .xb-banner .xb-rule { display: none; }
+  body.dk-app .xb-banner p.xb-text { font-size: 12.5px; letter-spacing: 0.02em; }
+}
+
+/* Restore the pre Christmas ecosystem bar (deep navy) in place of the festive green */
+body.dk-app .eco-bar {
+  background: linear-gradient(90deg, rgba(6, 10, 28, 0.94), rgba(20, 12, 48, 0.9));
+  border-bottom: 1px solid rgba(34, 229, 255, 0.18);
+}
