@@ -1,0 +1,346 @@
+/* Liquid Diamond and Prism Caustics: whole site theme for www.dali-ai.co.uk (Concept 1, owner approved 23 Dec 2026).
+   Loaded last, after all other stylesheets. Bright diamond pearl canvas, frosted crystal cards, obsidian ink text,
+   prismatic cobalt, magenta, gold and cyan accents. The Merry Christmas hero and products strip keep their festive colours. */
+
+:root {
+  --ld-canvas: #F7F9FF;
+  --ld-ink: #0B1020;
+  --ld-body: #1E293B;
+  --ld-soft: #334155;
+  --ld-muted: #475569;
+  --ld-cobalt: #1F4BFF;
+  --ld-magenta: #FF4FA3;
+  --ld-gold: #FFC857;
+  --ld-cyan: #22D3EE;
+  --ld-glass: rgba(255, 255, 255, 0.8);
+  --ld-prism-border: linear-gradient(135deg, rgba(31, 75, 255, 0.55), rgba(34, 211, 238, 0.5) 30%, rgba(255, 255, 255, 0.9) 50%, rgba(255, 79, 163, 0.5) 72%, rgba(255, 200, 87, 0.6));
+  --ld-cta: linear-gradient(100deg, #1F4BFF 0%, #6D4DFF 34%, #FF4FA3 68%, #FFB23F 100%);
+  --ld-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(11, 16, 32, 0.05), 0 18px 44px -22px rgba(31, 75, 255, 0.38), 0 10px 30px -24px rgba(255, 79, 163, 0.35);
+
+  /* Re-point the shared site tokens to the Liquid Diamond palette */
+  --dp-bg: 247 249 255;
+  --dp-surface: 255 255 255;
+  --dp-raised: 255 255 255;
+  --dp-overlay: 236 240 255;
+  --dp-ink: 11 16 32;
+  --dp-soft: 30 41 59;
+  --dp-muted: 71 85 105;
+  --dds-ink: #0B1020;
+  --dds-ink-rgb: 11 16 32;
+  --dds-soft: #1E293B;
+  --dds-soft-rgb: 30 41 59;
+  --dds-muted: #475569;
+  --dds-muted-rgb: 71 85 105;
+  --dk-ink: #0B1020;
+  --dk-soft: #1E293B;
+  --dk-text: #1E293B;
+  --dk-muted: #475569;
+  --dk-line: rgba(31, 75, 255, 0.14);
+  --dk-line-strong: rgba(31, 75, 255, 0.26);
+}
+
+/* ==== Canvas: diamond pearl with soft prism caustic light fields ==== */
+html { background-color: var(--ld-canvas); }
+body.dk-app {
+  color-scheme: light;
+  color: var(--ld-body);
+  background-color: var(--ld-canvas);
+  background-image:
+    radial-gradient(46rem 30rem at -6% -4%, rgba(31, 75, 255, 0.20), transparent 62%),
+    radial-gradient(40rem 26rem at 104% 2%, rgba(255, 79, 163, 0.18), transparent 62%),
+    radial-gradient(36rem 24rem at 88% 38%, rgba(255, 200, 87, 0.16), transparent 64%),
+    radial-gradient(42rem 28rem at 6% 62%, rgba(34, 211, 238, 0.18), transparent 64%),
+    radial-gradient(40rem 26rem at 96% 92%, rgba(124, 92, 255, 0.14), transparent 64%),
+    linear-gradient(180deg, #F7F9FF 0%, #F3F6FF 50%, #F8F6FF 100%);
+  background-attachment: scroll;
+}
+body.dk-app ::selection { background: rgba(255, 79, 163, 0.28); color: var(--ld-ink); }
+
+/* Prism light ribbons drifting behind the page, GPU only, painted under the content */
+body.dk-app::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    conic-gradient(from 210deg at 18% 22%, rgba(31, 75, 255, 0) 0deg, rgba(34, 211, 238, 0.16) 28deg, rgba(255, 255, 255, 0) 60deg, rgba(255, 79, 163, 0.14) 120deg, rgba(255, 200, 87, 0.14) 170deg, rgba(31, 75, 255, 0) 220deg),
+    conic-gradient(from 30deg at 84% 70%, rgba(255, 79, 163, 0) 0deg, rgba(255, 200, 87, 0.14) 36deg, rgba(255, 255, 255, 0) 70deg, rgba(31, 75, 255, 0.12) 140deg, rgba(34, 211, 238, 0.14) 190deg, rgba(255, 79, 163, 0) 240deg);
+  filter: blur(28px);
+  opacity: 0.9;
+  transform: translateZ(0);
+  animation: ld-caustic 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes ld-caustic {
+  from { transform: translate3d(-1.5%, -1%, 0) rotate(0deg) scale(1); }
+  to { transform: translate3d(1.5%, 1.2%, 0) rotate(4deg) scale(1.05); }
+}
+
+/* Decorative star fields from the old dark canvas become faint prism dust */
+.fx-stars::before, .fx-stars::after { opacity: 0.35; }
+
+/* ==== Text: crisp obsidian ink ==== */
+body.dk-app :is(h1, h2, h3, h4, h5, h6, p, li, dd, dt, td, th, small, strong, b, em, span, a, label, summary, blockquote, figcaption, div, button, legend, output, time, code):not(:is(.xc-hero, .xc-products-strip, .eco-bar) *) {
+  color: var(--ld-body);
+}
+body.dk-app :is(h1, h2, h3, h4, h5, h6):not(:is(.xc-hero, .xc-products-strip, .eco-bar) *) { color: var(--ld-ink); }
+body.dk-app :is(strong, b):not(:is(.xc-hero, .xc-products-strip, .eco-bar) *) { color: var(--ld-ink); }
+body.dk-app main a:not([class*="btn"]):not([class*="pill"]):not([class*="chip"]):not(:is(.xc-hero, .xc-products-strip, .eco-bar) *) { color: #1739D6; }
+
+/* Headings that used a light gradient text fill become a deep prism ink gradient */
+body.dk-app :is(h1, h2, h3, .fx-h, .side-h, .dsa-lead, .dsa-try-h, .dsa-try-unlock-h, .dsa-vc-h, .book-grad, .w3-tag):not(.xc-title) {
+  background-image: linear-gradient(100deg, #0B1020 0%, #14245C 38%, #1F4BFF 70%, #B4177A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+body.dk-app :is(h1, h2, h3).fx-h, body.dk-app h2.fx-h { color: transparent; -webkit-text-fill-color: transparent; }
+
+/* ==== DALI wordmark: vivid prismatic cobalt, cyan, magenta and gold with glass shine ==== */
+body.dk-app span.dali-mark:not(.dali-mark--on-btn) {
+  --dm-spectrum: linear-gradient(100deg, #1F4BFF 0%, #0B7BFF 18%, #00B8E6 34%, #D6249A 54%, #F0447F 66%, #E08A00 82%, #1F4BFF 100%);
+}
+
+/* ==== Header and navigation: frosted crystal ==== */
+body.dk-app .site-header {
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: 1px solid rgba(31, 75, 255, 0.12);
+  box-shadow: 0 10px 30px -24px rgba(31, 75, 255, 0.45);
+}
+body.dk-app .site-header::after { background: linear-gradient(90deg, transparent, #1F4BFF, #22D3EE, #FF4FA3, #FFC857, transparent); opacity: 0.75; }
+body.dk-app .brand-text span:not(.dali-mark) { color: var(--ld-soft); }
+body.dk-app .nav-list a, body.dk-app .menu-panel a { color: var(--ld-ink); }
+body.dk-app .nav-list a[aria-current="page"] { color: #1739D6; }
+body.dk-app .menu summary { background: rgba(255, 255, 255, 0.85); border-color: rgba(31, 75, 255, 0.22); color: var(--ld-ink); }
+body.dk-app .menu-bars, body.dk-app .menu-bars::before, body.dk-app .menu-bars::after { background: var(--ld-ink); }
+body.dk-app .menu-panel {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(31, 75, 255, 0.16);
+  box-shadow: var(--ld-card-shadow);
+}
+body.dk-app .xc-snow-toggle { background: rgba(255, 255, 255, 0.85); border-color: rgba(31, 75, 255, 0.2); }
+body.dk-app .xc-snow-toggle, body.dk-app .xc-snow-toggle span { color: #8A5A00; }
+
+/* ==== Frosted crystal cards and panels ==== */
+body.dk-app :is(.card, .dds-glass, .dc-card, .w3-card, .flow-step, .road, .eco-node a, .eco-detail, .status-strip a, .platform, .journey-request, .ph-card, .ph-timeline, .tier, .plan, .offer-card, .sc-tile, .why-tile, .why-chips li, .product-card, .feature, .price-card, .na-card, .pt-card, .rx-card, .cd-card, .pv-card, .hub-card, .menu-next, .faq details, details.faq, .legal-card, .side-card) {
+  background-color: var(--ld-glass);
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.72)),
+    radial-gradient(90% 120% at 0% 0%, rgba(31, 75, 255, 0.08), transparent 60%),
+    radial-gradient(90% 120% at 100% 100%, rgba(255, 79, 163, 0.08), transparent 60%);
+  border: 1px solid rgba(31, 75, 255, 0.14);
+  box-shadow: var(--ld-card-shadow);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+body.dk-app .dds-glass-edge::before { background: var(--ld-prism-border); opacity: 0.8; }
+
+/* Sections that painted their own dark canvas */
+body.dk-app .dsa-showcase { background: transparent; color: var(--ld-body); }
+body.dk-app .dsa-bg { background: transparent; }
+body.dk-app .dsa-bg .dsa-aurora-1 { background: radial-gradient(closest-side, rgba(34, 211, 238, 0.30), rgba(34, 211, 238, 0.08) 55%, transparent 75%); }
+body.dk-app .dsa-bg .dsa-aurora-2 { background: radial-gradient(closest-side, rgba(255, 79, 163, 0.24), rgba(255, 79, 163, 0.07) 55%, transparent 75%); }
+body.dk-app .dsa-bg .dsa-aurora-3 { background: radial-gradient(closest-side, rgba(255, 200, 87, 0.22), rgba(255, 200, 87, 0.06) 55%, transparent 75%); }
+body.dk-app .dsa-stars { opacity: 0.18; filter: invert(1); }
+body.dk-app .dsa-grid { background-image: linear-gradient(rgba(31, 75, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(31, 75, 255, 0.07) 1px, transparent 1px); }
+body.dk-app .dsa-panel {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.70));
+  border: 1px solid rgba(31, 75, 255, 0.16);
+  box-shadow: inset 0 1px 0 #fff, 0 30px 70px -36px rgba(31, 75, 255, 0.45), 0 20px 50px -40px rgba(255, 79, 163, 0.45);
+}
+
+/* ==== Buttons: jewel prism gradients, white text with a fine dark edge ==== */
+body.dk-app :is(.btn-primary, .nav-demo-pill, .btn-start-free, .menu-panel .menu-install, .dsa-btn-primary, .header-cta) {
+  background-color: #1F4BFF;
+  background-image: var(--ld-cta);
+  background-size: 200% 100%;
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 10px 26px -10px rgba(31, 75, 255, 0.65), 0 8px 24px -12px rgba(255, 79, 163, 0.55);
+  animation: ld-cta-flow 9s ease-in-out infinite alternate;
+}
+@keyframes ld-cta-flow { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+body.dk-app :is(.btn-primary, .nav-demo-pill, .btn-start-free, .menu-install, .dsa-btn-primary, .header-cta),
+body.dk-app :is(.btn-primary, .nav-demo-pill, .btn-start-free, .menu-install, .dsa-btn-primary, .header-cta) :is(span, strong) {
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  text-shadow: 0 1px 0 rgba(11, 16, 32, 0.55), 0 0 1px rgba(11, 16, 32, 0.8);
+}
+body.dk-app :is(.btn-primary, .dsa-btn-primary) svg { color: #fff; stroke: #fff; }
+body.dk-app :is(.btn-secondary, .btn-ghost, .dsa-btn-secondary) {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(31, 75, 255, 0.28);
+  box-shadow: inset 0 1px 0 #fff, 0 8px 22px -14px rgba(31, 75, 255, 0.5);
+}
+body.dk-app :is(.btn-secondary, .btn-ghost, .dsa-btn-secondary), body.dk-app :is(.btn-secondary, .btn-ghost, .dsa-btn-secondary) span { color: var(--ld-ink); -webkit-text-fill-color: var(--ld-ink); text-shadow: none; }
+
+/* ==== Status badges stay as the owner set them ==== */
+body.dk-app .badge-live-now, body.dk-app .badge-live-now * { color: #7dffbf; }
+body.dk-app :is(.badge-dev, .badge-dev-neon, .badge-dev-src), body.dk-app :is(.badge-dev, .badge-dev-neon, .badge-dev-src) * { color: #f0b8ff; }
+
+/* ==== Footer ==== */
+body.dk-app .site-footer {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.78));
+  border-top: 1px solid rgba(31, 75, 255, 0.12);
+}
+body.dk-app .site-footer a { color: #1739D6; }
+
+/* ==== Merry Christmas stays festive and untouched ==== */
+
+@media (prefers-reduced-motion: reduce) {
+  body.dk-app::before, body.dk-app :is(.btn-primary, .nav-demo-pill, .btn-start-free, .menu-panel .menu-install, .dsa-btn-primary, .header-cta) { animation: none; }
+}
+
+/* ================= Pass 2: dark panels become frosted crystal ================= */
+body.dk-app :is(.dsa-try, .dsa-vc-card, .dsa-core, .dsa-compare, .dsa-topup-list li, .ah-vis, .ah-paper, .ah-report, .eco-core, .eco-fx-panel, .eco-next-static, .na-panel, .pt-panel, .sc-inner, .dsa-hub-stage, .dsa-node, .dc-col-link, .w3-panel, .rx-invite, .build-panel, .pt-close) {
+  background-color: rgba(255, 255, 255, 0.82);
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.74)),
+    radial-gradient(90% 120% at 0% 0%, rgba(31, 75, 255, 0.10), transparent 60%),
+    radial-gradient(90% 120% at 100% 100%, rgba(255, 79, 163, 0.10), transparent 60%);
+  border-color: rgba(31, 75, 255, 0.16);
+  box-shadow: var(--ld-card-shadow);
+  color: var(--ld-body);
+}
+body.dk-app .dsa-try { border: 1px solid transparent; background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.82)), var(--ld-prism-border); background-origin: border-box; background-clip: padding-box, border-box; }
+body.dk-app .dsa-vc-sep { background-image: linear-gradient(160deg, rgba(241, 245, 255, 0.95), rgba(233, 238, 252, 0.85)); }
+body.dk-app :is(.dsa-try-field, .dsa-try-input, #dsa-try-input) { background-color: rgba(255, 255, 255, 0.95); color: var(--ld-ink); border-color: rgba(31, 75, 255, 0.25); }
+body.dk-app #dsa-try-input::placeholder { color: #5B6B85; opacity: 1; }
+body.dk-app :is(.dsa-try-chip, .dsa-try-mode) { background: rgba(255, 255, 255, 0.9); border-color: rgba(31, 75, 255, 0.22); color: var(--ld-ink); }
+body.dk-app .dsa-try-mode.is-active { background-image: linear-gradient(100deg, rgba(31, 75, 255, 0.16), rgba(255, 79, 163, 0.16), rgba(255, 200, 87, 0.18)); border-color: rgba(31, 75, 255, 0.55); }
+body.dk-app .btn-secondary, body.dk-app .btn-secondary span { color: var(--ld-ink); -webkit-text-fill-color: var(--ld-ink); }
+body.dk-app .menu-panel .menu-install, body.dk-app .menu-panel .menu-install span { color: #fff; -webkit-text-fill-color: #fff; }
+
+
+/* ================= Pass 3: inner dark layers of the DALI One search bar and panels ================= */
+body.dk-app .dsa-try::before {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.97), rgba(244, 247, 255, 0.94)),
+    radial-gradient(70% 60% at 0% 0%, rgba(34, 211, 238, 0.14), transparent 60%),
+    radial-gradient(70% 60% at 100% 100%, rgba(255, 79, 163, 0.12), transparent 60%);
+}
+body.dk-app .dsa-vc-card::before { background: linear-gradient(165deg, rgba(255, 255, 255, 0.92), rgba(240, 244, 255, 0.88)); }
+body.dk-app .dsa-vc-sep::before { background: linear-gradient(165deg, rgba(238, 242, 252, 0.95), rgba(228, 234, 248, 0.92)); }
+body.dk-app .dsa-node-name { background: rgba(255, 255, 255, 0.9); color: var(--ld-ink); border-color: rgba(31, 75, 255, 0.2); }
+
+/* ================= Pass 4: prompt field, pale gradient numbers and names ================= */
+body.dk-app .dsa-try-field {
+  background-color: #fff;
+  background-image: linear-gradient(#fff, #fff), var(--ld-prism-border);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+body.dk-app .dsa-bar-spark { color: var(--ld-cobalt); }
+body.dk-app :is(.dsa-plan-price strong, .offer-big strong, .op-big strong, .sc-price strong.num, .tier-price .num) {
+  background-image: linear-gradient(100deg, #1F4BFF 0%, #7C3AED 45%, #D6249A 100%);
+}
+body.dk-app :is(.eco-name, .eco-grad, .dds-gradient-text, .nav-dali, .na-title span:not(.dali-mark)) {
+  background-image: linear-gradient(100deg, #1F4BFF 0%, #0090D6 40%, #C41F8E 75%, #B8740A 100%);
+}
+body.dk-app .dsa-plan {
+  background-color: rgba(255, 255, 255, 0.82);
+  background-image: linear-gradient(165deg, rgba(255, 255, 255, 0.95), rgba(244, 247, 255, 0.82));
+  border: 1px solid rgba(31, 75, 255, 0.14);
+  box-shadow: var(--ld-card-shadow);
+}
+body.dk-app .dsa-plan-featured {
+  background-image: radial-gradient(120% 90% at 50% 0%, rgba(34, 211, 238, 0.18), transparent 65%), linear-gradient(165deg, rgba(255, 255, 255, 0.96), rgba(238, 242, 255, 0.86));
+  border-color: rgba(31, 75, 255, 0.4);
+}
+body.dk-app .dsa-showcase .dsa-bar .dsa-try-field {
+  background: linear-gradient(#fff, #fff) padding-box, linear-gradient(110deg, #1F4BFF, #22D3EE 30%, #FF4FA3 65%, #FFC857) border-box;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8), 0 10px 30px -10px rgba(31, 75, 255, 0.45), 0 8px 30px -14px rgba(255, 79, 163, 0.45);
+}
+body.dk-app .dsa-showcase .dsa-bar .dsa-try-field input { background: transparent; color: var(--ld-ink); caret-color: var(--ld-cobalt); }
+body.dk-app .dsa-showcase .dsa-bar .dsa-try-field input::placeholder { color: #5B6B85; }
+body.dk-app .dsa-showcase .dsa-bar .dsa-try-field:focus-within { box-shadow: 0 0 0 3px rgba(31, 75, 255, 0.28), 0 12px 36px -8px rgba(255, 79, 163, 0.5); }
+
+/* ================= Pass 5: Ask Albie helper in frosted crystal ================= */
+body.dk-app .dhc-panel {
+  background: radial-gradient(120% 70% at 0% 0%, rgba(31, 75, 255, 0.10), transparent 60%), radial-gradient(110% 60% at 100% 0%, rgba(255, 79, 163, 0.10), transparent 60%), linear-gradient(160deg, rgba(255, 255, 255, 0.98), rgba(244, 247, 255, 0.98));
+  box-shadow: 0 0 0 1px rgba(31, 75, 255, 0.18), 0 30px 70px -30px rgba(31, 75, 255, 0.45), inset 0 1px 0 #fff;
+}
+body.dk-app .dhc-panel::after, body.dk-app .dhc-panel::before { background: linear-gradient(90deg, #1F4BFF, #22D3EE, #FF4FA3, #FFC857, #1F4BFF); background-size: 200% 100%; }
+body.dk-app .dhc-head { border-bottom-color: rgba(31, 75, 255, 0.12); background: radial-gradient(120% 140% at 0% 0%, rgba(31, 75, 255, 0.10), transparent 60%), radial-gradient(120% 140% at 100% 0%, rgba(255, 200, 87, 0.14), transparent 60%); }
+body.dk-app .dhc-bubble { background: linear-gradient(135deg, #fff, #F1F4FF); box-shadow: 0 0 0 1px rgba(31, 75, 255, 0.25), 0 14px 30px -12px rgba(31, 75, 255, 0.4); }
+body.dk-app .dhc-bubble::after { background: #fff; border-right-color: rgba(31, 75, 255, 0.25); border-bottom-color: rgba(31, 75, 255, 0.25); }
+body.dk-app .dhc-bubble-open { color: var(--ld-ink); -webkit-text-stroke: 0; text-shadow: none; }
+body.dk-app .dhc-bubble-x { background: rgba(31, 75, 255, 0.08); color: var(--ld-soft); }
+body.dk-app .dhc-launch-pill { color: var(--ld-ink); }
+body.dk-app .dhc-bot { background: linear-gradient(150deg, #EEF2FF, #F8F9FF); box-shadow: inset 0 0 0 1px rgba(31, 75, 255, 0.18), inset 0 1px 0 #fff; color: var(--ld-ink); }
+body.dk-app .dhc-bot strong, body.dk-app .dhc-msg strong { color: var(--ld-ink); }
+body.dk-app .dhc-user { background: linear-gradient(135deg, rgba(31, 75, 255, 0.14), rgba(34, 211, 238, 0.16)); box-shadow: inset 0 0 0 1px rgba(31, 75, 255, 0.35); color: var(--ld-ink); }
+body.dk-app .dhc-icon-btn { border-color: rgba(31, 75, 255, 0.22); background: rgba(31, 75, 255, 0.05); color: var(--ld-soft); }
+body.dk-app .dhc-qr-btn { border-color: rgba(31, 75, 255, 0.4); background: #fff; }
+body.dk-app .dhc-qr-btn.is-primary, body.dk-app .dhc-qr-btn.is-primary * { color: #fff; }
+body.dk-app .dhc-listen { border-color: rgba(31, 75, 255, 0.35); background: rgba(31, 75, 255, 0.07); color: #1739D6; }
+body.dk-app .dhc-note { color: var(--ld-muted); }
+body.dk-app .dhc-root input, body.dk-app .dhc-root textarea { background: #fff; color: var(--ld-ink); border-color: rgba(31, 75, 255, 0.35); }
+body.dk-app .dhc-root input::placeholder, body.dk-app .dhc-root textarea::placeholder { color: #5B6B85; }
+body.dk-app .dhc-qr-btn.is-primary { background: var(--ld-cta); border-color: transparent; }
+
+/* ================= Image Generator toggle on the DALI One AI Search bar ================= */
+.dsa-img-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 12px; }
+body.dk-app .dsa-img-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 9px 18px 9px 14px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  color: var(--ld-ink);
+  background: linear-gradient(#fff, #fff) padding-box, linear-gradient(110deg, #1F4BFF, #22D3EE 32%, #FF4FA3 68%, #FFC857) border-box;
+  box-shadow: inset 0 1px 0 #fff, 0 8px 22px -12px rgba(31, 75, 255, 0.55), 0 6px 20px -14px rgba(255, 79, 163, 0.55);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+body.dk-app .dsa-img-toggle .dsa-img-ico { width: 22px; height: 22px; flex: none; color: #1F4BFF; }
+body.dk-app .dsa-img-toggle:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 #fff, 0 12px 28px -12px rgba(255, 79, 163, 0.65); }
+body.dk-app .dsa-img-toggle:focus-visible { outline: 3px solid rgba(31, 75, 255, 0.45); outline-offset: 2px; }
+body.dk-app .dsa-img-toggle.is-on {
+  color: #fff;
+  background: linear-gradient(100deg, #1F4BFF 0%, #6D4DFF 36%, #FF4FA3 70%, #FFB23F 100%) padding-box, linear-gradient(100deg, #1F4BFF, #FF4FA3, #FFC857) border-box;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 0 3px rgba(255, 79, 163, 0.22), 0 10px 28px -10px rgba(31, 75, 255, 0.7), 0 8px 26px -12px rgba(255, 79, 163, 0.7);
+}
+body.dk-app .dsa-img-toggle.is-on .dsa-img-toggle-label { color: #fff; text-shadow: 0 1px 0 rgba(11, 16, 32, 0.55), 0 0 1px rgba(11, 16, 32, 0.8); }
+body.dk-app .dsa-img-toggle.is-on .dsa-img-ico { color: #fff; }
+body.dk-app .dsa-img-toggle[disabled] { opacity: 0.55; cursor: not-allowed; }
+.dsa-img-hint {
+  margin: 0;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #1739D6;
+  background: linear-gradient(100deg, rgba(31, 75, 255, 0.10), rgba(255, 79, 163, 0.10), rgba(255, 200, 87, 0.16));
+  border: 1px solid rgba(31, 75, 255, 0.22);
+}
+.dsa-img-hint[hidden] { display: none; }
+body.dk-app .dsa-try.is-image-mode .dsa-try-field { box-shadow: 0 0 0 3px rgba(255, 79, 163, 0.22), 0 12px 36px -8px rgba(31, 75, 255, 0.45); }
+@media (max-width: 520px) {
+  .dsa-img-row { gap: 8px; }
+  body.dk-app .dsa-img-toggle { width: 100%; justify-content: center; }
+  .dsa-img-hint { border-radius: 14px; width: 100%; text-align: center; }
+}
+
+/* ================= Outward wave contactless D emblem for DALI One ================= */
+.dsa-centre-ld .dsa-badge, .dsa-centre-ld .dsa-orbit { display: none; }
+.dsa-centre-ld .dsa-ld-emblem { position: relative; z-index: 2; display: block; width: 132px; height: auto; filter: drop-shadow(0 14px 22px rgba(31, 75, 255, 0.28)); }
+@media (min-width: 900px) { .dsa-centre-ld .dsa-ld-emblem { width: 156px; } }
+
+/* Eyebrow labels: deep prism ink so they read clearly on the bright canvas */
+body.dk-app .dds-eyebrow:not(:is(.xc-hero, .xc-products-strip, .eco-bar) *) { color: #1739D6; }
+
+/* Pointer glow on the bright canvas: a soft prismatic sheen that follows the pointer and never washes out the prompt bar */
+body.dk-app .dsa-spec-surface { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 30%), rgba(34, 211, 238, 0.12), rgba(255, 79, 163, 0.08) 40%, transparent 70%); }
+body.dk-app .dsa-spec-border { display: none; }
+
+/* Pre publish polish: crisp white labels on the dark Ask Albie pill and the products Merry Christmas banner button */
+body.dk-app .dhc-root .dhc-launch span.dhc-launch-pill { color: #fff; }
+body.dk-app .xc-products-strip a.xc-btn.xc-btn-primary, body.dk-app .xc-products-strip a.xc-btn.xc-btn-primary:hover, body.dk-app .xc-products-strip a.xc-btn.xc-btn-primary:focus-visible { color: #fff; }

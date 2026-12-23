@@ -52,6 +52,22 @@
   var modes = [].slice.call(box.querySelectorAll(".dsa-try-mode"));
   var mode = "CONSENSUS", busy = false, history = [], trialMissing = false;
 
+  /* Image Generator toggle (owner request, 23 Dec 2026): when on, each prompt is sent as an image request. */
+  var imgToggle = document.getElementById("dsa-img-toggle");
+  var imgHint = document.getElementById("dsa-img-hint");
+  var imgLabel = imgToggle ? imgToggle.querySelector(".dsa-img-toggle-label") : null;
+  var basePlaceholder = input.getAttribute("placeholder") || "Ask DALI One anything...";
+  var imageMode = false;
+  function setImageMode(on) {
+    imageMode = !!on;
+    box.classList.toggle("is-image-mode", imageMode);
+    if (imgToggle) { imgToggle.setAttribute("aria-pressed", imageMode ? "true" : "false"); imgToggle.classList.toggle("is-on", imageMode); }
+    if (imgLabel) imgLabel.textContent = imageMode ? "Image Generator: ON" : "Image Generator";
+    if (imgHint) imgHint.hidden = !imageMode;
+    input.placeholder = imageMode ? "Describe your image..." : basePlaceholder;
+  }
+  if (imgToggle) imgToggle.addEventListener("click", function () { setImageMode(!imageMode); if (!input.disabled) input.focus(); });
+
   /* Daily allowance: the stored count belongs to one UTC day (YYYY-MM-DD), the same day the server uses. */
   function today() { return new Date().toISOString().slice(0, 10); }
   var memUsed = 0, memDay = "";
@@ -85,6 +101,7 @@
   function lock() {
     input.disabled = true; run.disabled = true;
     chips.forEach(function (c) { c.disabled = true; });
+    if (imgToggle) imgToggle.disabled = true;
     unlock.hidden = false;
   }
 
@@ -195,7 +212,9 @@
   function ask(message, sentMode) {
     var chat = function () { return post("/api/widget/chat", { widgetKey: WIDGET_KEY, message: message, mode: sentMode, history: history.slice(-10) }); };
     if (trialMissing) return chat();
-    return post("/api/widget/trial", { message: message, prompt: message, mode: sentMode }, true).then(function (res) {
+    var trialBody = { message: message, prompt: message, mode: sentMode };
+    if (imageMode) trialBody.forceImage = true;
+    return post("/api/widget/trial", trialBody, true).then(function (res) {
       if (res.status === 404 || res.status === 405 || res.status === 501) { trialMissing = true; return chat(); }
       return res;
     }).catch(function () { trialMissing = true; return chat(); });
@@ -208,7 +227,7 @@
     if (!message) { input.focus(); return; }
     busy = true; run.disabled = true;
     var sentMode = mode;
-    statusText.textContent = sentMode === "SMART" ? "Smart Route is thinking" : "Dali Consensus is thinking";
+    statusText.textContent = imageMode ? "DALI One is creating your image" : (sentMode === "SMART" ? "Smart Route is thinking" : "Dali Consensus is thinking");
     status.hidden = false;
     addQuestion(message);
     ask(message, sentMode).then(function (res) {
