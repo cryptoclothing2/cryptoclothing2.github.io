@@ -1,6 +1,9 @@
-/* DALI One Concierge Widget for www.dali-ai.co.uk (preview).
-   Answers come from DALI One (OpenAI, xAI Grok and Google Gemini) through POST /api/widget/chat.
-   If that service cannot answer, the widget shows built in DALI AI Systems guide answers instead, so visitors never see an error.
+/* Ask Albie: guided help widget for www.dali-ai.co.uk (preview).
+   Replaces the earlier DALI One concierge. Albie is a friendly cartoon Albert Einstein guide who points visitors
+   in the right direction with ManyChat style quick reply buttons, and shares verified Albert Einstein quotes.
+   Visitors can also type a question, and Albie matches keywords to the right guided answer.
+   For open questions that match no keyword, Albie asks DALI One (OpenAI, xAI Grok and Google Gemini) through
+   POST https://dali-super-ai.fly.dev/api/widget/chat, and falls back to a helpful menu if that service cannot answer.
    Conversation history is kept in the page only (last 10 turns) and is not stored. The stylesheet loads once the page is idle. */
 (function () {
   "use strict";
@@ -11,56 +14,154 @@
   var API_URL = "https://dali-super-ai.fly.dev/api/widget/chat";
   var WIDGET_KEY = "dali_wk_www_concierge_2026";
   var MODE_CONSENSUS = "CONSENSUS";
-  var MODE_SMART = "SMART";
   var HISTORY_MAX = 10;
-  var TIMEOUT_MS = 45000;
+  var TIMEOUT_MS = 20000;
 
+  /* Root relative paths, so the widget works from the homepage and from subpages such as /pricing/ or /products/. */
   var CSS_HREF = "/assets/dali-help-chat.css";
-  var SYMBOL = "/assets/dali-symbol-small.svg";
+  var ALBIE = "/assets/albie-avatar.jpg"; /* static portrait, also the fallback for reduced motion */
+  var ALBIE_ANIM = "/assets/albie-avatar.gif"; /* looping Smile, Wave, Eureka, Thinking, Mind blown, Laughing, Tongue out, Thumbs up */
+  var EMOTIONS = "/assets/albie/"; /* smile, wave, eureka, tongue, thinking, mindblown, laughing, thumbsup (160x160) */
+  var VOICE = "/assets/albie-voice/"; /* pre-generated Albie voice clips: welcome.mp3, quote-0.mp3 to quote-8.mp3 */
   var SUPPORT = "support@dali-ai.co.uk";
   var BUBBLE_KEY = "daliHelpBubbleSeen";
+  var DALI_ONE = "https://dali-super-ai.fly.dev";
 
-  var STARTERS = [
-    { label: "Compare DALI Plans", prompt: "Compare DALI Plans" },
-    { label: "Explore DALI CHAT", prompt: "Explore DALI CHAT" },
-    { label: "Payments & Bookings", prompt: "Payments & Bookings" },
-    { label: "Custom Business AI", prompt: "Custom Business AI" }
+  /* ---- Verified Albert Einstein quotes (text and year) ---- */
+  var QUOTES = [
+    { text: "Concern for man himself and his fate must always form the chief interest of all technical endeavours.", year: 1931 },
+    { text: "Imagination is more important than knowledge. Knowledge is limited. Imagination encircles the world.", year: 1929 },
+    { text: "Try not to become a man of success, but rather try to become a man of value.", year: 1955 },
+    { text: "The important thing is not to stop questioning. Curiosity has its own reason for existing.", year: 1955 },
+    { text: "Life is like riding a bicycle. To keep your balance, you must keep moving.", year: 1930 },
+    { text: "I have no special talents. I am only passionately curious.", year: 1952 },
+    { text: "Only a life lived for others is a life worthwhile.", year: 1932 },
+    { text: "It is the supreme art of the teacher to awaken joy in creative expression and knowledge.", year: 1931 },
+    { text: "A calm and modest life brings more happiness than the pursuit of success combined with constant restlessness.", year: 1922 }
+  ];
+  var HUMAN_LINES = [
+    "AI moves quickly, and a little human warmth still matters most. That is the spirit behind DALI AI Systems.",
+    "Technology is at its best when it helps people think, create and care for one another.",
+    "Behind all of this technology there are people, and people are what matter most.",
+    "Curiosity and kindness are human gifts, and good tools should help them grow."
   ];
 
-  /* ---- Built in guide answers (used when the DALI One service cannot answer) ---- */
-  var GUIDE = {
-    plans: "**DALI Suite** brings the DALI products together in one plan.\n\n- **Weekly:** £5.99 a week\n- **Monthly:** £13.99 a month\n- **Yearly:** £99.99 a year\n\nEach plan starts with a 3 Day Free Trial. Each product can also be bought on its own, and the DALI Community Hub is free.\n\nSee pricing: https://www.dali-ai.co.uk/pricing/",
-    chat: "**DALI CHAT** offers warm, private AI companions in three collections: **Original**, **Anime** and **Christmas**, with natural voices. It is **completely free to use**, and there is no charge on DALI CHAT across all three collections and companions. Businesses can ask us to tailor DALI CHAT for their teams, apps or customers.\n\nOpen DALI CHAT: https://chat.dali-ai.co.uk",
-    payments: "**DALI PAY** lets UK businesses share payment links and take card payments through Stripe. **DALI BOOK** handles bookings and deposits, and **DALI INVOICE** creates and sends invoices.\n\n- DALI PAY: https://www.dali-ai.co.uk/products/dali-pay/\n- DALI BOOK: https://www.dali-ai.co.uk/products/dali-book/\n- DALI INVOICE: https://www.dali-ai.co.uk/products/dali-invoice/",
-    business: "**DALI AI Systems** builds custom AI for businesses. **DALI One** brings OpenAI, xAI Grok and Google Gemini together, and we can tailor AI assistants, chat and automation for your teams, apps or customer experience.\n\nTell us what you need: https://www.dali-ai.co.uk/contact/",
-    superai: "**DALI One** is our flagship multi-model AI. It brings OpenAI, xAI Grok and Google Gemini together. With **Dali Consensus** the models collaborate on one answer, and with **Smart Route** your question goes to the model best suited to it. Businesses can add DALI One to their own websites with a chat widget.\n\nLearn more: https://dali-super-ai.fly.dev/#dali-search",
-    intel: "**DALI INTEL** helps UK businesses find and follow public sector opportunities and tenders, with clear summaries to support better decisions.\n\nExplore DALI INTEL: https://www.dali-ai.co.uk/products/dali-intel/",
-    connect: "**DALI CONNECT** is the DALI messaging space for conversations with the DALI team and community.\n\nExplore DALI CONNECT: https://www.dali-ai.co.uk/products/dali-connect/",
-    signin: "**DALI One** is our flagship multi-model AI, bringing OpenAI, xAI Grok and Google Gemini together. Sign in simply with Google, Microsoft/Outlook, Facebook or Email.\n\n- Sign in: https://dali-super-ai.fly.dev/login\n- Create a free Dali Access account: https://dali-super-ai.fly.dev/register",
-    community: "The **DALI Community Hub** is free to join. SuperChat in the Community Hub is £1.99 a week on its own, and it is included in the DALI Suite.\n\nExplore the Community Hub: https://www.dali-ai.co.uk/community/",
-    trial: "Each DALI plan starts with a **3 Day Free Trial**. You can start it from the pricing page.\n\nSee pricing: https://www.dali-ai.co.uk/pricing/",
-    support: "You can reach our support team by email at **" + SUPPORT + "**. We are happy to help."
+  /* ---- Guided answers ---- */
+  var MAIN = [
+    { label: "Try DALI One (Free)", action: "daliOne", primary: true },
+    { label: "See Pricing", action: "pricing" },
+    { label: "Explore Products", action: "products" },
+    { label: "Einstein Quote", action: "quote" },
+    { label: "Contact Support", action: "support" }
+  ];
+  var MENU_ONLY = { label: "Main Menu", action: "menu" };
+
+  var FLOWS = {
+    menu: {
+      text: "Of course. What would you like to do next?",
+      buttons: MAIN
+    },
+    daliOne: {
+      text: "**DALI One** brings **OpenAI**, **xAI Grok** and **Google Gemini** together in one place.\n\n- **5 free prompts per day** with no sign in\n- **10 free prompts per day** with free Google sign in\n\nGive it a go and see what three leading AI models can do together.",
+      buttons: [
+        { label: "Open DALI One", href: DALI_ONE, external: true, primary: true },
+        { label: "See Pricing", action: "pricing" },
+        MENU_ONLY
+      ]
+    },
+    pricing: {
+      text: "Here is our current pricing:\n\n- **DALI One:** from £12.99 a month\n- **DALI Suite:** £5.99 a week, £13.99 a month or £99.99 a year\n- **Standalone apps:** £3.99 a week, £9.99 a month or £69.99 a year\n\nThe full details are on our pricing page.",
+      buttons: [
+        { label: "View Pricing Page", href: "/pricing/", primary: true },
+        { label: "Try DALI One (Free)", action: "daliOne" },
+        MENU_ONLY
+      ]
+    },
+    products: {
+      text: "Here are our products. Tap one to open its page.",
+      buttons: [
+        { label: "DALI One", href: DALI_ONE, external: true, primary: true },
+        { label: "DALI PAY", href: "/products/dali-pay/" },
+        { label: "DALI BOOK", href: "/products/dali-book/" },
+        { label: "DALI INVOICE", href: "/products/dali-invoice/" },
+        { label: "DALI INTEL", href: "/products/dali-intel/" },
+        { label: "DALI CHAT", href: "https://chat.dali-ai.co.uk", external: true },
+        MENU_ONLY
+      ]
+    },
+    support: {
+      text: "Our support team is happy to help. Email us at **" + SUPPORT + "**, or send us a message through our contact page.",
+      buttons: [
+        { label: "Email Support", href: "mailto:" + SUPPORT, primary: true },
+        { label: "Contact Page", href: "/contact/" },
+        MENU_ONLY
+      ]
+    },
+    pay: {
+      text: "**DALI PAY** lets UK businesses share payment links and take card payments through Stripe.\n\n- DALI PAY: https://www.dali-ai.co.uk/products/dali-pay/",
+      buttons: [{ label: "Open DALI PAY", href: "/products/dali-pay/", primary: true }, { label: "See Pricing", action: "pricing" }, MENU_ONLY]
+    },
+    book: {
+      text: "**DALI BOOK** handles online bookings and deposits, with reminders and your own booking page.\n\n- DALI BOOK: https://www.dali-ai.co.uk/products/dali-book/",
+      buttons: [{ label: "Open DALI BOOK", href: "/products/dali-book/", primary: true }, { label: "See Pricing", action: "pricing" }, MENU_ONLY]
+    },
+    invoice: {
+      text: "**DALI INVOICE** creates branded invoices, issued, locked and tracked for you.\n\n- DALI INVOICE: https://www.dali-ai.co.uk/products/dali-invoice/",
+      buttons: [{ label: "Open DALI INVOICE", href: "/products/dali-invoice/", primary: true }, { label: "See Pricing", action: "pricing" }, MENU_ONLY]
+    },
+    intel: {
+      text: "**DALI INTEL** helps you see what changes on your competitors' public web pages, with clear summaries to support better decisions.\n\n- DALI INTEL: https://www.dali-ai.co.uk/products/dali-intel/",
+      buttons: [{ label: "Open DALI INTEL", href: "/products/dali-intel/", primary: true }, { label: "See Pricing", action: "pricing" }, MENU_ONLY]
+    },
+    chat: {
+      text: "**DALI CHAT** offers warm, friendly AI companions with natural voices, and it is free to use.\n\n- DALI CHAT: https://chat.dali-ai.co.uk",
+      buttons: [{ label: "Open DALI CHAT", href: "https://chat.dali-ai.co.uk", external: true, primary: true }, MENU_ONLY]
+    },
+    connect: {
+      text: "**DALI CONNECT** helps you send DALI payment, booking and invoice links.\n\n- DALI CONNECT: https://www.dali-ai.co.uk/products/dali-connect/",
+      buttons: [{ label: "Open DALI Connect", href: "/products/dali-connect/", primary: true }, MENU_ONLY]
+    },
+    community: {
+      text: "The **DALI Community Hub** is free to join.\n\n- Community Hub: https://www.dali-ai.co.uk/community/",
+      buttons: [{ label: "Open Community Hub", href: "/community/", primary: true }, MENU_ONLY]
+    },
+    trial: {
+      text: "Each DALI Suite plan starts with a **3 Day Free Trial**, and you can start it from the pricing page.",
+      buttons: [{ label: "View Pricing Page", href: "/pricing/", primary: true }, { label: "Try DALI One (Free)", action: "daliOne" }, MENU_ONLY]
+    },
+    signin: {
+      text: "**DALI One** brings OpenAI, xAI Grok and Google Gemini together. You can sign in with Google, Microsoft/Outlook, Facebook or Email.\n\n- Sign in: https://dali-super-ai.fly.dev/login\n- Create a free account: https://dali-super-ai.fly.dev/register",
+      buttons: [{ label: "Open DALI One", href: DALI_ONE, external: true, primary: true }, MENU_ONLY]
+    },
+    business: {
+      text: "**DALI AI Systems** builds custom AI and automation for businesses. Tell us what you need and we will point you in the right direction.\n\n- Contact us: https://www.dali-ai.co.uk/contact/",
+      buttons: [{ label: "Contact Page", href: "/contact/", primary: true }, { label: "Explore Products", action: "products" }, MENU_ONLY]
+    }
   };
-  var GUIDE_RULES = [
-    ["trial", /\b(trial|3 day|three day|try before)\b/],
-    ["support", /\b(support|contact|email|e-mail|human|person|speak to|talk to someone)\b/],
-    ["superai", /\b(super ai|consensus|smart route|multi-model|multimodel|widget|grok|gemini|openai|models)\b/],
-    ["chat", /\b(dali chat|chat|companion|companions|anime|christmas|santa|original collection)\b/],
-    ["payments", /\b(payment|payments|pay|paid|booking|bookings|book|invoice|invoices|deposit|stripe)\b/],
-    ["intel", /\b(intel|tender|tenders|contract|contracts|procurement)\b/],
-    ["connect", /\b(connect)\b/],
-    ["signin", /\b(sign in|sign up|log in|login|account|register)\b/],
-    ["community", /\b(community|hub|superchat)\b/],
-    ["business", /\b(business|businesses|custom|bespoke|integrate|integration|company|enterprise)\b/],
-    ["plans", /\b(plan|plans|price|prices|pricing|cost|costs|how much|membership|suite|compare|£|subscribe)\b/]
-  ];
-  var STARTER_GUIDE = { "Compare DALI Plans": "plans", "Explore DALI CHAT": "chat", "Payments & Bookings": "payments", "Custom Business AI": "business" };
 
-  function guideFor(q) {
-    if (STARTER_GUIDE[q]) return GUIDE[STARTER_GUIDE[q]];
-    var t = " " + q.toLowerCase().replace(/[?!.,]/g, " ").replace(/\s+/g, " ") + " ";
-    for (var i = 0; i < GUIDE_RULES.length; i++) if (GUIDE_RULES[i][1].test(t)) return GUIDE[GUIDE_RULES[i][0]];
-    return "Thank you for your question. I can help with DALI One, DALI CHAT, the DALI plans and pricing, DALI PAY, DALI BOOK, DALI INVOICE, DALI INTEL, DALI CONNECT and the DALI Community Hub. For anything else, please email our support team at **" + SUPPORT + "**.";
+  var RULES = [
+    ["quote", /\b(einstein|quotes?|inspir\w*|human\w*|albie|albi|wisdom|motivat\w*)\b/],
+    ["daliOne", /\b(dali one|super ai|free prompts?|try free|consensus|smart route|multi-model|multimodel|grok|gemini|openai|models?)\b/],
+    ["pricing", /\b(pric\w*|plans?|costs?|how much|membership|suite|subscri\w*|£)\b/],
+    ["trial", /\b(trial|3 day|three day)\b/],
+    ["support", /\b(support|contact|e-?mail|speak to|talk to (a|someone)|help me)\b/],
+    ["pay", /\b(dali pay|pay|payment|payments|paid|stripe)\b/],
+    ["book", /\b(dali book|book|booking|bookings|deposit|deposits)\b/],
+    ["invoice", /\b(dali invoice|invoice|invoices|invoicing)\b/],
+    ["intel", /\b(dali intel|intel|competitor|competitors|tenders?)\b/],
+    ["chat", /\b(dali chat|chat|companions?)\b/],
+    ["connect", /\bconnect\b/],
+    ["community", /\b(community|hub|superchat)\b/],
+    ["signin", /\b(sign in|sign up|log in|login|account|register)\b/],
+    ["business", /\b(business|businesses|custom|bespoke|integrat\w*|enterprise)\b/],
+    ["products", /\b(products?|apps?|explore)\b/],
+    ["menu", /\b(menu|hello|hi|hey|start)\b/]
+  ];
+
+  function matchFlow(q) {
+    var t = " " + q.toLowerCase().replace(/[?!.,;:()"]/g, " ").replace(/\s+/g, " ") + " ";
+    for (var i = 0; i < RULES.length; i++) if (RULES[i][1].test(t)) return RULES[i][0];
+    return null;
   }
 
   /* ---- Safe markdown-lite rendering (DOM nodes only, no innerHTML) ---- */
@@ -91,7 +192,7 @@
 
   function inline(parent, text) {
     var last = 0, m;
-    var re = new RegExp(INLINE.source, "g"); // own regex per call, since bold recurses into inline
+    var re = new RegExp(INLINE.source, "g");
     while ((m = re.exec(text))) {
       if (m.index > last) daliText(parent, text.slice(last, m.index));
       var tok = m[0];
@@ -119,7 +220,6 @@
   function renderMarkdown(container, src) {
     var lines = String(src).replace(/\r/g, "").split("\n");
     var para = null, list = null;
-    function closePara() { para = null; }
     lines.forEach(function (raw) {
       var line = raw.replace(/^\s*#{1,6}\s+/, "").trim();
       if (!line) { para = null; list = null; return; }
@@ -137,10 +237,9 @@
       else para.appendChild(document.createElement("br"));
       inline(para, line);
     });
-    closePara();
   }
 
-  /* ---- Engine attribution ---- */
+  /* ---- Engine attribution (for open questions answered by DALI One) ---- */
   function friendlyModel(v) {
     var s = String(v || "").toLowerCase();
     if (!s) return "";
@@ -149,7 +248,7 @@
     if (/gemini|google/.test(s)) return "Google Gemini";
     return "";
   }
-  function enginesFrom(data, mode) {
+  function enginesFrom(data) {
     var list = data.modelsUsed || data.models;
     if (!Array.isArray(list)) list = list ? [list] : [];
     if (!list.length && (data.provider || data.model)) list = [data.provider || data.model];
@@ -158,24 +257,38 @@
       var n = friendlyModel(typeof v === "object" && v ? (v.provider || v.model || v.name) : v);
       if (n && names.indexOf(n) < 0) names.push(n);
     });
-    var rm = String(data.routingMode || mode || "").toUpperCase();
-    var consensus = rm === MODE_CONSENSUS || (!rm && names.length > 1);
-    if (consensus) {
-      if (!names.length) names = ["OpenAI", "xAI Grok", "Google Gemini"];
-      return { label: "Dali Consensus", names: names, consensus: true };
-    }
-    return { label: "Smart Route", names: names, consensus: false };
+    if (!names.length) names = ["OpenAI", "xAI Grok", "Google Gemini"];
+    return names;
   }
 
   /* ---- State ---- */
-  var root, launch, bubble, panel, log, input, send, chips, modes, built = false;
-  var currentMode = MODE_CONSENSUS, history = [], busy = false, greeted = false;
+  var root, launch, bubble, panel, log, input, send, built = false;
+  var history = [], busy = false, greeted = false, quoteIndex = -1, quoteCount = 0;
 
   function el(tag, cls, attrs) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
     if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
     return e;
+  }
+  var reduceMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  var animatedImgs = [];
+  function albieImg(cls, size, animated) {
+    var img = document.createElement("img");
+    img.className = cls; img.alt = ""; img.width = size; img.height = size; img.decoding = "async";
+    if (animated) {
+      animatedImgs.push(img);
+      img.src = reduceMotion && reduceMotion.matches ? ALBIE : ALBIE_ANIM;
+      img.onerror = function () { img.onerror = null; img.src = ALBIE; };
+    } else {
+      img.src = ALBIE;
+    }
+    return img;
+  }
+  if (reduceMotion && reduceMotion.addEventListener) {
+    reduceMotion.addEventListener("change", function () {
+      animatedImgs.forEach(function (img) { img.src = reduceMotion.matches ? ALBIE : ALBIE_ANIM; });
+    });
   }
   function svgIcon(paths) {
     var ns = "http://www.w3.org/2000/svg";
@@ -191,7 +304,6 @@
   }
 
   function scrollTo(m) { log.scrollTop = Math.max(0, m.offsetTop - log.offsetTop - 8); }
-  function scrollBottom() { log.scrollTop = log.scrollHeight; }
 
   function userMessage(text) {
     var m = el("div", "dhc-msg dhc-user");
@@ -200,59 +312,216 @@
     return m;
   }
 
-  function botShell() {
+  function emotionImg(name) {
+    var img = document.createElement("img");
+    img.className = "dhc-mini-img"; img.src = EMOTIONS + (name || "smile") + ".jpg"; img.alt = "";
+    img.width = 34; img.height = 34; img.decoding = "async"; img.loading = "lazy";
+    img.onerror = function () { img.onerror = null; img.src = ALBIE; };
+    return img;
+  }
+
+  function botShell(emotion) {
     var wrap = el("div", "dhc-reply");
+    var row = el("div", "dhc-bot-row");
+    var av = el("span", "dhc-mini-avatar", { "aria-hidden": "true" });
+    av.appendChild(emotionImg(emotion));
     var m = el("div", "dhc-msg dhc-bot");
-    wrap.appendChild(m);
+    row.appendChild(av); row.appendChild(m);
+    wrap.appendChild(row);
     log.appendChild(wrap);
     return { wrap: wrap, body: m };
   }
 
-  function attribution(wrap, info, offline) {
-    var row = el("div", "dhc-engines");
-    if (offline) {
-      var o = el("span", "dhc-pill dhc-pill-offline");
-      o.textContent = "Offline Guide";
-      row.appendChild(o);
-    } else if (info) {
-      var lead = el("span", "dhc-pill " + (info.consensus ? "dhc-pill-consensus" : "dhc-pill-smart"));
-      lead.textContent = info.label;
+  function quickReplies(wrap, buttons) {
+    if (!buttons || !buttons.length) return;
+    var box = el("div", "dhc-qr", { role: "group", "aria-label": "Quick replies" });
+    buttons.forEach(function (b) {
+      var node;
+      if (b.href) {
+        node = el("a", "dhc-qr-btn dhc-qr-link" + (b.primary ? " is-primary" : ""));
+        node.href = b.href;
+        if (b.external) { node.target = "_blank"; node.rel = "noopener noreferrer"; }
+      } else {
+        node = el("button", "dhc-qr-btn" + (b.primary ? " is-primary" : ""), { type: "button" });
+        node.addEventListener("click", function () { choose(b.action, b.label); });
+      }
+      daliText(node, b.label);
+      if (b.href && !/^mailto:/.test(b.href)) {
+        var arrow = el("span", "dhc-qr-arrow", { "aria-hidden": "true" });
+        arrow.textContent = "\u2197";
+        node.appendChild(arrow);
+      }
+      box.appendChild(node);
+    });
+    wrap.appendChild(box);
+  }
+
+  /* ---- Listen to Albie ---- */
+  var currentAudio = null, currentBtn = null, speaking = false;
+  function plainSpeech(text) {
+    var nl = String.fromCharCode(10);
+    return String(text || "")
+      .split(nl).map(function (line) { return line.replace(/^\s*(?:[-*\u2022]|\d+[.)])\s+/, "").trim(); }).filter(Boolean).map(function (line) { return line.replace(/:$/, "."); }).join(". ")
+      .replace(/\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)/g, "$1")
+      .replace(/https:\/\/[^\s<>()]+/g, "the link below")
+      .replace(/\*\*/g, "")
+      .replace(/\u00a3(\d+(?:\.\d+)?)\s*\/\s*mo\b/g, "$1 pounds a month")
+      .replace(/\u00a3(\d+)\.(\d\d)/g, function (_, a, b) { return b === "00" ? a + " pounds" : a + " pounds " + Number(b); })
+      .replace(/\u00a3(\d+)/g, "$1 pounds")
+      .replace(/\.\s*\./g, ".")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  function setListenState(btn, on) {
+    if (!btn) return;
+    btn.classList.toggle("is-playing", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.setAttribute("aria-label", on ? "Stop Albie" : "Listen to Albie");
+    var label = btn.querySelector(".dhc-listen-label");
+    if (label) label.textContent = on ? "Stop" : "Listen";
+  }
+  function stopListening() {
+    if (currentAudio) { try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (e) {} currentAudio = null; }
+    if (speaking && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    speaking = false;
+    setListenState(currentBtn, false);
+    currentBtn = null;
+  }
+  function pickVoice() {
+    if (!window.speechSynthesis) return null;
+    var voices = window.speechSynthesis.getVoices() || [];
+    var best = null, score = -1;
+    voices.forEach(function (v) {
+      var n = (v.name || "") + " " + (v.lang || ""), sc = 0;
+      if (/^en[-_]GB/i.test(v.lang)) sc += 4; else if (/^en/i.test(v.lang)) sc += 2; else return;
+      if (/google uk english male|daniel|arthur|oliver|george|ryan/i.test(n)) sc += 3;
+      if (/natural|neural|premium|enhanced/i.test(n)) sc += 1;
+      if (sc > score) { score = sc; best = v; }
+    });
+    return best;
+  }
+  function speakText(text, btn, onFail) {
+    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== "function") { if (onFail) onFail(); return; }
+    var u = new SpeechSynthesisUtterance(text);
+    var v = pickVoice();
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
+    u.pitch = 1.15;
+    u.rate = 1.02;
+    u.onend = u.onerror = function () { if (currentBtn === btn) { speaking = false; setListenState(btn, false); currentBtn = null; } };
+    speaking = true;
+    window.speechSynthesis.speak(u);
+  }
+  function listen(btn, clip, text) {
+    if (currentBtn === btn) { stopListening(); return; }
+    stopListening();
+    currentBtn = btn;
+    setListenState(btn, true);
+    var fallback = function () { speakText(plainSpeech(text), btn, function () { stopListening(); }); };
+    if (clip && typeof Audio === "function") {
+      var a = new Audio(VOICE + clip);
+      currentAudio = a;
+      a.onended = function () { if (currentBtn === btn) stopListening(); };
+      a.onerror = function () { if (currentBtn === btn) { currentAudio = null; fallback(); } };
+      var pr = a.play();
+      if (pr && pr.catch) pr.catch(function () { if (currentBtn === btn) { currentAudio = null; fallback(); } });
+    } else fallback();
+  }
+  function addListen(s, clip, text) {
+    var btn = el("button", "dhc-listen", { type: "button", "aria-pressed": "false", "aria-label": "Listen to Albie", title: "Listen to Albie" });
+    btn.appendChild(svgIcon(["M11 5L6 9H2v6h4l5 4V5z", "M15.5 8.5a5 5 0 0 1 0 7", "M19 5a10 10 0 0 1 0 14"]));
+    var label = el("span", "dhc-listen-label");
+    label.textContent = "Listen";
+    btn.appendChild(label);
+    btn.addEventListener("click", function () { listen(btn, clip, text); });
+    s.body.appendChild(btn);
+  }
+
+  function botMessage(text, buttons, engines, emotion, clip) {
+    var s = botShell(emotion);
+    renderMarkdown(s.body, text);
+    if (engines && engines.length) {
+      var row = el("div", "dhc-engines");
+      var lead = el("span", "dhc-pill dhc-pill-consensus");
+      lead.textContent = "Answered by DALI One";
       row.appendChild(lead);
-      info.names.forEach(function (n) {
+      engines.forEach(function (n) {
         var p = el("span", "dhc-pill dhc-pill-model dhc-m-" + n.toLowerCase().replace(/[^a-z]+/g, "-"));
         p.textContent = n;
         row.appendChild(p);
       });
+      s.wrap.appendChild(row);
     }
-    if (row.childNodes.length) wrap.appendChild(row);
+    addListen(s, clip || null, text);
+    quickReplies(s.wrap, buttons);
+    return s.wrap;
   }
 
-  function botMessage(text, info, offline) {
-    var s = botShell();
-    renderMarkdown(s.body, text);
-    attribution(s.wrap, info, offline);
+  function dayOfYear() {
+    var now = new Date();
+    var start = new Date(now.getFullYear(), 0, 0);
+    return Math.floor((now - start - (now.getTimezoneOffset() - start.getTimezoneOffset()) * 60000) / 86400000);
+  }
+
+  function quoteMessage(next) {
+    if (quoteIndex < 0) quoteIndex = dayOfYear() % QUOTES.length;
+    else if (next) quoteIndex = (quoteIndex + 1) % QUOTES.length;
+    var q = QUOTES[quoteIndex];
+    var human = HUMAN_LINES[quoteCount % HUMAN_LINES.length];
+    quoteCount++;
+    var shown = quoteIndex;
+    var moods = ["mindblown", "laughing", "tongue"];
+    var s = botShell(moods[(quoteCount - 1) % moods.length]);
+    var fig = el("blockquote", "dhc-quote");
+    var t = el("p", "dhc-quote-text");
+    t.textContent = "\u201C" + q.text + "\u201D";
+    var by = el("footer", "dhc-quote-by");
+    by.textContent = "Albert Einstein (" + q.year + ")";
+    fig.appendChild(t); fig.appendChild(by);
+    s.body.appendChild(fig);
+    var h = el("p", "dhc-quote-human");
+    h.textContent = human;
+    s.body.appendChild(h);
+    addListen(s, "quote-" + shown + ".mp3", q.text + " Albert Einstein, " + q.year + ". " + human);
+    quickReplies(s.wrap, [
+      { label: "Another Quote", action: "anotherQuote" },
+      { label: "Try DALI One (Free)", action: "daliOne", primary: true },
+      MENU_ONLY
+    ]);
     return s.wrap;
   }
 
   function typing() {
-    var s = botShell();
+    var s = botShell("thinking");
     s.body.classList.add("dhc-typing");
-    s.body.setAttribute("aria-label", "DALI One is writing a reply");
+    s.body.setAttribute("aria-label", "Albie is thinking");
     for (var i = 0; i < 3; i++) s.body.appendChild(el("span", "dhc-dot"));
     return s.wrap;
+  }
+
+  var FLOW_EMOTION = {
+    menu: "wave", daliOne: "eureka", pricing: "thumbsup", products: "smile", support: "smile",
+    pay: "thumbsup", book: "thumbsup", invoice: "thumbsup", intel: "eureka", chat: "laughing",
+    connect: "smile", community: "wave", trial: "thumbsup", signin: "eureka", business: "thinking"
+  };
+
+  function runFlow(name) {
+    if (name === "quote") return quoteMessage(false);
+    if (name === "anotherQuote") return quoteMessage(true);
+    var f = FLOWS[name] || FLOWS.menu;
+    return botMessage(f.text, f.buttons, null, FLOW_EMOTION[name] || "smile");
   }
 
   function greeting() {
     if (greeted) return;
     greeted = true;
-    var m = botMessage("Hello, and welcome to **DALI AI Systems**. I am **DALI One**, bringing OpenAI, xAI Grok and Google Gemini together to help you.\n\nChoose a topic below, or ask me anything about DALI.", null, false);
-    var row = m.querySelector(".dhc-engines");
-    if (row) row.parentNode.removeChild(row);
-    return m;
+    botMessage("Hello, I'm Albie, your friendly guide to **DALI AI Systems**. How can I help you today?", MAIN, null, "wave", "welcome.mp3");
   }
 
-  function updateChips() {
-    if (chips) chips.hidden = history.length > 0;
+  function choose(action, label) {
+    if (busy) return;
+    userMessage(label);
+    var m = runFlow(action);
+    scrollTo(m);
   }
 
   function pushHistory(role, content) {
@@ -266,7 +535,7 @@
     var opts = {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ widgetKey: WIDGET_KEY, message: message, prompt: message, mode: currentMode, history: prior }),
+      body: JSON.stringify({ widgetKey: WIDGET_KEY, message: message, prompt: message, mode: MODE_CONSENSUS, history: prior }),
       credentials: "omit"
     };
     if (ctrl) opts.signal = ctrl.signal;
@@ -282,54 +551,53 @@
     }, function (err) { clearTimeout(timer); throw err; });
   }
 
+  var FOLLOW_UP = [
+    { label: "Try DALI One (Free)", action: "daliOne", primary: true },
+    { label: "Einstein Quote", action: "quote" },
+    MENU_ONLY
+  ];
+
   function submit(text) {
     var q = String(text || "").trim().slice(0, 1000);
     if (!q || busy) return;
-    busy = true;
-    send.disabled = true;
     var u = userMessage(q);
     scrollTo(u);
-    updateChips();
+    var flow = matchFlow(q);
+    if (flow) {
+      var m = runFlow(flow);
+      pushHistory("user", q);
+      scrollTo(m);
+      return;
+    }
+    busy = true;
+    send.disabled = true;
     var prior = history.slice(Math.max(0, history.length - HISTORY_MAX));
-    var mode = currentMode;
     var t = typing();
-    scrollBottom();
+    scrollTo(t);
     askApi(q, prior).then(function (r) {
       t.parentNode && t.parentNode.removeChild(t);
-      var m = botMessage(r.reply, enginesFrom(r.data, mode), false);
+      var clean = r.reply.replace(/\s*[\u2012\u2013\u2014\u2015]\s*/g, ", ");
+      var m = botMessage(clean, FOLLOW_UP, enginesFrom(r.data), "eureka");
       pushHistory("user", q);
-      pushHistory("assistant", r.reply);
+      pushHistory("assistant", clean);
       scrollTo(m);
     }, function () {
       t.parentNode && t.parentNode.removeChild(t);
-      var g = guideFor(q);
-      var m = botMessage(g, null, true);
+      var m = botMessage("Thank you for your question. I can help you with DALI One, pricing, our products, an Albert Einstein quote or support. Choose an option below, or email our support team at **" + SUPPORT + "**.", MAIN, null, "thinking");
       pushHistory("user", q);
-      pushHistory("assistant", g);
       scrollTo(m);
     }).then(function () {
       busy = false;
       send.disabled = false;
-      updateChips();
-    });
-  }
-
-  function setMode(mode) {
-    currentMode = mode === MODE_SMART ? MODE_SMART : MODE_CONSENSUS;
-    Array.prototype.forEach.call(modes.querySelectorAll("[data-mode]"), function (b) {
-      var on = b.getAttribute("data-mode") === currentMode;
-      b.setAttribute("aria-checked", on ? "true" : "false");
-      b.classList.toggle("is-on", on);
-      b.tabIndex = on ? 0 : -1;
     });
   }
 
   function newChat() {
+    stopListening();
     history = [];
     greeted = false;
     while (log.firstChild) log.removeChild(log.firstChild);
     greeting();
-    updateChips();
     log.scrollTop = 0;
     input.focus();
   }
@@ -345,18 +613,18 @@
     panel.hidden = false;
     root.classList.add("dhc-open");
     launch.setAttribute("aria-expanded", "true");
-    launch.setAttribute("aria-label", "Close DALI One Chat");
+    launch.setAttribute("aria-label", "Close Ask Albie");
     greeting();
-    updateChips();
     setTimeout(function () { input.focus({ preventScroll: true }); }, 30);
   }
 
   function close() {
     if (!panel || panel.hidden) return;
+    stopListening();
     panel.hidden = true;
     root.classList.remove("dhc-open");
     launch.setAttribute("aria-expanded", "false");
-    launch.setAttribute("aria-label", "Open DALI One Chat. How Can We Help?");
+    launch.setAttribute("aria-label", "Open Ask Albie");
     launch.focus();
   }
 
@@ -368,59 +636,28 @@
 
     var head = el("div", "dhc-head");
     var av = el("div", "dhc-avatar", { "aria-hidden": "true" });
-    var img = document.createElement("img");
-    img.src = SYMBOL; img.alt = ""; img.width = 28; img.height = 20; img.decoding = "async";
-    av.appendChild(img);
+    av.appendChild(albieImg("dhc-avatar-img", 44, true));
+    av.appendChild(el("span", "dhc-online", { "aria-hidden": "true" }));
     var ht = el("div", "dhc-head-text");
     var title = el("p", "dhc-title", { id: "dhc-title" });
-    var d = el("span", "dhc-dali"); d.textContent = "DALI";
-    title.appendChild(d); title.appendChild(document.createTextNode(" One"));
-    var live = el("span", "dhc-live");
-    live.appendChild(el("i", "dhc-live-dot", { "aria-hidden": "true" }));
-    live.appendChild(document.createTextNode("LIVE NOW"));
-    title.appendChild(live);
+    title.textContent = "Ask Albie";
     var sub = el("p", "dhc-sub");
-    sub.textContent = "OpenAI + xAI Grok + Gemini";
+    daliText(sub, "DALI AI Systems guide");
     ht.appendChild(title); ht.appendChild(sub);
-    var reset = el("button", "dhc-icon-btn dhc-reset", { type: "button", "aria-label": "New Chat", title: "New Chat" });
+    var reset = el("button", "dhc-icon-btn dhc-reset", { type: "button", "aria-label": "Start Again", title: "Start Again" });
     reset.appendChild(svgIcon(["M3 12a9 9 0 1 0 3-6.7", "M3 4v5h5"]));
     reset.addEventListener("click", newChat);
-    var x = el("button", "dhc-icon-btn dhc-x", { type: "button", "aria-label": "Close DALI One Chat" });
+    var x = el("button", "dhc-icon-btn dhc-x", { type: "button", "aria-label": "Close Ask Albie" });
     x.appendChild(svgIcon(["M6 6l12 12", "M18 6L6 18"]));
     x.addEventListener("click", close);
     head.appendChild(av); head.appendChild(ht); head.appendChild(reset); head.appendChild(x);
 
-    modes = el("div", "dhc-modes", { role: "radiogroup", "aria-label": "Answer Mode" });
-    [[MODE_CONSENSUS, "Dali Consensus", "OpenAI + Grok + Gemini"], [MODE_SMART, "Smart Route", "Fast Auto-Route"]].forEach(function (cfg) {
-      var b = el("button", "dhc-mode", { type: "button", role: "radio", "data-mode": cfg[0] });
-      var n = el("span", "dhc-mode-name"); n.textContent = cfg[1];
-      var s = el("span", "dhc-mode-sub"); s.textContent = cfg[2];
-      b.appendChild(n); b.appendChild(s);
-      b.addEventListener("click", function () { setMode(cfg[0]); });
-      b.addEventListener("keydown", function (e) {
-        if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") {
-          e.preventDefault();
-          setMode(currentMode === MODE_CONSENSUS ? MODE_SMART : MODE_CONSENSUS);
-          modes.querySelector(".is-on").focus();
-        }
-      });
-      modes.appendChild(b);
-    });
-
-    log = el("div", "dhc-log", { role: "log", "aria-live": "polite", "aria-relevant": "additions", tabindex: "0", "aria-label": "Conversation" });
-
-    chips = el("div", "dhc-chips", { role: "group", "aria-label": "Quick Start Questions" });
-    STARTERS.forEach(function (st) {
-      var c = el("button", "dhc-chip", { type: "button" });
-      daliText(c, st.label);
-      c.addEventListener("click", function () { submit(st.prompt); });
-      chips.appendChild(c);
-    });
+    log = el("div", "dhc-log", { role: "log", "aria-live": "polite", "aria-relevant": "additions", tabindex: "0", "aria-label": "Conversation with Albie" });
 
     var ask = el("form", "dhc-ask", { autocomplete: "off" });
-    input = el("input", "", { type: "text", id: "dhc-input", maxlength: "1000", autocomplete: "off", placeholder: "Ask DALI One", "aria-label": "Ask DALI One" });
-    send = el("button", "dhc-send", { type: "submit" });
-    send.textContent = "Send";
+    input = el("input", "", { type: "text", id: "dhc-input", maxlength: "1000", autocomplete: "off", placeholder: "Type a message for Albie", "aria-label": "Type a message for Albie" });
+    send = el("button", "dhc-send", { type: "submit", "aria-label": "Send" });
+    send.appendChild(svgIcon(["M22 2L11 13", "M22 2l-7 20-4-9-9-4 20-7z"]));
     ask.addEventListener("submit", function (e) {
       e.preventDefault();
       var q = input.value.trim();
@@ -432,11 +669,10 @@
     ask.appendChild(input); ask.appendChild(send);
 
     var note = el("p", "dhc-note");
-    note.textContent = "Powered by DALI One (OpenAI, xAI Grok and Google Gemini). Messages are processed to reply.";
+    note.textContent = "Albie guides you around DALI AI Systems. Messages you type may be sent to DALI One to reply.";
 
-    panel.appendChild(head); panel.appendChild(modes); panel.appendChild(log); panel.appendChild(chips); panel.appendChild(ask); panel.appendChild(note);
+    panel.appendChild(head); panel.appendChild(log); panel.appendChild(ask); panel.appendChild(note);
     root.appendChild(panel);
-    setMode(MODE_CONSENSUS);
 
     panel.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { e.stopPropagation(); close(); return; }
@@ -455,9 +691,9 @@
 
     bubble = el("div", "dhc-bubble");
     var bo = el("button", "dhc-bubble-open", { type: "button" });
-    bo.textContent = "How Can We Help?";
+    bo.textContent = "Hi, I'm Albie. Need a hand?";
     bo.addEventListener("click", open);
-    var bx = el("button", "dhc-bubble-x", { type: "button", "aria-label": "Dismiss The Help Message" });
+    var bx = el("button", "dhc-bubble-x", { type: "button", "aria-label": "Dismiss Albie's greeting" });
     bx.textContent = "\u00d7";
     bx.addEventListener("click", function () { hideBubble(true); launch.focus(); });
     bubble.appendChild(bo); bubble.appendChild(bx);
@@ -465,14 +701,18 @@
     try { seen = sessionStorage.getItem(BUBBLE_KEY) === "1"; } catch (e) {}
     bubble.hidden = seen;
 
-    launch = el("button", "dhc-launch", { type: "button", "aria-expanded": "false", "aria-controls": "dhc-panel", "aria-label": "Open DALI One Chat. How Can We Help?" });
-    launch.appendChild(el("span", "dhc-halo", { "aria-hidden": "true" }));
-    var li = document.createElement("img");
-    li.className = "dhc-launch-chat"; li.src = SYMBOL; li.alt = ""; li.width = 38; li.height = 27; li.decoding = "async";
-    launch.appendChild(li);
-    var closeIcon = svgIcon(["M6 6l12 12M18 6L6 18"]);
+    launch = el("button", "dhc-launch", { type: "button", "aria-expanded": "false", "aria-controls": "dhc-panel", "aria-label": "Open Ask Albie" });
+    var pill = el("span", "dhc-launch-pill", { "aria-hidden": "true" });
+    pill.textContent = "Ask Albie";
+    var orb = el("span", "dhc-launch-orb", { "aria-hidden": "true" });
+    orb.appendChild(el("span", "dhc-halo"));
+    orb.appendChild(albieImg("dhc-launch-chat", 60, true));
+    orb.appendChild(el("span", "dhc-online dhc-launch-online"));
+    var closeIcon = svgIcon(["M6 6l12 12", "M18 6L6 18"]);
     closeIcon.setAttribute("class", "dhc-launch-close");
-    launch.appendChild(closeIcon);
+    orb.appendChild(closeIcon);
+    launch.appendChild(pill);
+    launch.appendChild(orb);
     launch.addEventListener("click", function () {
       build();
       if (panel.hidden) open(); else close();

@@ -1,4 +1,4 @@
-/* DALI Super AI Concierge Widget (preview). Shared by all pages, loaded by assets/dali-help-chat.js after the page is idle. */
+/* Ask Albie guided help widget (preview). Shared by all pages, loaded by assets/dali-help-chat.js after the page is idle. */
 .dhc-root{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:1200;font-family:inherit;color:#eef1ff;font-size:15px;line-height:1.45}
 .dhc-root *{box-sizing:border-box}
 .dhc-root [hidden]{display:none!important}
@@ -168,3 +168,83 @@
 .dhc-dot{width:8px;height:8px;background:radial-gradient(circle at 35% 30%,#fff,#22e5ff 45%,#a78bfa 100%);box-shadow:0 0 8px rgba(34,229,255,.9),0 0 16px rgba(167,139,250,.7)}
 .dhc-dot:nth-child(2){background:radial-gradient(circle at 35% 30%,#fff,#a78bfa 45%,#ff4fd8 100%);box-shadow:0 0 8px rgba(167,139,250,.9),0 0 16px rgba(255,79,216,.6)}
 .dhc-dot:nth-child(3){background:radial-gradient(circle at 35% 30%,#fff,#14f195 50%,#00c2ff 100%);box-shadow:0 0 8px rgba(20,241,149,.9),0 0 16px rgba(0,194,255,.6)}
+
+/* Ask Albie rebrand (23 Dec 2026): cute cartoon Albert Einstein avatar, pill launcher and ManyChat style quick replies. */
+.dhc-launch{display:flex;align-items:center;gap:10px;width:auto;height:auto;margin-left:auto;padding:0;border-radius:999px;background:none;box-shadow:none;isolation:auto;transition:none}
+.dhc-launch::before,.dhc-launch::after{display:none}
+.dhc-launch-pill{display:inline-flex;align-items:center;padding:10px 16px;border-radius:999px;font-size:14.5px;font-weight:800;letter-spacing:.01em;color:#fff;white-space:nowrap;
+  background:linear-gradient(135deg,rgba(24,18,60,.97),rgba(8,12,34,.97));
+  box-shadow:0 0 0 1.5px rgba(153,69,255,.6),0 0 0 2.5px rgba(0,194,255,.22),0 12px 28px -12px rgba(0,0,0,.9),0 0 22px -8px rgba(20,241,149,.55);
+  transition:transform .18s ease,box-shadow .18s ease}
+.dhc-launch-orb{position:relative;flex:none;display:grid;place-items:center;width:62px;height:62px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#1b1f4a,#05060f);
+  box-shadow:0 0 0 2.5px rgba(167,139,250,.85),0 0 0 4px rgba(5,6,16,.9),0 0 22px -2px rgba(34,229,255,.7),0 10px 26px -10px rgba(153,69,255,.9);
+  transition:transform .18s ease,box-shadow .18s ease}
+.dhc-launch .dhc-halo{inset:-10px;z-index:-1}
+.dhc-launch img.dhc-launch-chat{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;filter:none}
+.dhc-launch:hover{transform:none}
+.dhc-launch:hover .dhc-launch-orb{transform:scale(1.06);box-shadow:0 0 0 2.5px rgba(34,229,255,.9),0 0 0 4px rgba(5,6,16,.9),0 0 28px 0 rgba(34,229,255,.8),0 12px 28px -10px rgba(153,69,255,.95)}
+.dhc-launch:hover .dhc-launch-pill{transform:translateY(-1px)}
+.dhc-launch:focus-visible{outline:none}
+.dhc-launch:focus-visible .dhc-launch-orb{outline:3px solid #2ff3ff;outline-offset:4px}
+.dhc-online{position:absolute;right:0;bottom:1px;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid #07091a;box-shadow:0 0 8px rgba(34,197,94,.9);z-index:2}
+.dhc-launch-online{right:2px;bottom:3px;width:15px;height:15px;border-width:2.5px}
+.dhc-root.dhc-open .dhc-launch-chat{display:none}
+.dhc-root.dhc-open .dhc-launch-online{display:none}
+.dhc-root.dhc-open .dhc-launch-pill{display:none}
+.dhc-root.dhc-open .dhc-launch-orb{background:linear-gradient(135deg,#3b2a7a,#0b2a44)}
+.dhc-launch-close{width:26px;height:26px}
+.dhc-bubble{bottom:78px}
+
+/* Header avatar */
+.dhc-avatar{position:relative;width:44px;height:44px;overflow:visible;background:#0a0c22;box-shadow:0 0 0 2px rgba(167,139,250,.8),0 0 16px -2px rgba(34,229,255,.75)}
+.dhc-avatar img.dhc-avatar-img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.dhc-avatar .dhc-online{right:-1px;bottom:-1px}
+
+/* Bot rows with a small Albie avatar */
+.dhc-reply{max-width:100%;width:100%}
+.dhc-bot-row{display:flex;align-items:flex-end;gap:8px;max-width:100%}
+.dhc-mini-avatar{flex:none;width:28px;height:28px;border-radius:50%;overflow:hidden;background:#0a0c22;box-shadow:0 0 0 1.5px rgba(167,139,250,.7)}
+.dhc-mini-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.dhc-bot{max-width:calc(100% - 36px)}
+.dhc-engines{padding-left:40px}
+
+/* ManyChat style quick reply pills */
+.dhc-qr{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;padding:4px 0 2px 36px}
+.dhc-qr-btn{display:inline-flex;align-items:center;gap:5px;border:1.5px solid rgba(34,229,255,.55);border-radius:999px;padding:8px 14px;cursor:pointer;font:inherit;font-size:13.5px;font-weight:700;line-height:1.2;
+  color:#eaf6ff;background:rgba(10,16,44,.75);text-decoration:none;transition:background .15s ease,border-color .15s ease,transform .15s ease,box-shadow .15s ease}
+.dhc-qr-btn:hover{border-color:#22e5ff;background:rgba(34,229,255,.16);transform:translateY(-1px);box-shadow:0 6px 16px -8px rgba(34,229,255,.8)}
+.dhc-qr-btn.is-primary{color:#fff;border-color:transparent;background:linear-gradient(100deg,#7c3aed,#0ea5e9 55%,#10b981);box-shadow:0 0 0 1px rgba(255,255,255,.25),0 8px 20px -10px rgba(34,229,255,.9)}
+.dhc-qr-btn.is-primary:hover{filter:brightness(1.1)}
+.dhc-qr-arrow{font-size:12px;opacity:.8}
+
+/* Einstein quote card inside chat */
+.dhc-quote{margin:0 0 8px;padding:2px 0 2px 10px;border-left:3px solid rgba(251,191,36,.8)}
+.dhc-quote-text{margin:0 0 6px;font-size:15px;font-style:italic;color:#fff;line-height:1.45}
+.dhc-quote-by{font-size:12.5px;font-weight:800;color:#ffd98a;letter-spacing:.01em}
+.dhc-quote-human{margin:0;font-size:13.5px;color:#cfd6ff}
+
+/* Round send button */
+.dhc-send{display:grid;place-items:center;width:44px;height:44px;padding:0;flex:none}
+.dhc-send svg{width:19px;height:19px;color:#fff}
+
+@media (max-width:420px){
+  .dhc-launch-orb{width:58px;height:58px}
+  .dhc-launch img.dhc-launch-chat{width:100%}
+  .dhc-launch-pill{padding:9px 14px;font-size:14px}
+  .dhc-bubble{bottom:74px}
+  .dhc-qr-btn{padding:8px 12px;font-size:13px}
+}
+/* Keep the DALI lettering readable inside quick reply pills and user bubbles. */
+.dhc-qr-btn span.dhc-dali,.dhc-user span.dhc-dali{background:none;color:inherit;-webkit-text-fill-color:currentColor;animation:none;font-weight:800}
+
+/* Albie emotion avatars beside each reply, and the Listen to Albie button (23 Dec 2026). */
+.dhc-mini-avatar{width:34px;height:34px;box-shadow:0 0 0 1.5px rgba(167,139,250,.75),0 0 10px -2px rgba(34,229,255,.6)}
+.dhc-bot{max-width:calc(100% - 42px)}
+.dhc-engines{padding-left:46px}
+.dhc-qr{padding-left:42px}
+.dhc-listen{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:4px 10px 4px 8px;border-radius:999px;border:1px solid rgba(167,139,250,.55);background:rgba(153,69,255,.14);color:#e6e1ff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.dhc-listen svg{width:14px;height:14px}
+.dhc-listen:hover{background:rgba(153,69,255,.3);border-color:rgba(34,229,255,.7);color:#fff}
+.dhc-listen.is-playing{color:#fff;border-color:rgba(34,197,94,.8);background:rgba(34,197,94,.2);box-shadow:0 0 12px -4px rgba(34,197,94,.8)}
+.dhc-log{overflow-x:hidden} /* stops the decorative aurora layer from adding sideways scroll */
