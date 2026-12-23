@@ -1,5 +1,5 @@
-/* DALI Super AI Concierge Widget for www.dali-ai.co.uk (preview).
-   Answers come from DALI Super AI (OpenAI, xAI Grok and Google Gemini) through POST /api/widget/chat.
+/* DALI One Concierge Widget for www.dali-ai.co.uk (preview).
+   Answers come from DALI One (OpenAI, xAI Grok and Google Gemini) through POST /api/widget/chat.
    If that service cannot answer, the widget shows built in DALI AI Systems guide answers instead, so visitors never see an error.
    Conversation history is kept in the page only (last 10 turns) and is not stored. The stylesheet loads once the page is idle. */
 (function () {
@@ -27,16 +27,16 @@
     { label: "Custom Business AI", prompt: "Custom Business AI" }
   ];
 
-  /* ---- Built in guide answers (used when the DALI Super AI service cannot answer) ---- */
+  /* ---- Built in guide answers (used when the DALI One service cannot answer) ---- */
   var GUIDE = {
     plans: "**DALI Suite** brings the DALI products together in one plan.\n\n- **Weekly:** £5.99 a week\n- **Monthly:** £13.99 a month\n- **Yearly:** £99.99 a year\n\nEach plan starts with a 3 Day Free Trial. Each product can also be bought on its own, and the DALI Community Hub is free.\n\nSee pricing: https://www.dali-ai.co.uk/pricing/",
     chat: "**DALI CHAT** offers warm, private AI companions in three collections: **Original**, **Anime** and **Christmas**, with natural voices. It is **completely free to use**, and there is no charge on DALI CHAT across all three collections and companions. Businesses can ask us to tailor DALI CHAT for their teams, apps or customers.\n\nOpen DALI CHAT: https://chat.dali-ai.co.uk",
     payments: "**DALI PAY** lets UK businesses share payment links and take card payments through Stripe. **DALI BOOK** handles bookings and deposits, and **DALI INVOICE** creates and sends invoices.\n\n- DALI PAY: https://www.dali-ai.co.uk/products/dali-pay/\n- DALI BOOK: https://www.dali-ai.co.uk/products/dali-book/\n- DALI INVOICE: https://www.dali-ai.co.uk/products/dali-invoice/",
-    business: "**DALI AI Systems** builds custom AI for businesses. **DALI Super AI** brings OpenAI, xAI Grok and Google Gemini together, and we can tailor AI assistants, chat and automation for your teams, apps or customer experience.\n\nTell us what you need: https://www.dali-ai.co.uk/contact/",
-    superai: "**DALI Super AI** is our flagship multi-model AI. It brings OpenAI, xAI Grok and Google Gemini together. With **Dali Consensus** the models collaborate on one answer, and with **Smart Route** your question goes to the model best suited to it. Businesses can add DALI Super AI to their own websites with a chat widget.\n\nLearn more: https://dali-super-ai.fly.dev",
+    business: "**DALI AI Systems** builds custom AI for businesses. **DALI One** brings OpenAI, xAI Grok and Google Gemini together, and we can tailor AI assistants, chat and automation for your teams, apps or customer experience.\n\nTell us what you need: https://www.dali-ai.co.uk/contact/",
+    superai: "**DALI One** is our flagship multi-model AI. It brings OpenAI, xAI Grok and Google Gemini together. With **Dali Consensus** the models collaborate on one answer, and with **Smart Route** your question goes to the model best suited to it. Businesses can add DALI One to their own websites with a chat widget.\n\nLearn more: https://dali-super-ai.fly.dev",
     intel: "**DALI INTEL** helps UK businesses find and follow public sector opportunities and tenders, with clear summaries to support better decisions.\n\nExplore DALI INTEL: https://www.dali-ai.co.uk/products/dali-intel/",
     connect: "**DALI CONNECT** is the DALI messaging space for conversations with the DALI team and community.\n\nExplore DALI CONNECT: https://www.dali-ai.co.uk/products/dali-connect/",
-    signin: "**DALI Super AI** is our flagship multi-model AI, bringing OpenAI, xAI Grok and Google Gemini together. Sign in simply with Google, Microsoft/Outlook, Facebook or Email.\n\n- Sign in: https://dali-super-ai.fly.dev/login\n- Create a free Dali Access account: https://dali-super-ai.fly.dev/register",
+    signin: "**DALI One** is our flagship multi-model AI, bringing OpenAI, xAI Grok and Google Gemini together. Sign in simply with Google, Microsoft/Outlook, Facebook or Email.\n\n- Sign in: https://dali-super-ai.fly.dev/login\n- Create a free Dali Access account: https://dali-super-ai.fly.dev/register",
     community: "The **DALI Community Hub** is free to join. SuperChat in the Community Hub is £1.99 a week on its own, and it is included in the DALI Suite.\n\nExplore the Community Hub: https://www.dali-ai.co.uk/community/",
     trial: "Each DALI plan starts with a **3 Day Free Trial**. You can start it from the pricing page.\n\nSee pricing: https://www.dali-ai.co.uk/pricing/",
     support: "You can reach our support team by email at **" + SUPPORT + "**. We are happy to help."
@@ -60,7 +60,7 @@
     if (STARTER_GUIDE[q]) return GUIDE[STARTER_GUIDE[q]];
     var t = " " + q.toLowerCase().replace(/[?!.,]/g, " ").replace(/\s+/g, " ") + " ";
     for (var i = 0; i < GUIDE_RULES.length; i++) if (GUIDE_RULES[i][1].test(t)) return GUIDE[GUIDE_RULES[i][0]];
-    return "Thank you for your question. I can help with DALI Super AI, DALI CHAT, the DALI plans and pricing, DALI PAY, DALI BOOK, DALI INVOICE, DALI INTEL, DALI CONNECT and the DALI Community Hub. For anything else, please email our support team at **" + SUPPORT + "**.";
+    return "Thank you for your question. I can help with DALI One, DALI CHAT, the DALI plans and pricing, DALI PAY, DALI BOOK, DALI INVOICE, DALI INTEL, DALI CONNECT and the DALI Community Hub. For anything else, please email our support team at **" + SUPPORT + "**.";
   }
 
   /* ---- Safe markdown-lite rendering (DOM nodes only, no innerHTML) ---- */
@@ -237,7 +237,7 @@
   function typing() {
     var s = botShell();
     s.body.classList.add("dhc-typing");
-    s.body.setAttribute("aria-label", "DALI Super AI is writing a reply");
+    s.body.setAttribute("aria-label", "DALI One is writing a reply");
     for (var i = 0; i < 3; i++) s.body.appendChild(el("span", "dhc-dot"));
     return s.wrap;
   }
@@ -245,7 +245,7 @@
   function greeting() {
     if (greeted) return;
     greeted = true;
-    var m = botMessage("Hello, and welcome to **DALI AI Systems**. I am **DALI Super AI**, bringing OpenAI, xAI Grok and Google Gemini together to help you.\n\nChoose a topic below, or ask me anything about DALI.", null, false);
+    var m = botMessage("Hello, and welcome to **DALI AI Systems**. I am **DALI One**, bringing OpenAI, xAI Grok and Google Gemini together to help you.\n\nChoose a topic below, or ask me anything about DALI.", null, false);
     var row = m.querySelector(".dhc-engines");
     if (row) row.parentNode.removeChild(row);
     return m;
@@ -345,7 +345,7 @@
     panel.hidden = false;
     root.classList.add("dhc-open");
     launch.setAttribute("aria-expanded", "true");
-    launch.setAttribute("aria-label", "Close DALI Super AI Chat");
+    launch.setAttribute("aria-label", "Close DALI One Chat");
     greeting();
     updateChips();
     setTimeout(function () { input.focus({ preventScroll: true }); }, 30);
@@ -356,7 +356,7 @@
     panel.hidden = true;
     root.classList.remove("dhc-open");
     launch.setAttribute("aria-expanded", "false");
-    launch.setAttribute("aria-label", "Open DALI Super AI Chat. How Can We Help?");
+    launch.setAttribute("aria-label", "Open DALI One Chat. How Can We Help?");
     launch.focus();
   }
 
@@ -374,7 +374,7 @@
     var ht = el("div", "dhc-head-text");
     var title = el("p", "dhc-title", { id: "dhc-title" });
     var d = el("span", "dhc-dali"); d.textContent = "DALI";
-    title.appendChild(d); title.appendChild(document.createTextNode(" Super AI"));
+    title.appendChild(d); title.appendChild(document.createTextNode(" One"));
     var live = el("span", "dhc-live");
     live.appendChild(el("i", "dhc-live-dot", { "aria-hidden": "true" }));
     live.appendChild(document.createTextNode("LIVE NOW"));
@@ -385,7 +385,7 @@
     var reset = el("button", "dhc-icon-btn dhc-reset", { type: "button", "aria-label": "New Chat", title: "New Chat" });
     reset.appendChild(svgIcon(["M3 12a9 9 0 1 0 3-6.7", "M3 4v5h5"]));
     reset.addEventListener("click", newChat);
-    var x = el("button", "dhc-icon-btn dhc-x", { type: "button", "aria-label": "Close DALI Super AI Chat" });
+    var x = el("button", "dhc-icon-btn dhc-x", { type: "button", "aria-label": "Close DALI One Chat" });
     x.appendChild(svgIcon(["M6 6l12 12", "M18 6L6 18"]));
     x.addEventListener("click", close);
     head.appendChild(av); head.appendChild(ht); head.appendChild(reset); head.appendChild(x);
@@ -418,7 +418,7 @@
     });
 
     var ask = el("form", "dhc-ask", { autocomplete: "off" });
-    input = el("input", "", { type: "text", id: "dhc-input", maxlength: "1000", autocomplete: "off", placeholder: "Ask DALI Super AI", "aria-label": "Ask DALI Super AI" });
+    input = el("input", "", { type: "text", id: "dhc-input", maxlength: "1000", autocomplete: "off", placeholder: "Ask DALI One", "aria-label": "Ask DALI One" });
     send = el("button", "dhc-send", { type: "submit" });
     send.textContent = "Send";
     ask.addEventListener("submit", function (e) {
@@ -432,7 +432,7 @@
     ask.appendChild(input); ask.appendChild(send);
 
     var note = el("p", "dhc-note");
-    note.textContent = "Powered by DALI Super AI (OpenAI, xAI Grok and Google Gemini). Messages are processed to reply.";
+    note.textContent = "Powered by DALI One (OpenAI, xAI Grok and Google Gemini). Messages are processed to reply.";
 
     panel.appendChild(head); panel.appendChild(modes); panel.appendChild(log); panel.appendChild(chips); panel.appendChild(ask); panel.appendChild(note);
     root.appendChild(panel);
@@ -465,7 +465,7 @@
     try { seen = sessionStorage.getItem(BUBBLE_KEY) === "1"; } catch (e) {}
     bubble.hidden = seen;
 
-    launch = el("button", "dhc-launch", { type: "button", "aria-expanded": "false", "aria-controls": "dhc-panel", "aria-label": "Open DALI Super AI Chat. How Can We Help?" });
+    launch = el("button", "dhc-launch", { type: "button", "aria-expanded": "false", "aria-controls": "dhc-panel", "aria-label": "Open DALI One Chat. How Can We Help?" });
     launch.appendChild(el("span", "dhc-halo", { "aria-hidden": "true" }));
     var li = document.createElement("img");
     li.className = "dhc-launch-chat"; li.src = SYMBOL; li.alt = ""; li.width = 38; li.height = 27; li.decoding = "async";

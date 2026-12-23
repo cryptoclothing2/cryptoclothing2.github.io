@@ -1,4 +1,4 @@
-/* DALI Super AI showcase helper (preview, 20 Dec 2026). Self-contained and scoped to #dali-super-ai-showcase.
+/* DALI One showcase helper (preview, 20 Dec 2026). Self-contained and scoped to #dali-super-ai-showcase.
    1. Pauses the showcase animations while the section is off screen.
    2. Desktop pointer only: tracks the cursor so a specular glow follows it across the panel and pricing cards. */
 (function () {
@@ -31,7 +31,7 @@
   sec.addEventListener("pointerleave", function () { targets.forEach(function (t) { if (t) t.classList.remove("dsa-hot"); }); });
 })();
 
-/* TRY DALI SUPER AI prompt box (preview, 21 Dec 2026): 5 free prompts per day with no sign in.
+/* TRY DALI ONE prompt box (preview, 21 Dec 2026): 5 free prompts per day with no sign in.
    Calls POST /api/widget/trial, and falls back to the concierge /api/widget/chat if the trial endpoint is not there.
    Count is kept in localStorage (dali_super_ai_trial_used) as {day, used}, keyed by the UTC date so it resets each day, matching the server. remainingPrompts === 0 or HTTP 429 also ends the trial.
    Replies are rendered with DOM nodes only (no innerHTML). */
@@ -193,7 +193,7 @@
       }
       var reply = d.reply || d.response || d.answer || d.text;
       if (!res.ok || !reply) {
-        addAnswer("Sorry, DALI Super AI could not answer just now. Please try again in a moment, or open DALI Super AI to keep going.", null);
+        addAnswer("Sorry, DALI One could not answer just now. Please try again in a moment, or open DALI One to keep going.", null);
         return;
       }
       addAnswer(String(reply), d, sentMode);
@@ -203,7 +203,7 @@
       setUsed(n);
       input.value = "";
     }).catch(function () {
-      addAnswer("Sorry, DALI Super AI could not be reached just now. Please check your connection and try again.", null);
+      addAnswer("Sorry, DALI One could not be reached just now. Please check your connection and try again.", null);
     }).then(function () {
       busy = false; status.hidden = true;
       refresh();
