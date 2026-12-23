@@ -63,7 +63,7 @@
       if (raw.charAt(0) !== "{") return 0; /* older lifetime counter from the 2 prompt trial: start fresh */
       var o = JSON.parse(raw);
       if (!o || o.day !== day) return 0;
-      var n = parseInt(o.used, 10);
+      var n = parseFloat(o.used);
       return isNaN(n) ? 0 : Math.max(0, Math.min(MAX, n));
     } catch (e) { return memDay === day ? memUsed : 0; }
   }
@@ -72,11 +72,15 @@
     try { localStorage.setItem(KEY, JSON.stringify({ day: memDay, used: n })); } catch (e) {}
   }
 
+  /* Decimal daily uses: images use 2.5, so show 2.5 or 5 cleanly (never 2.50 or a truncated 2). */
+  function round1(n) { return Math.round(n * 10) / 10; }
+  function fmt(n) { return String(round1(n)); }
+  function leftNow() { return round1(MAX - used()); }
   function refresh() {
-    var left = MAX - used();
+    var left = leftNow();
     count.classList.remove("is-low", "is-done");
     if (left <= 0) { count.textContent = "Daily Free Prompts Used"; count.classList.add("is-done"); lock(); }
-    else { count.textContent = left + (left === 1 ? " Free Prompt Left Today" : " Free Prompts Left Today"); if (left === 1) count.classList.add("is-low"); }
+    else { count.textContent = fmt(left) + (left === 1 ? " Free Prompt Left Today" : " Free Prompts Left Today"); if (left <= 1) count.classList.add("is-low"); }
   }
   function lock() {
     input.disabled = true; run.disabled = true;
@@ -155,7 +159,20 @@
   function addQuestion(text) {
     var q = document.createElement("div"); q.className = "dsa-try-msg dsa-try-q"; daliText(q, text); thread.appendChild(q);
   }
-  function addAnswer(text, data, sentMode) {
+  /* Inline image creation: only PNG/JPEG/WebP data URLs from DALI One are shown (matches the site image policy). */
+  function safeImage(u) {
+    return typeof u === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : null;
+  }
+  function addImage(container, src) {
+    var fig = document.createElement("figure"); fig.className = "dsa-try-image";
+    var img = document.createElement("img");
+    img.className = "dsa-try-image-img"; img.src = src; img.alt = "Image created by DALI One"; img.loading = "lazy"; img.decoding = "async";
+    var dl = document.createElement("a");
+    dl.className = "dsa-try-image-download"; dl.href = src; dl.setAttribute("download", "dali-one-image.png");
+    dl.textContent = "Download Image";
+    fig.appendChild(img); fig.appendChild(dl); container.appendChild(fig);
+  }
+  function addAnswer(text, data, sentMode, imageSrc) {
     var a = document.createElement("div"); a.className = "dsa-try-msg dsa-try-a";
     if (data) {
       var row = document.createElement("div"); row.className = "dsa-try-badges";
@@ -163,6 +180,7 @@
       a.appendChild(row);
     }
     renderReply(a, text);
+    if (imageSrc) addImage(a, imageSrc);
     thread.appendChild(a);
     try { a.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
   }
@@ -185,7 +203,7 @@
 
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
-    if (busy || used() >= MAX) { if (used() >= MAX) lock(); return; }
+    if (busy || leftNow() <= 0) { if (leftNow() <= 0) lock(); return; }
     var message = input.value.trim();
     if (!message) { input.focus(); return; }
     busy = true; run.disabled = true;
@@ -200,16 +218,25 @@
         addAnswer("You have used your 5 free prompts for today. Come back tomorrow for 5 fresh free prompts, or sign in free with Google below to unlock 10 free prompts per day.", null);
         return;
       }
-      var reply = d.reply || d.response || d.answer || d.text;
+      var imageSrc = res.ok ? safeImage(d.imageUrl) : null;
+      var reply = d.reply || d.response || d.answer || d.text || (imageSrc ? "Here is your image, created by DALI One." : "");
       if (!res.ok || !reply) {
-        addAnswer("Sorry, DALI One could not answer just now. Please try again in a moment, or open DALI One to keep going.", null);
+        if (d.error && (res.status === 400 || res.status === 503)) addAnswer(String(d.error), null);
+        else addAnswer("Sorry, DALI One could not answer just now. Please try again in a moment, or open DALI One to keep going.", null);
         return;
       }
-      addAnswer(String(reply), d, sentMode);
+      addAnswer(String(reply), d, sentMode, imageSrc);
       history.push({ role: "user", content: message }, { role: "assistant", content: String(reply) });
-      var n = used() + 1;
-      if (typeof d.remainingPrompts === "number") n = Math.max(n, MAX - Math.max(0, Math.min(MAX, d.remainingPrompts)));
-      setUsed(n);
+      /* The friendly image limit reply spends nothing, so only the server count applies there. */
+      var noSpend = d.imageLimitReached === true || d.kind === "image_limit";
+      var n = noSpend ? used() : used() + (imageSrc ? 2.5 : 1);
+      var rem = typeof d.remainingUses === "number" ? d.remainingUses : d.remainingPrompts;
+      rem = typeof rem === "string" ? parseFloat(rem) : rem;
+      if (typeof rem === "number" && !isNaN(rem)) {
+        var fromServer = MAX - Math.max(0, Math.min(MAX, rem));
+        n = noSpend ? fromServer : Math.max(n, fromServer);
+      }
+      setUsed(round1(Math.max(0, Math.min(MAX, n))));
       input.value = "";
       syncOpen();
     }).catch(function () {
