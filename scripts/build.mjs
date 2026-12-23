@@ -36,9 +36,8 @@ function button(cta, extra = "") {
 /* ---------- layout ---------- */
 // Link preview artwork from the DALI brand kit (brand/ui-kit/og). The date in the file name makes
 // WhatsApp, iMessage and other preview caches fetch new artwork; give new artwork a new date.
-const OG_WIDE = "/assets/og/dali-ai-systems-wide-20261217.jpg";
-const OG_SQUARE = "/assets/og/dali-ai-systems-square-20261217.jpg";
-const OG_ALT = "The DALI contactless D logo with pound, dollar and euro coins in orbit. Welcome to the New Age of Money.";
+const OG_WIDE = "/assets/og-dali-one-diamond.jpg?v=1";
+const OG_ALT = "DALI One by DALI AI Systems on a bright Liquid Diamond card, with OpenAI, Grok and Gemini. Three Leading AIs. One Workspace.";
 
 function head({ title, description, path, jsonld = [], extraScripts = "" }) {
   const url = site.url + path;
@@ -65,11 +64,6 @@ function head({ title, description, path, jsonld = [], extraScripts = "" }) {
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${esc(OG_ALT)}">
-  <meta property="og:image" content="${site.url}${OG_SQUARE}">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="1200">
   <meta property="og:image:alt" content="${esc(OG_ALT)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(title)}">
