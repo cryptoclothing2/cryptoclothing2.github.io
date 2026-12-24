@@ -189,6 +189,235 @@
     dl.textContent = "Download Image";
     fig.appendChild(img); fig.appendChild(dl); container.appendChild(fig);
   }
+  /* Read Aloud voice menu (owner request, 24 Dec 2026): Copy and Read Aloud sit under each DALI One answer.
+     The voice list is easy to extend: add one entry here. Audio comes from DALI One at /api/read-aloud.
+     Playback uses the Web Audio API because the site security policy allows fetched audio but not blob media,
+     and the audio engine is unlocked inside the tap so iPhone Safari plays it. */
+  var READ_ALOUD_VOICES = [
+    { id: "albie", label: "Albie", tagline: "Playful Albert Einstein" },
+    { id: "santa", label: "Santa Claus", tagline: "Classic jolly Santa" }
+  ];
+  var READ_ALOUD_URL = (typeof window.__DALI_READ_ALOUD_URL__ === "string" && window.__DALI_READ_ALOUD_URL__) || BASE + "/api/read-aloud";
+  var raCtx = null, raActive = null, raMenu = null, raAudioCache = {};
+  var RA_SVG_SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  var RA_SVG_CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var RA_SVG_STOP = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>';
+  var RA_SVG_LOAD = '<svg class="d1c-ra-spin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 109 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  var RA_SVG_COPY = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 012-2h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+  function raGetCtx() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!raCtx) { try { raCtx = new AC(); } catch (e) { return null; } }
+    return raCtx;
+  }
+  function raUnlock() {
+    var ctx = raGetCtx();
+    if (!ctx) return null;
+    try {
+      if (ctx.state === "suspended" && ctx.resume) { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); }
+      var b = ctx.createBuffer(1, 1, 22050);
+      var s = ctx.createBufferSource();
+      s.buffer = b; s.connect(ctx.destination); s.start(0);
+    } catch (e) {}
+    return ctx;
+  }
+  function raStopActive() {
+    var cur = raActive;
+    raActive = null;
+    if (cur) cur.stop();
+  }
+  function raFetch(text, voiceId) {
+    var key = voiceId + "\u0000" + text;
+    if (raAudioCache[key]) return raAudioCache[key];
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 40000);
+    var opts = { method: "POST", mode: "cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text, voiceId: voiceId }) };
+    if (ctrl) opts.signal = ctrl.signal;
+    var p = fetch(READ_ALOUD_URL, opts).then(function (res) {
+      clearTimeout(timer);
+      var type = res.headers.get("Content-Type") || "";
+      if (!res.ok || type.indexOf("audio/") !== 0) throw new Error("read aloud unavailable");
+      return res.arrayBuffer();
+    }, function (err) { clearTimeout(timer); throw err; });
+    raAudioCache[key] = p;
+    p.catch(function () { delete raAudioCache[key]; });
+    return p;
+  }
+  function raDecode(ctx, buf) {
+    return new Promise(function (resolve, reject) {
+      try {
+        var p = ctx.decodeAudioData(buf.slice(0), resolve, reject);
+        if (p && p.then) p.then(resolve, reject);
+      } catch (e) { reject(e); }
+    });
+  }
+  function raSetButton(player, phase) {
+    var btn = player.btn;
+    player.phase = phase;
+    btn.classList.toggle("is-playing", phase === "playing");
+    btn.classList.toggle("is-loading", phase === "loading");
+    var busy = phase === "playing" || phase === "loading";
+    var label = phase === "loading" ? "Loading..." : phase === "playing" ? "Stop " + player.voiceLabel : phase === "error" ? "Try Again" : "Read Aloud";
+    var icon = phase === "loading" ? RA_SVG_LOAD : phase === "playing" ? RA_SVG_STOP : RA_SVG_SPEAKER;
+    btn.innerHTML = icon + '<span class="d1c-ra-label"></span>' + (busy ? "" : RA_SVG_CHEV);
+    btn.querySelector(".d1c-ra-label").textContent = label;
+    if (busy) { btn.removeAttribute("aria-haspopup"); btn.removeAttribute("aria-expanded"); }
+    else { btn.setAttribute("aria-haspopup", "menu"); btn.setAttribute("aria-expanded", "false"); }
+    btn.setAttribute("aria-label", phase === "playing" ? "Stop reading aloud" : phase === "loading" ? "Cancel loading audio" : "Read Aloud, choose a voice");
+  }
+  function raMakePlayer(text) {
+    var player = { text: text, btn: null, phase: "idle", voiceLabel: "", token: 0, source: null };
+    player.stop = function () {
+      player.token++;
+      var s = player.source;
+      player.source = null;
+      if (s) { try { s.onended = null; s.stop(); } catch (e) {} }
+      raSetButton(player, "idle");
+    };
+    return player;
+  }
+  function raPlay(player, voice) {
+    var ctx = raUnlock();
+    raStopActive();
+    player.stop();
+    var myToken = ++player.token;
+    player.voiceLabel = voice.label;
+    raActive = player;
+    raSetButton(player, "loading");
+    raFetch(player.text, voice.id).then(function (buf) {
+      if (player.token !== myToken) return null;
+      if (!ctx) throw new Error("no audio engine");
+      if (ctx.state === "suspended" && ctx.resume) { try { ctx.resume(); } catch (e) {} }
+      return raDecode(ctx, buf);
+    }).then(function (decoded) {
+      if (!decoded || player.token !== myToken) return;
+      var src = ctx.createBufferSource();
+      src.buffer = decoded;
+      src.connect(ctx.destination);
+      src.onended = function () {
+        if (player.token !== myToken) return;
+        player.source = null;
+        if (raActive === player) raActive = null;
+        raSetButton(player, "idle");
+      };
+      player.source = src;
+      src.start(0);
+      raSetButton(player, "playing");
+    }).catch(function () {
+      if (player.token !== myToken) return;
+      if (raActive === player) raActive = null;
+      raSetButton(player, "error");
+      setTimeout(function () { if (player.token === myToken) raSetButton(player, "idle"); }, 2600);
+    });
+  }
+  function raCloseMenu() {
+    if (!raMenu) return;
+    var owner = raMenu.owner;
+    if (raMenu.node.parentNode) raMenu.node.parentNode.removeChild(raMenu.node);
+    raMenu = null;
+    if (owner) owner.setAttribute("aria-expanded", "false");
+  }
+  function raPlaceMenu(node, btn) {
+    var r = btn.getBoundingClientRect();
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var width = Math.min(248, vw - 16);
+    node.style.width = width + "px";
+    var h = node.offsetHeight || 132;
+    var left = r.left;
+    if (left + width > vw - 8) left = vw - 8 - width;
+    if (left < 8) left = 8;
+    var top = r.bottom + 6;
+    if (top + h > vh - 8 && r.top - 6 - h > 8) top = r.top - 6 - h;
+    node.style.left = Math.round(left) + "px";
+    node.style.top = Math.round(top) + "px";
+  }
+  function raOpenMenu(player) {
+    raCloseMenu();
+    var node = document.createElement("div");
+    node.className = "d1c-ra-menu";
+    node.setAttribute("role", "menu");
+    node.setAttribute("aria-label", "Choose A Read Aloud Voice");
+    var title = document.createElement("p");
+    title.className = "d1c-ra-menu-title";
+    title.textContent = "Choose A Voice";
+    node.appendChild(title);
+    READ_ALOUD_VOICES.forEach(function (voice, i) {
+      var opt = document.createElement("button");
+      opt.type = "button";
+      opt.className = "d1c-ra-option";
+      opt.setAttribute("role", "menuitem");
+      opt.setAttribute("data-voice", voice.id);
+      var num = document.createElement("span"); num.className = "d1c-ra-num"; num.setAttribute("aria-hidden", "true"); num.textContent = String(i + 1);
+      var txt = document.createElement("span"); txt.className = "d1c-ra-text";
+      var lab = document.createElement("span"); lab.className = "d1c-ra-name"; lab.textContent = voice.label;
+      var tag = document.createElement("span"); tag.className = "d1c-ra-tag"; tag.textContent = voice.tagline;
+      txt.appendChild(lab); txt.appendChild(tag);
+      var ico = document.createElement("span"); ico.className = "d1c-ra-opt-ico"; ico.innerHTML = RA_SVG_SPEAKER;
+      opt.appendChild(num); opt.appendChild(txt); opt.appendChild(ico);
+      opt.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        raCloseMenu();
+        raPlay(player, voice);
+      });
+      node.appendChild(opt);
+    });
+    document.body.appendChild(node);
+    raMenu = { node: node, owner: player.btn };
+    player.btn.setAttribute("aria-expanded", "true");
+    raPlaceMenu(node, player.btn);
+    var first = node.querySelector(".d1c-ra-option");
+    if (first && document.activeElement === player.btn && player.btn.matches && player.btn.matches(":focus-visible")) { try { first.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  document.addEventListener("pointerdown", function (ev) {
+    if (!raMenu) return;
+    if (raMenu.node.contains(ev.target) || (raMenu.owner && raMenu.owner.contains(ev.target))) return;
+    raCloseMenu();
+  }, true);
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && raMenu) { ev.stopPropagation(); ev.preventDefault(); var o = raMenu.owner; raCloseMenu(); if (o) o.focus({ preventScroll: true }); }
+  }, true);
+  window.addEventListener("resize", function () { if (raMenu) raPlaceMenu(raMenu.node, raMenu.owner); });
+  window.addEventListener("scroll", function () { if (raMenu) raPlaceMenu(raMenu.node, raMenu.owner); }, true);
+
+  function addAnswerActions(container, text) {
+    var bar = document.createElement("div");
+    bar.className = "d1c-answer-actions";
+    var copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "d1c-copy-btn";
+    copy.setAttribute("aria-label", "Copy answer");
+    function copyLabel(t) { copy.innerHTML = RA_SVG_COPY + "<span></span>"; copy.querySelector("span").textContent = t; }
+    copyLabel("Copy");
+    copy.addEventListener("click", function () {
+      var done = function () { copyLabel("Copied"); setTimeout(function () { copyLabel("Copy"); }, 1500); };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () {});
+      } catch (e) {}
+    });
+    bar.appendChild(copy);
+    if (String(text).trim()) {
+      var player = raMakePlayer(String(text).trim());
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "d1c-ra-btn";
+      player.btn = btn;
+      raSetButton(player, "idle");
+      btn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        if (player.phase === "playing" || player.phase === "loading") {
+          if (raActive === player) raStopActive(); else player.stop();
+          raCloseMenu();
+          return;
+        }
+        if (raMenu && raMenu.owner === btn) { raCloseMenu(); return; }
+        raOpenMenu(player);
+      });
+      bar.appendChild(btn);
+    }
+    container.appendChild(bar);
+  }
+
   function addAnswer(text, data, sentMode, imageSrc) {
     var a = document.createElement("div"); a.className = "dsa-try-msg dsa-try-a";
     if (data) {
@@ -198,6 +427,7 @@
     }
     renderReply(a, text);
     if (imageSrc) addImage(a, imageSrc);
+    addAnswerActions(a, text);
     thread.appendChild(a);
     if (chatOpen) toBottom();
     else { try { a.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {} }
@@ -280,6 +510,8 @@
   function closeChat() {
     if (!chatOpen) return;
     chatOpen = false;
+    raStopActive();
+    raCloseMenu();
     putBack();
     overlay.hidden = true;
     document.documentElement.classList.remove("d1c-lock");
@@ -288,6 +520,8 @@
     try { window.scrollTo(0, savedScroll); } catch (e) {}
   }
   function newChat() {
+    raStopActive();
+    raCloseMenu();
     thread.textContent = "";
     history = [];
     status.hidden = true;

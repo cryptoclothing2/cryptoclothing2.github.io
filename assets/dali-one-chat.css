@@ -248,3 +248,101 @@ body.dk-app .d1c-overlay .d1c-dock .dsa-img-toggle { width: auto; min-height: 38
 
 /* Keep answers clean: engine badges are hidden in the full screen chat view */
 .d1c-overlay .d1c-col .dsa-try-badges { display: none; }
+/* Read Aloud voice menu on DALI One answers (owner request, 24 Dec 2026) */
+.d1c-answer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; }
+.d1c-copy-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 30px; padding: 4px 8px;
+  border: 0; border-radius: 8px;
+  background: transparent;
+  color: #5A628C;
+  font: inherit; font-size: 0.8rem; font-weight: 600;
+  cursor: pointer;
+}
+.d1c-copy-btn svg { width: 14px; height: 14px; flex: none; }
+.d1c-copy-btn:hover { color: #1A2142; }
+.d1c-copy-btn:focus-visible, .d1c-ra-btn:focus-visible { outline: 3px solid rgba(31, 75, 255, 0.4); outline-offset: 2px; }
+.d1c-ra-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 30px; padding: 4px 10px 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 75, 255, 0.18);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(244, 247, 255, 0.88));
+  color: #2B3566;
+  font: inherit; font-size: 0.8rem; font-weight: 700; line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 #fff, 0 6px 14px -10px rgba(31, 75, 255, 0.5);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+}
+.d1c-ra-btn:hover { color: #1739D6; transform: translateY(-1px); box-shadow: inset 0 1px 0 #fff, 0 10px 20px -10px rgba(255, 79, 163, 0.5); }
+.d1c-ra-btn svg { width: 14px; height: 14px; flex: none; }
+.d1c-ra-btn svg:last-child:not(:first-child) { width: 13px; height: 13px; opacity: 0.75; }
+.d1c-ra-btn.is-playing {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(110deg, #1F4BFF, #0090D6 40%, #C41F8E 78%, #B8740A);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 18px -10px rgba(31, 75, 255, 0.7);
+}
+.d1c-ra-btn.is-playing:hover { color: #fff; }
+.d1c-ra-btn.is-playing svg { width: 11px; height: 11px; }
+.d1c-ra-spin { animation: d1cRaSpin 0.9s linear infinite; }
+@keyframes d1cRaSpin { to { transform: rotate(360deg); } }
+.d1c-ra-menu {
+  position: fixed;
+  z-index: 2000;
+  padding: 8px;
+  border-radius: 18px;
+  border: 1px solid rgba(31, 75, 255, 0.16);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.98), rgba(245, 247, 255, 0.97) 60%, rgba(252, 246, 255, 0.97));
+  box-shadow: inset 0 1px 0 #fff, 0 24px 50px -20px rgba(31, 75, 255, 0.45), 0 10px 26px -18px rgba(255, 79, 163, 0.4);
+  color: #0B1020;
+  box-sizing: border-box;
+  animation: d1cRaPop 0.16s ease both;
+  font-family: inherit;
+}
+@keyframes d1cRaPop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
+.d1c-ra-menu-title {
+  margin: 2px 8px 6px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6B7399;
+}
+.d1c-ra-option {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 7px 10px;
+  border: 0; border-radius: 13px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: #0B1020;
+  font: inherit;
+  transition: background 0.14s ease;
+}
+.d1c-ra-option:hover, .d1c-ra-option:focus-visible {
+  background: linear-gradient(100deg, rgba(31, 75, 255, 0.09), rgba(34, 211, 238, 0.09) 50%, rgba(255, 79, 163, 0.09));
+  outline: none;
+}
+.d1c-ra-num {
+  flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  font-size: 0.72rem; font-weight: 800;
+  color: #1739D6;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(31, 75, 255, 0.2);
+}
+.d1c-ra-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.d1c-ra-name { font-size: 0.9rem; font-weight: 800; line-height: 1.15; }
+.d1c-ra-tag { font-size: 0.72rem; font-weight: 500; color: #6B7399; line-height: 1.15; }
+.d1c-ra-opt-ico { flex: none; display: inline-flex; color: #7C5CFF; opacity: 0.8; }
+.d1c-ra-opt-ico svg { width: 15px; height: 15px; }
+@media (prefers-reduced-motion: reduce) {
+  .d1c-ra-spin, .d1c-ra-menu { animation: none; }
+  .d1c-ra-btn { transition: none; }
+}
