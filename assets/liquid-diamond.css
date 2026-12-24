@@ -1,6 +1,6 @@
 /* Liquid Diamond and Prism Caustics: whole site theme for www.dali-ai.co.uk (Concept 1, owner approved 23 Dec 2026).
    Loaded last, after all other stylesheets. Bright diamond pearl canvas, frosted crystal cards, obsidian ink text,
-   prismatic cobalt, magenta, gold and cyan accents. The Merry Christmas hero and products strip keep their festive colours. */
+   prismatic cobalt, magenta, gold and cyan accents. */
 
 :root {
   --ld-canvas: #F7F9FF;
@@ -120,8 +120,6 @@ body.dk-app .menu-panel {
   border: 1px solid rgba(31, 75, 255, 0.16);
   box-shadow: var(--ld-card-shadow);
 }
-body.dk-app .xc-snow-toggle { background: rgba(255, 255, 255, 0.85); border-color: rgba(31, 75, 255, 0.2); }
-body.dk-app .xc-snow-toggle, body.dk-app .xc-snow-toggle span { color: #8A5A00; }
 
 /* ==== Frosted crystal cards and panels ==== */
 body.dk-app :is(.card, .dds-glass, .dc-card, .w3-card, .flow-step, .road, .eco-node a, .eco-detail, .status-strip a, .platform, .journey-request, .ph-card, .ph-timeline, .tier, .plan, .offer-card, .sc-tile, .why-tile, .why-chips li, .product-card, .feature, .price-card, .na-card, .pt-card, .rx-card, .cd-card, .pv-card, .hub-card, .menu-next, .faq details, details.faq, .legal-card, .side-card) {
@@ -186,7 +184,6 @@ body.dk-app .site-footer {
 }
 body.dk-app .site-footer a { color: #1739D6; }
 
-/* ==== Merry Christmas stays festive and untouched ==== */
 
 @media (prefers-reduced-motion: reduce) {
   body.dk-app::before, body.dk-app :is(.btn-primary, .nav-demo-pill, .btn-start-free, .menu-panel .menu-install, .dsa-btn-primary, .header-cta) { animation: none; }
@@ -341,97 +338,8 @@ body.dk-app .dds-eyebrow:not(:is(.xc-hero, .xc-products-strip, .eco-bar) *) { co
 body.dk-app .dsa-spec-surface { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 30%), rgba(34, 211, 238, 0.12), rgba(255, 79, 163, 0.08) 40%, transparent 70%); }
 body.dk-app .dsa-spec-border { display: none; }
 
-/* Pre publish polish: crisp white labels on the dark Ask Albie pill and the products Merry Christmas banner button */
+/* Pre publish polish: crisp white labels on the dark Ask Albie pill */
 body.dk-app .dhc-root .dhc-launch span.dhc-launch-pill { color: #fff; }
-body.dk-app .xc-products-strip a.xc-btn.xc-btn-primary, body.dk-app .xc-products-strip a.xc-btn.xc-btn-primary:hover, body.dk-app .xc-products-strip a.xc-btn.xc-btn-primary:focus-visible { color: #fff; }
-
-/* ================= Minimised Merry Christmas: a slim festive ribbon so DALI One sits front and centre ================= */
-body.dk-app .xc-hero {
-  position: relative;
-  overflow: hidden;
-  background:
-    radial-gradient(120% 260% at 0% 50%, rgba(198, 32, 58, 0.16), transparent 55%),
-    radial-gradient(120% 260% at 100% 50%, rgba(18, 130, 78, 0.14), transparent 55%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 250, 246, 0.86));
-  border-bottom: 1px solid rgba(198, 32, 58, 0.18);
-  box-shadow: inset 0 1px 0 #fff, 0 10px 26px -22px rgba(198, 32, 58, 0.45);
-}
-body.dk-app .xc-hero::after {
-  content: "";
-  position: absolute; left: 0; right: 0; bottom: 0; height: 2px; pointer-events: none;
-  background: linear-gradient(90deg, #C6203A, #E8C77A 25%, #12824E 50%, #E8C77A 75%, #C6203A);
-  background-size: 200% 100%;
-  opacity: 0.85;
-}
-body.dk-app .xc-hero .xc-hero-glow { display: none; }
-body.dk-app .xc-hero .xc-hero-inner {
-  display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center;
-  gap: 8px 14px; padding-top: 9px; padding-bottom: 9px; text-align: center;
-}
-body.dk-app .xc-hero .xc-copy { display: contents; }
-body.dk-app .xc-hero .xc-badge {
-  order: 1; margin: 0; padding: 0; border: 0; background: none;
-  color: #8E1530; font-size: 0.92rem; font-weight: 800; letter-spacing: 0.04em; text-transform: none;
-}
-body.dk-app .xc-hero .xc-badge .xc-star { color: #B8860B; }
-body.dk-app .xc-hero h1.xc-title {
-  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
-  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
-}
-body.dk-app .xc-hero .xc-lead,
-body.dk-app .xc-hero .xc-points,
-body.dk-app .xc-hero .xc-note,
-body.dk-app .xc-hero .xc-crew,
-body.dk-app .xc-hero .xc-btn-secondary { display: none; }
-body.dk-app .xc-hero .xc-actions { order: 2; display: flex; margin: 0; gap: 0; }
-body.dk-app .xc-hero .xc-actions .xc-btn-primary {
-  width: auto; min-height: 34px; padding: 6px 14px; font-size: 0.86rem; line-height: 1.2; white-space: nowrap;
-  color: #fff;
-  background: linear-gradient(135deg, #C6203A, #8E1530);
-  border: 1px solid rgba(232, 199, 122, 0.7);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 16px -8px rgba(158, 27, 47, 0.6);
-}
-body.dk-app .xc-hero .xc-actions .xc-btn-primary, body.dk-app .xc-hero .xc-actions .xc-btn-primary * { color: #fff; }
-@media (max-width: 480px) {
-  body.dk-app .xc-hero .xc-hero-inner { gap: 6px 10px; padding-top: 8px; padding-bottom: 8px; }
-  body.dk-app .xc-hero .xc-badge { font-size: 0.8rem; letter-spacing: 0.02em; }
-  body.dk-app .xc-hero .xc-actions .xc-btn-primary { min-height: 32px; padding: 5px 12px; font-size: 0.8rem; }
-}
-
-/* Products page: the same slim festive ribbon */
-body.dk-app .xc-products-strip {
-  background:
-    radial-gradient(120% 260% at 0% 50%, rgba(198, 32, 58, 0.16), transparent 55%),
-    radial-gradient(120% 260% at 100% 50%, rgba(18, 130, 78, 0.14), transparent 55%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 250, 246, 0.86));
-  border-bottom: 1px solid rgba(198, 32, 58, 0.18);
-  box-shadow: inset 0 1px 0 #fff;
-}
-body.dk-app .xc-products-strip::after {
-  content: "";
-  position: absolute; left: 0; right: 0; bottom: 0; height: 2px; pointer-events: none;
-  background: linear-gradient(90deg, #C6203A, #E8C77A 25%, #12824E 50%, #E8C77A 75%, #C6203A);
-  opacity: 0.85;
-}
-body.dk-app .xc-products-strip .wrap { flex-wrap: nowrap; justify-content: center; gap: 8px 14px; padding-top: 8px; padding-bottom: 8px; }
-body.dk-app .xc-products-strip p { flex: 0 1 auto; color: #334155; font-size: 0.9rem; line-height: 1.3; }
-body.dk-app .xc-products-strip p strong { color: #8E1530; }
-body.dk-app .xc-products-strip .xc-btn-primary {
-  flex: none; width: auto; min-height: 34px; padding: 6px 14px; font-size: 0.86rem; line-height: 1.2; white-space: nowrap;
-  background: linear-gradient(135deg, #C6203A, #8E1530);
-  border: 1px solid rgba(232, 199, 122, 0.7);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 16px -8px rgba(158, 27, 47, 0.6);
-}
-@media (max-width: 640px) {
-  body.dk-app .xc-products-strip p { font-size: 0; }
-  body.dk-app .xc-products-strip p strong { font-size: 0.8rem; }
-  body.dk-app .xc-products-strip .xc-btn-primary { min-height: 32px; padding: 5px 12px; font-size: 0.8rem; }
-}
-@media (max-width: 520px) {
-  body.dk-app .xc-products-strip .wrap { flex-wrap: wrap; gap: 6px 10px; }
-  body.dk-app .xc-products-strip p { flex: 1 1 100%; text-align: center; }
-  body.dk-app .xc-products-strip p strong { white-space: nowrap; }
-}
 
 /* ================= Three Active AI Engines diagram: obsidian sapphire optical chamber (owner request, 24 Dec 2026) =================
    The Liquid Diamond light theme turned the hub stage, nodes and core white, which washed out the dark theme glow.

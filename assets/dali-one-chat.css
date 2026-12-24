@@ -1,0 +1,250 @@
+/* DALI One full screen chat view on www.dali-ai.co.uk (owner request, 24 Dec 2026).
+   After a prompt is sent, the answer fills the screen like a chat app and the prompt bar docks at the bottom.
+   Only the overlay is styled here; the landing page prompt bar stays exactly as it was. */
+
+.d1c-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  color: #0B1020;
+  background:
+    radial-gradient(90% 50% at 0% 0%, rgba(34, 211, 238, 0.16), transparent 60%),
+    radial-gradient(80% 45% at 100% 0%, rgba(255, 79, 163, 0.12), transparent 60%),
+    radial-gradient(90% 40% at 50% 100%, rgba(255, 200, 87, 0.12), transparent 65%),
+    linear-gradient(180deg, #FBFBFF 0%, #F4F6FF 100%);
+  animation: d1cIn 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  overflow: hidden;
+}
+.d1c-overlay[hidden] { display: none; }
+@keyframes d1cIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+html.d1c-lock, html.d1c-lock body { overflow: hidden !important; }
+
+/* Slim top bar */
+.d1c-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border-bottom: 1px solid rgba(31, 75, 255, 0.10);
+  position: relative;
+}
+.d1c-top::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: linear-gradient(90deg, transparent, #1F4BFF, #22D3EE, #FF4FA3, #FFC857, transparent);
+  opacity: 0.8;
+}
+.d1c-brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.08rem; letter-spacing: -0.01em; color: #0B1020; }
+.d1c-brand img { display: block; width: 34px; height: 24px; }
+.d1c-brand .d1c-one {
+  background: linear-gradient(100deg, #1F4BFF 0%, #0090D6 40%, #C41F8E 75%, #B8740A 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.d1c-actions { display: inline-flex; align-items: center; gap: 8px; }
+.d1c-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 40px; padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 75, 255, 0.18);
+  background: rgba(255, 255, 255, 0.9);
+  color: #0B1020;
+  font: inherit; font-weight: 700; font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 #fff, 0 6px 16px -10px rgba(31, 75, 255, 0.45);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.d1c-btn svg { width: 18px; height: 18px; flex: none; }
+.d1c-btn:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 #fff, 0 10px 22px -10px rgba(255, 79, 163, 0.5); }
+.d1c-btn:focus-visible { outline: 3px solid rgba(31, 75, 255, 0.45); outline-offset: 2px; }
+.d1c-close { width: 40px; padding: 0; }
+
+/* Conversation */
+.d1c-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.d1c-col {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 26px 18px 30px;
+  box-sizing: border-box;
+}
+.d1c-overlay .d1c-col .dsa-try-thread { display: grid; gap: 26px; margin: 0; }
+.d1c-overlay .d1c-col .dsa-try-thread:empty { display: none; }
+.d1c-overlay .d1c-col .dsa-try-msg {
+  padding: 0;
+  border-radius: 0;
+  line-height: 1.65;
+  font-size: 1.02rem;
+  animation: d1cMsg 0.3s ease both;
+}
+@keyframes d1cMsg { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.d1c-overlay .d1c-col .dsa-try-q {
+  justify-self: end;
+  max-width: 82%;
+  padding: 12px 18px;
+  border-radius: 22px 22px 6px 22px;
+  color: #0B1020;
+  background: linear-gradient(135deg, rgba(31, 75, 255, 0.10), rgba(34, 211, 238, 0.12) 55%, rgba(255, 79, 163, 0.10));
+  box-shadow: inset 0 0 0 1px rgba(31, 75, 255, 0.14), 0 8px 22px -16px rgba(31, 75, 255, 0.5);
+}
+.d1c-overlay .d1c-col .dsa-try-a {
+  justify-self: stretch;
+  max-width: 100%;
+  position: relative;
+  padding: 0 0 0 46px;
+  color: #1E293B;
+  background: none;
+  box-shadow: none;
+}
+.d1c-overlay .d1c-col .dsa-try-a::before {
+  content: "";
+  position: absolute; left: 0; top: 0;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: #fff url("/assets/dali-symbol.svg") center / 22px auto no-repeat;
+  box-shadow: 0 0 0 1px rgba(31, 75, 255, 0.16), 0 6px 16px -8px rgba(31, 75, 255, 0.45);
+}
+.d1c-overlay .d1c-col .dsa-try-a p { margin: 0 0 12px; color: #1E293B; }
+.d1c-overlay .d1c-col .dsa-try-a p:last-child { margin: 0; }
+.d1c-overlay .d1c-col .dsa-try-a ul { margin: 4px 0 12px; padding-left: 22px; }
+.d1c-overlay .d1c-col .dsa-try-a li { margin: 4px 0; }
+.d1c-overlay .d1c-col .dsa-try-a strong { color: #0B1020; }
+.d1c-overlay .d1c-col .dsa-try-a a { color: #1739D6; }
+.d1c-overlay .d1c-col .dsa-try-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.d1c-overlay .d1c-col .dsa-try-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #334155;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 0 0 1px rgba(31, 75, 255, 0.16);
+}
+.d1c-overlay .d1c-col .dsa-try-badge-consensus {
+  color: #1739D6;
+  background: linear-gradient(100deg, rgba(31, 75, 255, 0.10), rgba(255, 79, 163, 0.10), rgba(255, 200, 87, 0.14));
+  box-shadow: inset 0 0 0 1px rgba(31, 75, 255, 0.22);
+}
+.d1c-overlay .d1c-col .dsa-try-image { margin: 14px 0 0; }
+.d1c-overlay .d1c-col .dsa-try-image-img { display: block; max-width: 100%; border-radius: 20px; box-shadow: 0 0 0 1px rgba(31, 75, 255, 0.14), 0 18px 40px -22px rgba(31, 75, 255, 0.5); }
+
+/* Thinking indicator */
+.d1c-overlay .d1c-col .dsa-try-status {
+  display: flex; align-items: center; gap: 7px;
+  margin: 26px 0 0 46px;
+  color: #334155;
+  font-size: 0.96rem;
+  font-weight: 600;
+}
+.d1c-overlay .d1c-col .dsa-try-thread:empty + .dsa-try-status { margin-top: 0; }
+.d1c-overlay .d1c-col .dsa-try-status[hidden] { display: none; }
+.d1c-overlay .d1c-col .dsa-try-orb { background: linear-gradient(135deg, #1F4BFF, #FF4FA3); }
+
+/* Daily limit card */
+.d1c-overlay .d1c-col .dsa-try-unlock { margin-top: 26px; }
+.d1c-overlay .d1c-col .dsa-try-unlock[hidden] { display: none; }
+
+/* Bottom dock */
+.d1c-dock {
+  flex: none;
+  padding: 8px 14px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  background: linear-gradient(180deg, rgba(244, 246, 255, 0), rgba(244, 246, 255, 0.92) 30%);
+}
+.d1c-dock-inner { width: 100%; max-width: 760px; margin: 0 auto; }
+.d1c-dock-meta { display: flex; justify-content: center; margin: 0 0 8px; }
+.d1c-overlay .d1c-dock .dsa-try-count {
+  margin: 0;
+  padding: 4px 12px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #1739D6;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 0 0 1px rgba(31, 75, 255, 0.16);
+}
+.d1c-overlay .d1c-dock .dsa-try-count.is-low { color: #8A5A00; background: rgba(255, 248, 230, 0.95); box-shadow: inset 0 0 0 1px rgba(255, 200, 87, 0.6); }
+.d1c-overlay .d1c-dock .dsa-try-count.is-done { color: #fff; background: linear-gradient(100deg, #6D4DFF, #C026D3); }
+
+.d1c-overlay .d1c-dock .dsa-try-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 8px;
+  border-radius: 28px;
+  border: 1.5px solid transparent;
+  background: linear-gradient(rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.96)) padding-box,
+    linear-gradient(110deg, #1F4BFF, #22D3EE 30%, #FF4FA3 65%, #FFC857) border-box;
+  box-shadow: 0 1px 2px rgba(11, 16, 32, 0.04), 0 18px 44px -20px rgba(31, 75, 255, 0.45), 0 10px 30px -22px rgba(255, 79, 163, 0.45);
+}
+.d1c-overlay .d1c-dock .dsa-try-field {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 2px 2px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+}
+.d1c-overlay .d1c-dock .dsa-try-field:focus-within { box-shadow: none; }
+.d1c-overlay .d1c-dock .dsa-try-field input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+  font-size: 16px;
+  background: transparent;
+  color: #0B1020;
+  border: 0;
+  box-shadow: none;
+}
+.d1c-overlay .d1c-dock .dsa-try-field input:focus { outline: none; }
+.d1c-overlay .d1c-dock .dsa-bar-go {
+  flex: none;
+  width: auto;
+  min-width: 0;
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 18px;
+  white-space: nowrap;
+}
+.d1c-overlay .d1c-dock .dsa-img-row { margin: 0; padding: 0 4px 2px; gap: 8px; }
+body.dk-app .d1c-overlay .d1c-dock .dsa-img-toggle { width: auto; min-height: 38px; padding: 6px 14px 6px 11px; font-size: 0.86rem; justify-content: center; }
+.d1c-overlay .d1c-dock .dsa-img-toggle .dsa-img-ico { width: 18px; height: 18px; }
+
+/* Keep the dock calm: starter chips, usage notes, mode picker and the open link stay on the landing bar only */
+.d1c-overlay .d1c-dock :is(.dsa-try-chips, .dsa-try-image-note, .dsa-try-modes, .dsa-bar-open, .dsa-img-hint) { display: none; }
+
+.d1c-note { margin: 8px 0 0; text-align: center; font-size: 0.72rem; color: #64748B; }
+
+@media (max-width: 420px) {
+  .d1c-btn span.d1c-new-label { display: inline; }
+  .d1c-overlay .d1c-col { padding: 22px 16px 26px; }
+  .d1c-overlay .d1c-dock .dsa-bar-go span { display: none; }
+  .d1c-overlay .d1c-dock .dsa-bar-go { width: 46px; height: 46px; padding: 0; border-radius: 50%; justify-content: center; }
+  .d1c-overlay .d1c-dock .dsa-bar-go .dsa-ico { margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .d1c-overlay, .d1c-overlay .d1c-col .dsa-try-msg { animation: none; }
+}
+
+/* Keep answers clean: engine badges are hidden in the full screen chat view */
+.d1c-overlay .d1c-col .dsa-try-badges { display: none; }

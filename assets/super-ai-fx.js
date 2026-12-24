@@ -199,7 +199,8 @@
     renderReply(a, text);
     if (imageSrc) addImage(a, imageSrc);
     thread.appendChild(a);
-    try { a.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+    if (chatOpen) toBottom();
+    else { try { a.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {} }
   }
 
   function post(path, body, withCreds) {
@@ -220,16 +221,99 @@
     }).catch(function () { trialMissing = true; return chat(); });
   }
 
+  /* Full screen chat view (owner request, 24 Dec 2026): the moment a prompt is sent, the answer fills the screen
+     like a chat app and the prompt bar docks at the bottom. Close returns the bar to its place on the page. */
+  var overlay = null, scrollArea = null, dock = null, chatOpen = false, savedScroll = 0;
+  var marks = [];
+  function mark(node) {
+    if (!node) return;
+    var ph = document.createComment("d1c slot");
+    node.parentNode.insertBefore(ph, node);
+    marks.push({ node: node, ph: ph });
+  }
+  function buildOverlay() {
+    if (overlay) return;
+    overlay = document.createElement("div");
+    overlay.className = "d1c-overlay";
+    overlay.id = "d1c-overlay";
+    overlay.hidden = true;
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "DALI One Chat");
+    overlay.innerHTML =
+      '<header class="d1c-top">' +
+        '<span class="d1c-brand"><img src="/assets/dali-one-outward-d.svg?v=2" width="36" height="28" alt="" aria-hidden="true"><span><span class="dali-mark">DALI</span> <span class="d1c-one">One</span></span></span>' +
+        '<span class="d1c-actions">' +
+          '<button type="button" class="d1c-btn d1c-new"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="d1c-new-label">New Chat</span></button>' +
+          '<button type="button" class="d1c-btn d1c-close" aria-label="Close Chat And Return To The Page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>' +
+        '</span>' +
+      '</header>' +
+      '<div class="d1c-scroll"><div class="d1c-col"></div></div>' +
+      '<div class="d1c-dock"><div class="d1c-dock-inner"><div class="d1c-dock-meta"></div><p class="d1c-note">DALI One can make mistakes. Check important details.</p></div></div>';
+    document.body.appendChild(overlay);
+    scrollArea = overlay.querySelector(".d1c-scroll");
+    dock = overlay.querySelector(".d1c-dock-inner");
+    overlay.querySelector(".d1c-close").addEventListener("click", closeChat);
+    overlay.querySelector(".d1c-new").addEventListener("click", newChat);
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && chatOpen) closeChat(); });
+  }
+  function openChat() {
+    buildOverlay();
+    if (chatOpen) return;
+    chatOpen = true;
+    savedScroll = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var col = overlay.querySelector(".d1c-col");
+    var meta = overlay.querySelector(".d1c-dock-meta");
+    if (!marks.length) { mark(thread); mark(status); mark(unlock); mark(form); mark(count); }
+    col.appendChild(thread);
+    col.appendChild(status);
+    col.appendChild(unlock);
+    meta.appendChild(count);
+    dock.insertBefore(form, dock.querySelector(".d1c-note"));
+    overlay.hidden = false;
+    document.documentElement.classList.add("d1c-lock");
+    toBottom();
+  }
+  function putBack() {
+    marks.forEach(function (m) { if (m.ph.parentNode) m.ph.parentNode.insertBefore(m.node, m.ph); });
+  }
+  function closeChat() {
+    if (!chatOpen) return;
+    chatOpen = false;
+    putBack();
+    overlay.hidden = true;
+    document.documentElement.classList.remove("d1c-lock");
+    input.value = "";
+    syncOpen();
+    try { window.scrollTo(0, savedScroll); } catch (e) {}
+  }
+  function newChat() {
+    thread.textContent = "";
+    history = [];
+    status.hidden = true;
+    input.value = "";
+    syncOpen();
+    if (!input.disabled) input.focus();
+  }
+  function toBottom() {
+    if (!chatOpen || !scrollArea) return;
+    requestAnimationFrame(function () { scrollArea.scrollTop = scrollArea.scrollHeight; });
+  }
+
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     if (busy || leftNow() <= 0) { if (leftNow() <= 0) lock(); return; }
     var message = input.value.trim();
     if (!message) { input.focus(); return; }
+    openChat();
     busy = true; run.disabled = true;
     var sentMode = mode;
     statusText.textContent = imageMode ? "DALI One is creating your image" : (sentMode === "SMART" ? "Smart Route is thinking" : "Dali Consensus is thinking");
     status.hidden = false;
     addQuestion(message);
+    input.value = "";
+    syncOpen();
+    toBottom();
     ask(message, sentMode).then(function (res) {
       var d = res.data || {};
       if (res.status === 429 || d.remainingPrompts === 0 && !d.reply) {
