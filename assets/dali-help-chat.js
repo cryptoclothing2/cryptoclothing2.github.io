@@ -22,7 +22,7 @@
   var ALBIE = "/assets/albie-avatar.jpg"; /* static portrait, also the fallback for reduced motion */
   var ALBIE_ANIM = "/assets/albie-avatar.gif"; /* looping Smile, Wave, Eureka, Thinking, Mind blown, Laughing, Tongue out, Thumbs up */
   var EMOTIONS = "/assets/albie/"; /* smile, wave, eureka, tongue, thinking, mindblown, laughing, thumbsup (160x160) */
-  var VOICE = "/assets/albie-voice/"; /* pre-generated Albie voice clips: welcome.mp3, quote-0.mp3 to quote-8.mp3 */
+  var VOICE = "https://one.dali-ai.co.uk/api/widget/voice/clip/"; /* pre-generated Albie voice clips in the Option 3 voice: welcome.mp3, quote-0.mp3 to quote-8.mp3 */
   var SUPPORT = "support@dali-ai.co.uk";
   var BUBBLE_KEY = "daliHelpBubbleSeen";
   var DALI_ONE = "https://one.dali-ai.co.uk";
@@ -455,6 +455,23 @@
     p.catch(function () { delete voiceCache[text]; });
     return p;
   }
+  var clipCache = {}; /* clip name -> Promise<ArrayBuffer> */
+  function fetchClip(clip) {
+    if (clipCache[clip]) return clipCache[clip];
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 30000);
+    var opts = { method: "GET", mode: "cors" };
+    if (ctrl) opts.signal = ctrl.signal;
+    var p = fetch(VOICE + clip, opts).then(function (res) {
+      clearTimeout(timer);
+      var type = res.headers.get("Content-Type") || "";
+      if (!res.ok || type.indexOf("audio/") !== 0) throw new Error("clip unavailable");
+      return res.arrayBuffer();
+    }, function (err) { clearTimeout(timer); throw err; });
+    clipCache[clip] = p;
+    p.catch(function () { delete clipCache[clip]; });
+    return p;
+  }
   function listen(btn, clip, text) {
     if (currentBtn === btn) { stopListening(); return; }
     stopListening();
@@ -462,13 +479,15 @@
     btn.classList.remove("is-retry");
     setListenState(btn, true);
     var token = playToken;
-    if (clip && typeof Audio === "function") {
-      var a = new Audio(VOICE + clip);
-      currentAudio = a;
-      a.onended = function () { if (currentBtn === btn) stopListening(); };
-      a.onerror = function () { if (currentBtn === btn && token === playToken) { currentAudio = null; showRetry(btn); } };
-      var pr = a.play();
-      if (pr && pr.catch) pr.catch(function () { if (currentBtn === btn && token === playToken) { currentAudio = null; showRetry(btn); } });
+    if (clip) {
+      /* Greeting and quote clips come from DALI One in the same Option 3 Albie voice, played through the Web Audio API. */
+      var clipCtx = unlockAudio();
+      if (!clipCtx) { showRetry(btn); return; }
+      setListenLabel(btn, "Loading", true);
+      fetchClip(clip).then(function (buf) {
+        if (token !== playToken || currentBtn !== btn) return;
+        playBuffer(clipCtx, buf, btn, token);
+      }, function () { if (token === playToken) showRetry(btn); });
       return;
     }
     /* Every other reply is spoken by the same natural Albie voice (ElevenLabs) through DALI One. No device voice is ever used. */
