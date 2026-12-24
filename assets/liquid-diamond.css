@@ -432,3 +432,324 @@ body.dk-app .xc-products-strip .xc-btn-primary {
   body.dk-app .xc-products-strip p { flex: 1 1 100%; text-align: center; }
   body.dk-app .xc-products-strip p strong { white-space: nowrap; }
 }
+
+/* ================= Three Active AI Engines diagram: obsidian sapphire optical chamber (owner request, 24 Dec 2026) =================
+   The Liquid Diamond light theme turned the hub stage, nodes and core white, which washed out the dark theme glow.
+   Only the diagram stage and its animation change here; the label, the modes list and the card around it stay as they are. */
+@property --dsa-ld-rim { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+body.dk-app .dsa-engines .dsa-hub-stage {
+  isolation: isolate;
+  border-radius: 22px;
+  background-color: #070a1c;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 22%, rgba(255, 255, 255, 0.75), transparent 100%),
+    radial-gradient(1px 1px at 28% 78%, rgba(190, 230, 255, 0.6), transparent 100%),
+    radial-gradient(1.3px 1.3px at 46% 14%, rgba(255, 255, 255, 0.6), transparent 100%),
+    radial-gradient(1px 1px at 62% 86%, rgba(255, 210, 240, 0.6), transparent 100%),
+    radial-gradient(1.2px 1.2px at 84% 30%, rgba(255, 240, 200, 0.65), transparent 100%),
+    radial-gradient(1px 1px at 92% 70%, rgba(255, 255, 255, 0.55), transparent 100%),
+    radial-gradient(1px 1px at 8% 62%, rgba(200, 220, 255, 0.55), transparent 100%),
+    linear-gradient(rgba(120, 160, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 160, 255, 0.07) 1px, transparent 1px),
+    radial-gradient(70% 80% at 8% 20%, rgba(34, 211, 238, 0.20), transparent 62%),
+    radial-gradient(70% 80% at 96% 84%, rgba(255, 79, 163, 0.20), transparent 62%),
+    radial-gradient(60% 70% at 58% 50%, rgba(79, 70, 229, 0.28), transparent 70%),
+    linear-gradient(150deg, #050714 0%, #0b1236 46%, #120b2e 74%, #06081a 100%);
+  background-size: auto, auto, auto, auto, auto, auto, auto, 22px 22px, 22px 22px, auto, auto, auto, auto;
+  border: 1.5px solid transparent;
+  background-origin: border-box;
+  background-clip: border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, padding-box, border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 40px rgba(31, 75, 255, 0.18),
+    0 0 0 1px rgba(120, 160, 255, 0.22),
+    0 18px 44px -20px rgba(31, 75, 255, 0.6),
+    0 12px 34px -22px rgba(255, 79, 163, 0.55);
+}
+/* Crisp cobalt, magenta and gold crystal rim */
+body.dk-app .dsa-engines .dsa-hub-stage::before {
+  content: "";
+  position: absolute; inset: -1.5px; z-index: 3;
+  border-radius: 22px; padding: 1.5px;
+  background: linear-gradient(135deg, rgba(31, 75, 255, 0.95), rgba(34, 211, 238, 0.9) 28%, rgba(255, 255, 255, 0.85) 48%, rgba(255, 79, 163, 0.9) 70%, rgba(255, 200, 87, 0.95));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+body.dk-app .dsa-engines .dsa-hub-lines { z-index: 0; }
+
+/* Engine nodes: clear the white node plate, vivid orbs with breathing halo rings */
+body.dk-app .dsa-engines .dsa-node { background: none; background-color: transparent; box-shadow: none; border-color: transparent; color: #fff; }
+body.dk-app .dsa-engines .dsa-e1 { --ec: #22f0ff; --ec2: #0ea5c6; }
+body.dk-app .dsa-engines .dsa-e2 { --ec: #7b8cff; --ec2: #8b5cf6; }
+body.dk-app .dsa-engines .dsa-e3 { --ec: #ff5cc8; --ec2: #ffc857; }
+body.dk-app .dsa-engines .dsa-node-orb {
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 36%),
+    radial-gradient(circle at 50% 55%, var(--ec), var(--ec2) 62%, rgba(6, 8, 26, 0.95) 100%);
+  box-shadow: 0 0 0 1.5px var(--ec), 0 0 14px 0 var(--ec), 0 0 30px -2px var(--ec2);
+}
+body.dk-app .dsa-engines .dsa-node-orb i { background: #fff; opacity: 1; box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.85); }
+body.dk-app .dsa-engines .dsa-node-orb::before,
+body.dk-app .dsa-engines .dsa-node-orb::after {
+  content: ""; position: absolute; inset: -3px; border-radius: 50%;
+  border: 1.5px solid var(--ec); opacity: 0; pointer-events: none;
+}
+body.dk-app .dsa-engines .dsa-node-name {
+  color: #fff;
+  background: linear-gradient(160deg, #141a3a, #080a1c);
+  border: 1px solid color-mix(in srgb, var(--ec) 75%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 14px -4px var(--ec);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--ec) 55%, transparent);
+}
+
+/* Conduits: glowing aura, crisp guide rails, travelling light streaks and comets */
+body.dk-app .dsa-engines .dsa-hub-aura { opacity: 0.28; }
+body.dk-app .dsa-engines .dsa-hub-base { opacity: 0.95; }
+body.dk-app .dsa-engines .dsa-hub-flow path { stroke-dasharray: 16 84; stroke-dashoffset: 100; opacity: 0.95; }
+body.dk-app .dsa-engines .dsa-hub-flow path:nth-child(2) { animation-delay: -1s; }
+body.dk-app .dsa-engines .dsa-hub-flow path:nth-child(3) { animation-delay: -2s; }
+body.dk-app .dsa-engines .dsa-hub-flow .dsa-hub-out { stroke-dasharray: 30 70; animation-delay: -1.9s; }
+body.dk-app .dsa-engines .dsa-comet-tail { stroke-dasharray: 20 80; stroke-dashoffset: 120; opacity: 0.9; }
+body.dk-app .dsa-engines .dsa-comet-head { stroke-dasharray: 5 95; stroke-dashoffset: 105; }
+body.dk-app .dsa-engines .dsa-hub-comet path:nth-child(3),
+body.dk-app .dsa-engines .dsa-hub-comet path:nth-child(4) { animation-delay: -1s; }
+body.dk-app .dsa-engines .dsa-hub-comet path:nth-child(5),
+body.dk-app .dsa-engines .dsa-hub-comet path:nth-child(6) { animation-delay: -2s; }
+
+/* Convergence junction: drawn as round HTML layers so the stretched SVG never turns it into an oval */
+body.dk-app .dsa-engines .dsa-hub-junction { display: none; }
+body.dk-app .dsa-engines .dsa-hub-stage::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px;
+  border-radius: 50%; pointer-events: none; z-index: 0;
+  background: radial-gradient(circle, #ffffff 0 28%, #b8f8ff 46%, rgba(140, 120, 255, 0.55) 70%, rgba(140, 120, 255, 0) 100%);
+  box-shadow: 0 0 10px 3px rgba(159, 246, 255, 0.75), 0 0 26px 8px rgba(139, 92, 246, 0.55);
+}
+body.dk-app .dsa-engines .dsa-hub-lines { overflow: visible; }
+
+/* Smart Route and Dali Consensus prism core */
+body.dk-app .dsa-engines .dsa-core {
+  isolation: isolate;
+  overflow: visible;
+  background-color: #0a0d26;
+  background-image:
+    radial-gradient(120% 110% at 50% 0%, rgba(34, 211, 238, 0.26), transparent 60%),
+    radial-gradient(120% 110% at 50% 100%, rgba(255, 79, 163, 0.26), transparent 62%),
+    linear-gradient(165deg, #161a40, #07091a);
+  border: 0;
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 26px rgba(99, 102, 241, 0.28),
+    0 0 26px -6px rgba(34, 211, 238, 0.7),
+    0 0 52px -12px rgba(168, 85, 247, 0.85);
+}
+body.dk-app .dsa-engines .dsa-core::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  border-radius: inherit; padding: 2px;
+  background: conic-gradient(from var(--dsa-ld-rim), #22d3ee, #1f4bff 18%, #8b5cf6 36%, #ff4fa3 54%, #ffc857 72%, #ffffff 84%, #22d3ee);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+body.dk-app .dsa-engines .dsa-core-ring {
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgba(160, 190, 255, 0.28);
+  box-shadow: 0 0 22px -6px rgba(139, 92, 246, 0.7);
+}
+body.dk-app .dsa-engines .dsa-core-title { color: #fff; text-shadow: 0 0 14px rgba(125, 211, 252, 0.55), 0 1px 0 rgba(0, 0, 0, 0.6); }
+body.dk-app .dsa-engines .dsa-core-amp {
+  color: #9ff6ff;
+  text-shadow: 0 0 10px rgba(34, 211, 238, 0.9);
+}
+
+@keyframes dsa-ld-travel { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes dsa-ld-comet-tail { from { stroke-dashoffset: 120; } to { stroke-dashoffset: 20; } }
+@keyframes dsa-ld-comet-head { from { stroke-dashoffset: 105; } to { stroke-dashoffset: 5; } }
+@keyframes dsa-ld-breathe { 0% { transform: scale(1); opacity: 0.85; } 80%, 100% { transform: scale(1.55); opacity: 0; } }
+@keyframes dsa-ld-orb { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@keyframes dsa-ld-rim { to { --dsa-ld-rim: 360deg; } }
+@keyframes dsa-ld-core-pulse { 0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 26px rgba(99, 102, 241, 0.28), 0 0 26px -6px rgba(34, 211, 238, 0.7), 0 0 52px -12px rgba(168, 85, 247, 0.85); } 50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 34px rgba(139, 92, 246, 0.42), 0 0 36px -4px rgba(34, 211, 238, 0.95), 0 0 70px -10px rgba(255, 79, 163, 0.9); } }
+@keyframes dsa-ld-wave { 0% { transform: scale(0.35); opacity: 0.95; } 100% { transform: scale(2.4); opacity: 0; } }
+@keyframes dsa-ld-jn { 0%, 100% { transform: scale(0.9); opacity: 0.7; } 50% { transform: scale(1.15); opacity: 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  body.dk-app .dsa-engines .dsa-hub-flow path { animation: dsa-ld-travel 3s linear infinite; }
+  body.dk-app .dsa-engines .dsa-comet-tail { animation: dsa-ld-comet-tail 3s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+  body.dk-app .dsa-engines .dsa-comet-head { animation: dsa-ld-comet-head 3s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+  body.dk-app .dsa-engines .dsa-node-orb { animation: dsa-ld-orb 3.6s ease-in-out infinite; }
+  body.dk-app .dsa-engines .dsa-node-orb::before { animation: dsa-ld-breathe 3s ease-out infinite; }
+  body.dk-app .dsa-engines .dsa-node-orb::after { animation: dsa-ld-breathe 3s ease-out infinite; animation-delay: 1.5s; }
+  body.dk-app .dsa-engines .dsa-e2 .dsa-node-orb::before, body.dk-app .dsa-engines .dsa-e2 .dsa-node-orb::after { animation-delay: 0.5s; }
+  body.dk-app .dsa-engines .dsa-e2 .dsa-node-orb::after { animation-delay: 2s; }
+  body.dk-app .dsa-engines .dsa-e3 .dsa-node-orb::before { animation-delay: 1s; }
+  body.dk-app .dsa-engines .dsa-e3 .dsa-node-orb::after { animation-delay: 2.5s; }
+  body.dk-app .dsa-engines .dsa-core::before { animation: dsa-ld-rim 7s linear infinite; }
+  body.dk-app .dsa-engines .dsa-core { animation: dsa-ld-core-pulse 3s ease-in-out infinite; }
+  body.dk-app .dsa-engines .dsa-hub-stage::after { animation: dsa-ld-jn 3s ease-in-out infinite; }
+}
+.dsa-paused .dsa-engines .dsa-hub-stage *,
+.dsa-paused .dsa-engines .dsa-hub-stage *::before,
+.dsa-paused .dsa-engines .dsa-hub-stage *::after,
+.dsa-paused .dsa-engines .dsa-core { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.dk-app .dsa-engines .dsa-hub-flow path { stroke-dasharray: none; opacity: 0.9; }
+  body.dk-app .dsa-engines .dsa-hub-comet { display: none; }
+  body.dk-app .dsa-engines .dsa-node-orb::before { opacity: 0.6; }
+}
+
+
+/* ================= Three Active AI Engines diagram v2: sculpted crystal engine medallions, diamond prism nexus and holographic processor core (owner request, 24 Dec 2026) =================
+   Only the diagram stage changes; the label, the modes list, the card around it and every other section stay as they are. */
+body.dk-app .dsa-engines .dsa-hub-stage { overflow: hidden; }
+body.dk-app .dsa-engines .dsa-hub-lines { overflow: hidden; }
+
+/* Inner padding keeps every medallion glow crisply inside the rounded prism rim */
+body.dk-app .dsa-engines .dsa-nodes { padding-left: 14px; }
+@media (max-width: 520px) {
+  body.dk-app .dsa-engines .dsa-nodes { padding-left: 8px; }
+}
+
+/* Engine medallions: faceted crystal hexagons holding sculpted inline SVG engine icons */
+body.dk-app .dsa-engines .dsa-node-orb {
+  width: 40px; height: 40px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 0 3px var(--ec)) drop-shadow(0 0 9px color-mix(in srgb, var(--ec2) 75%, transparent));
+}
+body.dk-app .dsa-engines .dsa-eng-ico { display: block; width: 100%; height: 100%; overflow: visible; }
+body.dk-app .dsa-engines .dsa-node { gap: 7px; }
+body.dk-app .dsa-engines .dsa-node-orb::before,
+body.dk-app .dsa-engines .dsa-node-orb::after {
+  inset: -4px;
+  border-radius: 0;
+  border: 0;
+  background: var(--ec);
+  clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%, 50% 0, 50% 7%, 13.5% 28%, 13.5% 72%, 50% 93%, 86.5% 72%, 86.5% 28%, 50% 7%);
+  opacity: 0;
+}
+@media (max-width: 520px) {
+  body.dk-app .dsa-engines .dsa-node-orb { width: 30px; height: 30px; }
+  body.dk-app .dsa-engines .dsa-node { gap: 5px; }
+  body.dk-app .dsa-engines .dsa-node-name { padding: 5px 4px; }
+}
+@media (max-width: 374px) {
+  body.dk-app .dsa-engines .dsa-nodes { padding-left: 8px; }
+  body.dk-app .dsa-engines .dsa-node-orb { width: 27px; height: 27px; }
+  body.dk-app .dsa-engines .dsa-node { gap: 4px; }
+  body.dk-app .dsa-engines .dsa-node-name { padding: 5px 5px; font-size: .74rem; }
+}
+
+/* Conduits: soft outer aura, colour body, crisp rail and bright inner filament */
+body.dk-app .dsa-engines .dsa-hub-aura { opacity: 0.22; }
+body.dk-app .dsa-engines .dsa-hub-mid { opacity: 0.5; }
+body.dk-app .dsa-engines .dsa-hub-base { opacity: 0.95; }
+body.dk-app .dsa-engines .dsa-hub-filament { opacity: 0.85; }
+body.dk-app .dsa-engines .dsa-hub-comet .dsa-hub-out { animation-delay: -1.9s; }
+
+/* Diamond prism convergence nexus where the three conduits meet */
+body.dk-app .dsa-engines .dsa-hub-stage::after { display: none; }
+body.dk-app .dsa-engines .dsa-nexus {
+  position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 1; pointer-events: none;
+}
+body.dk-app .dsa-engines .dsa-nexus i { position: absolute; display: block; left: 0; top: 0; }
+body.dk-app .dsa-engines .dsa-nexus-pulse {
+  width: 24px; height: 24px; margin: -12px 0 0 -12px;
+  border: 1.4px solid #9ff6ff; border-radius: 3px;
+  transform: rotate(45deg) scale(0.4); opacity: 0;
+  box-shadow: 0 0 8px rgba(159, 246, 255, 0.7), inset 0 0 6px rgba(159, 246, 255, 0.5);
+}
+body.dk-app .dsa-engines .dsa-nexus-pulse-b { border-color: #ff9be0; box-shadow: 0 0 8px rgba(255, 155, 224, 0.7), inset 0 0 6px rgba(255, 155, 224, 0.5); }
+body.dk-app .dsa-engines .dsa-nexus-reticle {
+  width: 25px; height: 25px; margin: -12.5px 0 0 -12.5px;
+  transform: rotate(45deg);
+  border-radius: 3px;
+  background:
+    linear-gradient(135deg, rgba(159, 246, 255, 0.22), rgba(166, 107, 255, 0.18) 50%, rgba(255, 155, 224, 0.22));
+  box-shadow: 0 0 0 1.3px rgba(214, 244, 255, 0.9), 0 0 14px 2px rgba(140, 120, 255, 0.65), inset 0 0 0 4px rgba(7, 10, 28, 0.35);
+}
+body.dk-app .dsa-engines .dsa-nexus-reticle::before,
+body.dk-app .dsa-engines .dsa-nexus-reticle::after {
+  content: ""; position: absolute; background: rgba(230, 250, 255, 0.8);
+}
+body.dk-app .dsa-engines .dsa-nexus-reticle::before { left: 50%; top: 1px; bottom: 1px; width: 1px; margin-left: -0.5px; opacity: 0.7; }
+body.dk-app .dsa-engines .dsa-nexus-reticle::after { top: 50%; left: 1px; right: 1px; height: 1px; margin-top: -0.5px; opacity: 0.7; }
+body.dk-app .dsa-engines .dsa-nexus-gem {
+  width: 14px; height: 14px; margin: -7px 0 0 -7px;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  background:
+    linear-gradient(135deg, #ffffff 0%, #c8fbff 35%, #a78bfa 70%, #ffb3e6 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 10px 3px rgba(159, 246, 255, 0.85), 0 0 26px 8px rgba(139, 92, 246, 0.6);
+}
+
+/* Smart Route and Dali Consensus holographic processor core */
+body.dk-app .dsa-engines .dsa-core {
+  overflow: hidden;
+  gap: 1px;
+  padding-top: 10px;
+  padding-bottom: 12px;
+  background-image:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 28%),
+    linear-gradient(295deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 30%),
+    linear-gradient(rgba(120, 160, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 160, 255, 0.08) 1px, transparent 1px),
+    radial-gradient(120% 110% at 50% 0%, rgba(34, 211, 238, 0.26), transparent 60%),
+    radial-gradient(120% 110% at 50% 100%, rgba(255, 79, 163, 0.26), transparent 62%),
+    linear-gradient(165deg, #161a40, #07091a);
+  background-size: auto, auto, 14px 14px, 14px 14px, auto, auto, auto;
+}
+body.dk-app .dsa-engines .dsa-core-glass {
+  position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; overflow: hidden;
+}
+body.dk-app .dsa-engines .dsa-core-glass::before {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 38%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(159, 246, 255, 0.16) 40%, rgba(255, 255, 255, 0.26) 50%, rgba(255, 155, 224, 0.16) 60%, rgba(255, 255, 255, 0) 100%);
+  transform: translateX(-140%) skewX(-14deg);
+}
+body.dk-app .dsa-engines .dsa-core-glass::after {
+  content: ""; position: absolute; left: 12%; right: 12%; bottom: 7px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, rgba(34, 211, 238, 0), #22d3ee 20%, #ffffff 50%, #ff4fa3 80%, rgba(255, 79, 163, 0));
+  opacity: 0.75;
+}
+body.dk-app .dsa-engines .dsa-core-emblem { display: block; width: 40px; height: 28px; margin: 0 0 3px; filter: drop-shadow(0 0 6px rgba(159, 246, 255, 0.7)); }
+body.dk-app .dsa-engines .dsa-core-emblem svg { display: block; width: 100%; height: 100%; overflow: visible; }
+body.dk-app .dsa-engines .dsa-core-title,
+body.dk-app .dsa-engines .dsa-core-amp { position: relative; z-index: 1; }
+body.dk-app .dsa-engines .dsa-core-amp {
+  color: #b9f9ff;
+  text-shadow: 0 0 8px rgba(34, 211, 238, 0.95), 0 0 18px rgba(255, 111, 208, 0.6);
+}
+@media (max-width: 520px) {
+  body.dk-app .dsa-engines .dsa-core { padding: 9px 6px 11px; }
+  body.dk-app .dsa-engines .dsa-core-emblem { width: 34px; height: 24px; margin-bottom: 2px; }
+}
+
+@keyframes dsa-ld-hex { 0% { transform: scale(0.92); opacity: 0.7; } 80%, 100% { transform: scale(1.42); opacity: 0; } }
+@keyframes dsa-ld-nexus-pulse { 0% { transform: rotate(45deg) scale(0.45); opacity: 0.95; } 100% { transform: rotate(45deg) scale(2.1); opacity: 0; } }
+@keyframes dsa-ld-nexus-gem { 0%, 100% { transform: rotate(45deg) scale(0.92); opacity: 0.85; } 50% { transform: rotate(45deg) scale(1.12); opacity: 1; } }
+@keyframes dsa-ld-glass { 0%, 55% { transform: translateX(-140%) skewX(-14deg); } 90%, 100% { transform: translateX(380%) skewX(-14deg); } }
+@keyframes dsa-ld-emblem { 0%, 100% { opacity: 0.82; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  body.dk-app .dsa-engines .dsa-node-orb::before { animation: dsa-ld-hex 3s ease-out infinite; }
+  body.dk-app .dsa-engines .dsa-node-orb::after { animation: dsa-ld-hex 3s ease-out infinite; animation-delay: 1.5s; }
+  body.dk-app .dsa-engines .dsa-nexus-pulse { animation: dsa-ld-nexus-pulse 3s ease-out infinite; }
+  body.dk-app .dsa-engines .dsa-nexus-pulse-b { animation-delay: 1.5s; }
+  body.dk-app .dsa-engines .dsa-nexus-gem { animation: dsa-ld-nexus-gem 3s ease-in-out infinite; }
+  body.dk-app .dsa-engines .dsa-core-glass::before { animation: dsa-ld-glass 6s ease-in-out infinite; }
+  body.dk-app .dsa-engines .dsa-core-emblem { animation: dsa-ld-emblem 3s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.dk-app .dsa-engines .dsa-node-orb::before { opacity: 0.45; }
+  body.dk-app .dsa-engines .dsa-nexus-pulse { opacity: 0.5; transform: rotate(45deg) scale(1.2); }
+  body.dk-app .dsa-engines .dsa-nexus-pulse-b { display: none; }
+}

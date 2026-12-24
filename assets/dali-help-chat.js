@@ -380,51 +380,106 @@
     var label = btn.querySelector(".dhc-listen-label");
     if (label) label.textContent = on ? "Stop" : "Listen";
   }
+  var currentSource = null, playToken = 0, audioCtx = null;
+  var voiceCache = {}; /* text -> Promise<ArrayBuffer> of Albie's natural ElevenLabs voice */
+  var VOICE_API = "https://one.dali-ai.co.uk/api/widget/voice";
   function stopListening() {
+    playToken++;
     if (currentAudio) { try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (e) {} currentAudio = null; }
-    if (speaking && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    if (currentSource) { try { currentSource.onended = null; currentSource.stop(); } catch (e) {} currentSource = null; }
     speaking = false;
     setListenState(currentBtn, false);
     currentBtn = null;
   }
-  function pickVoice() {
-    if (!window.speechSynthesis) return null;
-    var voices = window.speechSynthesis.getVoices() || [];
-    var best = null, score = -1;
-    voices.forEach(function (v) {
-      var n = (v.name || "") + " " + (v.lang || ""), sc = 0;
-      if (/^en[-_]GB/i.test(v.lang)) sc += 4; else if (/^en/i.test(v.lang)) sc += 2; else return;
-      if (/google uk english male|daniel|arthur|oliver|george|ryan/i.test(n)) sc += 3;
-      if (/natural|neural|premium|enhanced/i.test(n)) sc += 1;
-      if (sc > score) { score = sc; best = v; }
-    });
-    return best;
+  function setListenLabel(btn, text, loading) {
+    if (!btn) return;
+    var label = btn.querySelector(".dhc-listen-label");
+    if (label) label.textContent = text;
+    btn.classList.toggle("is-loading", !!loading);
+    if (loading) btn.setAttribute("aria-label", "Loading Albie's voice");
   }
-  function speakText(text, btn, onFail) {
-    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== "function") { if (onFail) onFail(); return; }
-    var u = new SpeechSynthesisUtterance(text);
-    var v = pickVoice();
-    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
-    u.pitch = 1.15;
-    u.rate = 1.02;
-    u.onend = u.onerror = function () { if (currentBtn === btn) { speaking = false; setListenState(btn, false); currentBtn = null; } };
-    speaking = true;
-    window.speechSynthesis.speak(u);
+  function showRetry(btn) {
+    if (currentBtn !== btn) return;
+    stopListening();
+    setListenLabel(btn, "Try again", false);
+    btn.setAttribute("aria-label", "Albie's voice could not load. Tap to try again");
+    btn.classList.add("is-retry");
+  }
+  /* iPhone Safari only lets audio start inside a tap, so the audio engine is unlocked straight away on the tap. */
+  function unlockAudio() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended" && audioCtx.resume) { var p = audioCtx.resume(); if (p && p.catch) p.catch(function () {}); }
+      var b = audioCtx.createBuffer(1, 1, 22050);
+      var s = audioCtx.createBufferSource();
+      s.buffer = b; s.connect(audioCtx.destination); s.start(0);
+    } catch (e) {}
+    return audioCtx;
+  }
+  function playBuffer(ctx, buf, btn, token) {
+    if (token !== playToken || currentBtn !== btn) return;
+    var ab = buf.slice(0);
+    var done = function (audioBuffer) {
+      if (token !== playToken || currentBtn !== btn) return;
+      try {
+        var src = ctx.createBufferSource();
+        src.buffer = audioBuffer;
+        src.connect(ctx.destination);
+        src.onended = function () { if (currentBtn === btn) stopListening(); };
+        currentSource = src;
+        setListenLabel(btn, "Stop", false);
+        src.start(0);
+      } catch (e) { showRetry(btn); }
+    };
+    var fail = function () { if (token === playToken) showRetry(btn); };
+    try {
+      var p = ctx.decodeAudioData(ab, done, fail);
+      if (p && p.then) p.then(done, fail);
+    } catch (e) { fail(); }
+  }
+  function fetchVoice(text) {
+    if (voiceCache[text]) return voiceCache[text];
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 30000);
+    var opts = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ widgetKey: WIDGET_KEY, text: text }) };
+    if (ctrl) opts.signal = ctrl.signal;
+    var p = fetch(VOICE_API, opts).then(function (res) {
+      clearTimeout(timer);
+      var type = res.headers.get("Content-Type") || "";
+      if (!res.ok || type.indexOf("audio/") !== 0) throw new Error("voice unavailable");
+      return res.arrayBuffer();
+    }, function (err) { clearTimeout(timer); throw err; });
+    voiceCache[text] = p;
+    p.catch(function () { delete voiceCache[text]; });
+    return p;
   }
   function listen(btn, clip, text) {
     if (currentBtn === btn) { stopListening(); return; }
     stopListening();
     currentBtn = btn;
+    btn.classList.remove("is-retry");
     setListenState(btn, true);
-    var fallback = function () { speakText(plainSpeech(text), btn, function () { stopListening(); }); };
+    var token = playToken;
     if (clip && typeof Audio === "function") {
       var a = new Audio(VOICE + clip);
       currentAudio = a;
       a.onended = function () { if (currentBtn === btn) stopListening(); };
-      a.onerror = function () { if (currentBtn === btn) { currentAudio = null; fallback(); } };
+      a.onerror = function () { if (currentBtn === btn && token === playToken) { currentAudio = null; showRetry(btn); } };
       var pr = a.play();
-      if (pr && pr.catch) pr.catch(function () { if (currentBtn === btn) { currentAudio = null; fallback(); } });
-    } else fallback();
+      if (pr && pr.catch) pr.catch(function () { if (currentBtn === btn && token === playToken) { currentAudio = null; showRetry(btn); } });
+      return;
+    }
+    /* Every other reply is spoken by the same natural Albie voice (ElevenLabs) through DALI One. No device voice is ever used. */
+    var ctx = unlockAudio();
+    if (!ctx) { showRetry(btn); return; }
+    var speech = plainSpeech(text).slice(0, 1500);
+    setListenLabel(btn, "Loading", true);
+    fetchVoice(speech).then(function (buf) {
+      if (token !== playToken || currentBtn !== btn) return;
+      playBuffer(ctx, buf, btn, token);
+    }, function () { if (token === playToken) showRetry(btn); });
   }
   function addListen(s, clip, text) {
     var btn = el("button", "dhc-listen", { type: "button", "aria-pressed": "false", "aria-label": "Listen to Albie", title: "Listen to Albie" });
