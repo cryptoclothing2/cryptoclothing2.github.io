@@ -381,12 +381,16 @@
     if (label) label.textContent = on ? "Stop" : "Listen";
   }
   var currentSource = null, playToken = 0, audioCtx = null;
+  var currentSources = [], currentAborter = null;
   var voiceCache = {}; /* text -> Promise<ArrayBuffer> of Albie's natural ElevenLabs voice */
   var VOICE_API = "https://one.dali-ai.co.uk/api/widget/voice";
   function stopListening() {
     playToken++;
     if (currentAudio) { try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (e) {} currentAudio = null; }
     if (currentSource) { try { currentSource.onended = null; currentSource.stop(); } catch (e) {} currentSource = null; }
+    if (currentAborter) { try { currentAborter.abort(); } catch (e) {} currentAborter = null; }
+    currentSources.forEach(function (s) { try { s.onended = null; s.stop(); } catch (e) {} });
+    currentSources = [];
     speaking = false;
     setListenState(currentBtn, false);
     currentBtn = null;
@@ -439,12 +443,16 @@
       if (p && p.then) p.then(done, fail);
     } catch (e) { fail(); }
   }
-  function fetchVoice(text) {
+  function fetchVoice(text, signal) {
     if (voiceCache[text]) return voiceCache[text];
     var ctrl = typeof AbortController === "function" ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 30000);
     var opts = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ widgetKey: WIDGET_KEY, text: text }) };
     if (ctrl) opts.signal = ctrl.signal;
+    if (signal && ctrl) {
+      if (signal.aborted) ctrl.abort();
+      else signal.addEventListener("abort", function () { ctrl.abort(); });
+    }
     var p = fetch(VOICE_API, opts).then(function (res) {
       clearTimeout(timer);
       var type = res.headers.get("Content-Type") || "";
@@ -472,6 +480,93 @@
     p.catch(function () { delete clipCache[clip]; });
     return p;
   }
+  /* Sentence by sentence Albie playback: the first 1 or 2 sentences (about 90 to 180 characters) play as soon
+     as they arrive, while later chunks (about 250 to 400 characters) are prefetched 2 at a time. */
+  function splitAlbieChunks(input) {
+    var text = String(input).replace(/\s+/g, " ").trim();
+    if (!text) return [];
+    if (text.length <= 200) return [text];
+    var sentences = (text.match(/[^.!?\u2026]+(?:[.!?\u2026]+["'\u201d\u2019)\]]*)?(?:\s+|$)/g) || [text]).map(function (x) { return x.trim(); }).filter(Boolean);
+    var pieces = [];
+    sentences.forEach(function (sentence) {
+      if (sentence.length <= 400) { pieces.push(sentence); return; }
+      var rest = sentence;
+      while (rest.length > 400) {
+        var slice = rest.slice(0, 400);
+        var cut = Math.max(slice.lastIndexOf(", "), slice.lastIndexOf("; "), slice.lastIndexOf(": "));
+        if (cut < 160) cut = slice.lastIndexOf(" ");
+        if (cut < 80) cut = 399;
+        pieces.push(rest.slice(0, cut + 1).trim());
+        rest = rest.slice(cut + 1).trim();
+      }
+      if (rest) pieces.push(rest);
+    });
+    var chunks = [], cur = "";
+    pieces.forEach(function (piece) {
+      var limit = chunks.length === 0 ? 180 : 400;
+      if (!cur) cur = piece;
+      else if ((cur + " " + piece).length <= limit) cur = cur + " " + piece;
+      else { chunks.push(cur); cur = piece; }
+      if (chunks.length === 0 && cur.length >= 90) { chunks.push(cur); cur = ""; }
+    });
+    if (cur) {
+      if (chunks.length > 1 && cur.length < 60 && (chunks[chunks.length - 1] + " " + cur).length <= 460) chunks[chunks.length - 1] += " " + cur;
+      else chunks.push(cur);
+    }
+    return chunks;
+  }
+  function decodeVoice(ctx, buf) {
+    return new Promise(function (resolve, reject) {
+      try {
+        var p = ctx.decodeAudioData(buf.slice(0), resolve, reject);
+        if (p && p.then) p.then(resolve, reject);
+      } catch (e) { reject(e); }
+    });
+  }
+  function playAlbieChunks(ctx, chunks, btn, token) {
+    var alive = function () { return token === playToken && currentBtn === btn; };
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    currentAborter = ctrl;
+    var jobs = [], nextToFetch = 0, activeFetches = 0;
+    function startFetch(i) {
+      activeFetches++;
+      var job = fetchVoice(chunks[i], ctrl ? ctrl.signal : null).then(function (buf) { return decodeVoice(ctx, buf); });
+      job.then(function () { activeFetches--; pump(); }, function () { activeFetches--; });
+      jobs[i] = job;
+    }
+    function pump() {
+      if (!alive()) return;
+      while (nextToFetch < chunks.length && activeFetches < 2) { startFetch(nextToFetch); nextToFetch++; }
+    }
+    pump();
+    var nextStart = 0, played = 0, total = chunks.length;
+    function finishIfDone() { if (alive() && played >= total) stopListening(); }
+    function playFrom(i) {
+      jobs[i].then(function (decoded) {
+        if (!alive()) return;
+        if (ctx.state === "suspended" && ctx.resume) { try { ctx.resume(); } catch (e) {} }
+        var src = ctx.createBufferSource();
+        src.buffer = decoded;
+        src.connect(ctx.destination);
+        var now = ctx.currentTime;
+        var at = i === 0 ? now : Math.max(nextStart, now + 0.01);
+        nextStart = at + decoded.duration;
+        src.onended = function () { played++; finishIfDone(); };
+        currentSources.push(src);
+        currentSource = src;
+        src.start(at);
+        if (i === 0) setListenLabel(btn, "Stop", false);
+        if (i + 1 < total) playFrom(i + 1);
+      }, function () {
+        if (!alive()) return;
+        if (i === 0) { showRetry(btn); return; }
+        total = i;
+        finishIfDone();
+      });
+    }
+    playFrom(0);
+  }
+
   function listen(btn, clip, text) {
     if (currentBtn === btn) { stopListening(); return; }
     stopListening();
@@ -495,6 +590,11 @@
     if (!ctx) { showRetry(btn); return; }
     var speech = plainSpeech(text).slice(0, 1500);
     setListenLabel(btn, "Loading", true);
+    var albieChunks = splitAlbieChunks(speech);
+    if (albieChunks.length > 1) {
+      playAlbieChunks(ctx, albieChunks, btn, token);
+      return;
+    }
     fetchVoice(speech).then(function (buf) {
       if (token !== playToken || currentBtn !== btn) return;
       playBuffer(ctx, buf, btn, token);
@@ -603,19 +703,59 @@
     if (history.length > HISTORY_MAX) history = history.slice(history.length - HISTORY_MAX);
   }
 
-  function askApi(message, prior) {
+  /* Streamed Ask Albie reply (server-sent events): the words appear as the Consensus answer is written.
+     Plain JSON replies (older servers) are handled exactly as before. */
+  function readAlbieStream(res, onText) {
+    var type = res.headers.get("Content-Type") || "";
+    if (type.indexOf("text/event-stream") !== 0 || !res.body || !res.body.getReader) {
+      if (!res.ok) throw new Error("status " + res.status);
+      return res.json();
+    }
+    var reader = res.body.getReader();
+    var decoder = typeof TextDecoder === "function" ? new TextDecoder() : null;
+    var buf = "", text = "", done = null, failed = false;
+    function handle(raw) {
+      var event = "message", dataLines = [];
+      raw.split("\n").forEach(function (line) {
+        if (line.indexOf("event:") === 0) event = line.slice(6).trim();
+        else if (line.indexOf("data:") === 0) dataLines.push(line.slice(5).replace(/^ /, ""));
+      });
+      if (!dataLines.length) return;
+      var payload;
+      try { payload = JSON.parse(dataLines.join("\n")); } catch (e) { return; }
+      if (event === "delta" && typeof payload.text === "string") { text += payload.text; if (onText) onText(text); }
+      else if (event === "replace" && typeof payload.text === "string") { text = payload.text; if (onText) onText(text); }
+      else if (event === "done") done = payload;
+      else if (event === "error") failed = true;
+    }
+    function step() {
+      return reader.read().then(function (r) {
+        if (r.value && decoder) buf += decoder.decode(r.value, { stream: true });
+        buf = buf.replace(/\r\n/g, "\n");
+        var idx;
+        while ((idx = buf.indexOf("\n\n")) !== -1) { handle(buf.slice(0, idx)); buf = buf.slice(idx + 2); }
+        if (!r.done) return step();
+        if (buf.trim()) handle(buf);
+        if (done) return done;
+        if (!failed && text.trim()) return { reply: text };
+        throw new Error("stream failed");
+      });
+    }
+    return step();
+  }
+  function askApi(message, prior, onText) {
     var ctrl = typeof AbortController === "function" ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, TIMEOUT_MS);
     var opts = {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ widgetKey: WIDGET_KEY, message: message, prompt: message, mode: MODE_CONSENSUS, history: prior }),
+      body: JSON.stringify({ widgetKey: WIDGET_KEY, message: message, prompt: message, mode: MODE_CONSENSUS, history: prior, stream: typeof ReadableStream !== "undefined" }),
       credentials: "omit"
     };
     if (ctrl) opts.signal = ctrl.signal;
     return fetch(API_URL, opts).then(function (res) {
       if (!res.ok) throw new Error("status " + res.status);
-      return res.json();
+      return readAlbieStream(res, onText);
     }).then(function (data) {
       clearTimeout(timer);
       data = data || {};
@@ -648,7 +788,15 @@
     var prior = history.slice(Math.max(0, history.length - HISTORY_MAX));
     var t = typing();
     scrollTo(t);
-    askApi(q, prior).then(function (r) {
+    askApi(q, prior, function (partial) {
+      if (!partial || !t.parentNode) return;
+      var body = t.querySelector(".dhc-bot") || t;
+      body.classList.remove("dhc-typing");
+      body.removeAttribute("aria-label");
+      body.textContent = "";
+      renderMarkdown(body, cleanPartial);
+      scrollTo(t);
+    }).then(function (r) {
       t.parentNode && t.parentNode.removeChild(t);
       var clean = r.reply.replace(/\s*[\u2012\u2013\u2014\u2015]\s*/g, ", ");
       var m = botMessage(clean, FOLLOW_UP, enginesFrom(r.data), "eureka");

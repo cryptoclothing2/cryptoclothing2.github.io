@@ -227,13 +227,18 @@
     raActive = null;
     if (cur) cur.stop();
   }
-  function raFetch(text, voiceId) {
+  function raFetch(text, voiceId, signal) {
     var key = voiceId + "\u0000" + text;
     if (raAudioCache[key]) return raAudioCache[key];
     var ctrl = typeof AbortController === "function" ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 40000);
     var opts = { method: "POST", mode: "cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text, voiceId: voiceId }) };
     if (ctrl) opts.signal = ctrl.signal;
+    if (signal && ctrl) {
+      /* Stop cancels this playback's own requests; the cached promise is dropped so a later play refetches. */
+      if (signal.aborted) ctrl.abort();
+      else signal.addEventListener("abort", function () { ctrl.abort(); });
+    }
     var p = fetch(READ_ALOUD_URL, opts).then(function (res) {
       clearTimeout(timer);
       var type = res.headers.get("Content-Type") || "";
@@ -266,13 +271,50 @@
     else { btn.setAttribute("aria-haspopup", "menu"); btn.setAttribute("aria-expanded", "false"); }
     btn.setAttribute("aria-label", phase === "playing" ? "Stop reading aloud" : phase === "loading" ? "Cancel loading audio" : "Read Aloud, choose a voice");
   }
+  /* Sentence by sentence playback: chunk 0 is the first 1 or 2 sentences (about 90 to 180 characters) so the
+     voice starts quickly; later chunks are about 250 to 400 characters, cut at sentence ends where possible. */
+  function raSplitChunks(input) {
+    var text = String(input).replace(/\s+/g, " ").trim();
+    if (!text) return [];
+    if (text.length <= 200) return [text];
+    var sentences = (text.match(/[^.!?\u2026]+(?:[.!?\u2026]+["'\u201d\u2019)\]]*)?(?:\s+|$)/g) || [text]).map(function (x) { return x.trim(); }).filter(Boolean);
+    var pieces = [];
+    sentences.forEach(function (sentence) {
+      if (sentence.length <= 400) { pieces.push(sentence); return; }
+      var rest = sentence;
+      while (rest.length > 400) {
+        var slice = rest.slice(0, 400);
+        var cut = Math.max(slice.lastIndexOf(", "), slice.lastIndexOf("; "), slice.lastIndexOf(": "));
+        if (cut < 160) cut = slice.lastIndexOf(" ");
+        if (cut < 80) cut = 399;
+        pieces.push(rest.slice(0, cut + 1).trim());
+        rest = rest.slice(cut + 1).trim();
+      }
+      if (rest) pieces.push(rest);
+    });
+    var chunks = [], cur = "";
+    pieces.forEach(function (piece) {
+      var limit = chunks.length === 0 ? 180 : 400;
+      if (!cur) cur = piece;
+      else if ((cur + " " + piece).length <= limit) cur = cur + " " + piece;
+      else { chunks.push(cur); cur = piece; }
+      if (chunks.length === 0 && cur.length >= 90) { chunks.push(cur); cur = ""; }
+    });
+    if (cur) {
+      if (chunks.length > 1 && cur.length < 60 && (chunks[chunks.length - 1] + " " + cur).length <= 460) chunks[chunks.length - 1] += " " + cur;
+      else chunks.push(cur);
+    }
+    return chunks;
+  }
   function raMakePlayer(text) {
-    var player = { text: text, btn: null, phase: "idle", voiceLabel: "", token: 0, source: null };
+    var player = { text: text, btn: null, phase: "idle", voiceLabel: "", token: 0, source: null, sources: [], aborter: null };
     player.stop = function () {
       player.token++;
-      var s = player.source;
+      if (player.aborter) { try { player.aborter.abort(); } catch (e) {} player.aborter = null; }
+      var all = player.sources || [];
+      player.sources = [];
       player.source = null;
-      if (s) { try { s.onended = null; s.stop(); } catch (e) {} }
+      all.forEach(function (s) { try { s.onended = null; s.stop(); } catch (e) {} });
       raSetButton(player, "idle");
     };
     return player;
@@ -285,31 +327,64 @@
     player.voiceLabel = voice.label;
     raActive = player;
     raSetButton(player, "loading");
-    raFetch(player.text, voice.id).then(function (buf) {
-      if (player.token !== myToken) return null;
-      if (!ctx) throw new Error("no audio engine");
-      if (ctx.state === "suspended" && ctx.resume) { try { ctx.resume(); } catch (e) {} }
-      return raDecode(ctx, buf);
-    }).then(function (decoded) {
-      if (!decoded || player.token !== myToken) return;
-      var src = ctx.createBufferSource();
-      src.buffer = decoded;
-      src.connect(ctx.destination);
-      src.onended = function () {
-        if (player.token !== myToken) return;
-        player.source = null;
-        if (raActive === player) raActive = null;
-        raSetButton(player, "idle");
-      };
-      player.source = src;
-      src.start(0);
-      raSetButton(player, "playing");
-    }).catch(function () {
-      if (player.token !== myToken) return;
+    var alive = function () { return player.token === myToken; };
+    var fail = function () {
+      if (!alive()) return;
+      player.stop();
       if (raActive === player) raActive = null;
       raSetButton(player, "error");
-      setTimeout(function () { if (player.token === myToken) raSetButton(player, "idle"); }, 2600);
-    });
+      var t = player.token;
+      setTimeout(function () { if (player.token === t) raSetButton(player, "idle"); }, 2600);
+    };
+    var chunks = raSplitChunks(player.text);
+    if (!ctx || !chunks.length) { fail(); return; }
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    player.aborter = ctrl;
+    var jobs = [], nextToFetch = 0, activeFetches = 0;
+    function startFetch(i) {
+      activeFetches++;
+      var job = raFetch(chunks[i], voice.id, ctrl ? ctrl.signal : null).then(function (buf) { return raDecode(ctx, buf); });
+      job.then(function () { activeFetches--; pump(); }, function () { activeFetches--; });
+      jobs[i] = job;
+    }
+    function pump() {
+      if (!alive()) return;
+      while (nextToFetch < chunks.length && activeFetches < 2) { startFetch(nextToFetch); nextToFetch++; }
+    }
+    pump();
+    var nextStart = 0, played = 0, total = chunks.length;
+    function finishIfDone() {
+      if (!alive() || played < total) return;
+      player.sources = [];
+      player.source = null;
+      if (raActive === player) raActive = null;
+      raSetButton(player, "idle");
+    }
+    function playFrom(i) {
+      jobs[i].then(function (decoded) {
+        if (!alive()) return;
+        if (ctx.state === "suspended" && ctx.resume) { try { ctx.resume(); } catch (e) {} }
+        var src = ctx.createBufferSource();
+        src.buffer = decoded;
+        src.connect(ctx.destination);
+        var now = ctx.currentTime;
+        var at = i === 0 ? now : Math.max(nextStart, now + 0.01);
+        nextStart = at + decoded.duration;
+        src.onended = function () { played++; finishIfDone(); };
+        player.sources.push(src);
+        player.source = src;
+        src.start(at);
+        if (i === 0) raSetButton(player, "playing");
+        if (i + 1 < total) playFrom(i + 1);
+      }, function () {
+        if (!alive()) return;
+        if (i === 0) { fail(); return; }
+        /* A later chunk failed: end cleanly after what has already been scheduled. */
+        total = i;
+        finishIfDone();
+      });
+    }
+    playFrom(0);
   }
   function raCloseMenu() {
     if (!raMenu) return;
@@ -982,6 +1057,53 @@
       return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, ok: r.ok, data: j || {} }; });
     });
   }
+  /* Reads a streamed DALI One answer (server-sent events). Plain JSON replies (images, limits, errors,
+     older servers) are returned in the same shape as post(), so the existing handling still applies. */
+  function readStream(r, onText) {
+    var type = r.headers.get("Content-Type") || "";
+    if (type.indexOf("text/event-stream") !== 0 || !r.body || !r.body.getReader) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, ok: r.ok, data: j || {} }; });
+    }
+    var reader = r.body.getReader();
+    var decoder = typeof TextDecoder === "function" ? new TextDecoder() : null;
+    var buf = "", text = "", done = null, error = null;
+    function handle(raw) {
+      var event = "message", dataLines = [];
+      raw.split("\n").forEach(function (line) {
+        if (line.indexOf("event:") === 0) event = line.slice(6).trim();
+        else if (line.indexOf("data:") === 0) dataLines.push(line.slice(5).replace(/^ /, ""));
+      });
+      if (!dataLines.length) return;
+      var payload;
+      try { payload = JSON.parse(dataLines.join("\n")); } catch (e) { return; }
+      if (event === "delta" && typeof payload.text === "string") { text += payload.text; onText(text); }
+      else if (event === "replace" && typeof payload.text === "string") { text = payload.text; onText(text); }
+      else if (event === "done") done = payload;
+      else if (event === "error") error = payload.error || "DALI One is temporarily unavailable. Please try again shortly.";
+    }
+    function step() {
+      return reader.read().then(function (res) {
+        if (res.value && decoder) buf += decoder.decode(res.value, { stream: true });
+        buf = buf.replace(/\r\n/g, "\n");
+        var idx;
+        while ((idx = buf.indexOf("\n\n")) !== -1) { handle(buf.slice(0, idx)); buf = buf.slice(idx + 2); }
+        if (!res.done) return step();
+        if (buf.trim()) handle(buf);
+        if (done) return { status: 200, ok: true, data: done };
+        if (!error && text.trim()) return { status: 200, ok: true, data: { reply: text } };
+        return { status: 503, ok: false, data: { error: error || "DALI One is temporarily unavailable. Please try again shortly." } };
+      });
+    }
+    return step();
+  }
+  function askStream(message, sentMode, onText) {
+    if (trialMissing || imageMode || typeof ReadableStream === "undefined") return ask(message, sentMode);
+    var trialBody = { message: message, prompt: message, mode: sentMode, stream: true };
+    return fetch(BASE + "/api/widget/trial", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(trialBody) }).then(function (r) {
+      if (r.status === 404 || r.status === 405 || r.status === 501) { trialMissing = true; return ask(message, sentMode); }
+      return readStream(r, onText);
+    }).catch(function () { return ask(message, sentMode); });
+  }
   function ask(message, sentMode) {
     var chat = function () { return post("/api/widget/chat", { widgetKey: WIDGET_KEY, message: message, mode: sentMode, history: history.slice(-10) }); };
     if (trialMissing) return chat();
@@ -1093,7 +1215,23 @@
     input.value = "";
     syncOpen();
     toBottom();
-    ask(message, sentMode).then(function (res) {
+    var liveNode = null, liveBody = null;
+    askStream(message, sentMode, function (partial) {
+      if (!partial) return;
+      if (!liveNode) {
+        liveNode = el("div", "dsa-try-msg dsa-try-a dsa-try-streaming");
+        liveNode.setAttribute("aria-live", "polite");
+        liveBody = el("div", "d1c-stream-body");
+        liveNode.appendChild(liveBody);
+        thread.appendChild(liveNode);
+        status.hidden = true;
+      }
+      liveBody.textContent = "";
+      renderReply(liveBody, partial);
+      toBottom();
+    }).then(function (res) {
+      if (liveNode && liveNode.parentNode) liveNode.parentNode.removeChild(liveNode);
+      liveNode = null;
       var d = res.data || {};
       if (res.status === 429 || d.remainingPrompts === 0 && !d.reply) {
         setUsed(MAX);
