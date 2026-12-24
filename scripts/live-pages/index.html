@@ -57,7 +57,7 @@
   <link rel="stylesheet" href="/assets/dali-fx.css">
 <link rel="stylesheet" href="/assets/christmas.css?v=5">
 <link rel="stylesheet" href="/assets/super-ai-showcase.css?v=7">
-<link rel="stylesheet" href="/assets/liquid-diamond.css?v=3">
+<link rel="stylesheet" href="/assets/liquid-diamond.css?v=4">
 <link rel="stylesheet" href="/assets/christmas-banner.css?v=1">
 <script src="/assets/super-ai-fx.js?v=8" defer></script>
 </head>
@@ -169,28 +169,120 @@
             <div class="dsa-hub-stage">
               <svg class="dsa-hub-lines" viewBox="0 0 600 230" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                 <defs>
-                  <linearGradient id="dsa-ln-1" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="300" y2="0"><stop offset="0" stop-color="#22e5ff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
-                  <linearGradient id="dsa-ln-2" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="300" y2="0"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
-                  <linearGradient id="dsa-ln-3" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="300" y2="0"><stop offset="0" stop-color="#f0abfc"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+                  <linearGradient id="dsa-ln-1" gradientUnits="userSpaceOnUse" x1="118" y1="0" x2="300" y2="0"><stop offset="0" stop-color="#22f0ff"/><stop offset="1" stop-color="#7c6bff"/></linearGradient>
+                  <linearGradient id="dsa-ln-2" gradientUnits="userSpaceOnUse" x1="118" y1="0" x2="300" y2="0"><stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#a66bff"/></linearGradient>
+                  <linearGradient id="dsa-ln-3" gradientUnits="userSpaceOnUse" x1="146" y1="0" x2="300" y2="0"><stop offset="0" stop-color="#ff5cc8"/><stop offset="1" stop-color="#ffc857"/></linearGradient>
+                  <linearGradient id="dsa-ln-out" gradientUnits="userSpaceOnUse" x1="300" y1="0" x2="414" y2="0"><stop offset="0" stop-color="#9d7bff"/><stop offset=".55" stop-color="#ff6fd0"/><stop offset="1" stop-color="#ffd27a"/></linearGradient>
                 </defs>
-                <g class="dsa-hub-base" fill="none" stroke-width="2" stroke-linecap="round">
-                  <path d="M150 38C225 38 225 115 300 115" stroke="url(#dsa-ln-1)"/>
-                  <path d="M150 115H300" stroke="url(#dsa-ln-2)"/>
-                  <path d="M150 192C225 192 225 115 300 115" stroke="url(#dsa-ln-3)"/>
+                <g class="dsa-hub-aura" fill="none" stroke-width="11" stroke-linecap="round">
+                  <path d="M118 38C215 38 225 115 300 115" stroke="url(#dsa-ln-1)"/>
+                  <path d="M118 115H300" stroke="url(#dsa-ln-2)"/>
+                  <path d="M146 192C225 192 225 115 300 115" stroke="url(#dsa-ln-3)"/>
+                  <path d="M300 115H414" stroke="url(#dsa-ln-out)" stroke-width="15"/>
                 </g>
-                <g class="dsa-hub-flow" fill="none" stroke-width="3.5" stroke-linecap="round">
-                  <path d="M150 38C225 38 225 115 300 115" stroke="#a5f3fc"/>
-                  <path d="M150 115H300" stroke="#ddd6fe"/>
-                  <path d="M150 192C225 192 225 115 300 115" stroke="#f5d0fe"/>
+                <g class="dsa-hub-mid" fill="none" stroke-width="5" stroke-linecap="round">
+                  <path d="M118 38C215 38 225 115 300 115" stroke="url(#dsa-ln-1)"/>
+                  <path d="M118 115H300" stroke="url(#dsa-ln-2)"/>
+                  <path d="M146 192C225 192 225 115 300 115" stroke="url(#dsa-ln-3)"/>
+                  <path d="M300 115H414" stroke="url(#dsa-ln-out)" stroke-width="7"/>
+                </g>
+                <g class="dsa-hub-base" fill="none" stroke-width="1.8" stroke-linecap="round">
+                  <path d="M118 38C215 38 225 115 300 115" stroke="url(#dsa-ln-1)"/>
+                  <path d="M118 115H300" stroke="url(#dsa-ln-2)"/>
+                  <path d="M146 192C225 192 225 115 300 115" stroke="url(#dsa-ln-3)"/>
+                  <path class="dsa-hub-out" d="M300 115H414" stroke="url(#dsa-ln-out)" stroke-width="2.6"/>
+                </g>
+                <g class="dsa-hub-filament" fill="none" stroke-width=".9" stroke-linecap="round">
+                  <path d="M118 38C215 38 225 115 300 115" stroke="#e6feff"/>
+                  <path d="M118 115H300" stroke="#eef0ff"/>
+                  <path d="M146 192C225 192 225 115 300 115" stroke="#fff0fa"/>
+                  <path class="dsa-hub-out" d="M300 115H414" stroke="#fffaf0" stroke-width="1.3"/>
+                </g>
+                <g class="dsa-hub-flow" fill="none" stroke-width="2.6" stroke-linecap="round">
+                  <path d="M118 38C215 38 225 115 300 115" pathLength="100" stroke="#b8fbff"/>
+                  <path d="M118 115H300" pathLength="100" stroke="#d6dcff"/>
+                  <path d="M146 192C225 192 225 115 300 115" pathLength="100" stroke="#ffd9f3"/>
+                  <path class="dsa-hub-out" d="M300 115H414" pathLength="100" stroke="#fff3d6" stroke-width="3.6"/>
+                </g>
+                <g class="dsa-hub-comet" fill="none" stroke-linecap="round">
+                  <path class="dsa-comet-tail" d="M118 38C215 38 225 115 300 115" pathLength="100" stroke="#22f0ff" stroke-width="5"/>
+                  <path class="dsa-comet-head" d="M118 38C215 38 225 115 300 115" pathLength="100" stroke="#ffffff" stroke-width="2.4"/>
+                  <path class="dsa-comet-tail" d="M118 115H300" pathLength="100" stroke="#8f7bff" stroke-width="5"/>
+                  <path class="dsa-comet-head" d="M118 115H300" pathLength="100" stroke="#ffffff" stroke-width="2.4"/>
+                  <path class="dsa-comet-tail" d="M146 192C225 192 225 115 300 115" pathLength="100" stroke="#ff7ad4" stroke-width="5"/>
+                  <path class="dsa-comet-head" d="M146 192C225 192 225 115 300 115" pathLength="100" stroke="#fff4d0" stroke-width="2.4"/>
+                  <path class="dsa-comet-tail dsa-hub-out" d="M300 115H414" pathLength="100" stroke="#ffb3e6" stroke-width="7"/>
+                  <path class="dsa-comet-head dsa-hub-out" d="M300 115H414" pathLength="100" stroke="#ffffff" stroke-width="3"/>
                 </g>
               </svg>
               <div class="dsa-nodes">
-                <div class="dsa-node dsa-e1"><span class="dsa-node-orb" aria-hidden="true"><i></i></span><span class="dsa-node-name">OpenAI</span></div>
-                <div class="dsa-node dsa-e2"><span class="dsa-node-orb" aria-hidden="true"><i></i></span><span class="dsa-node-name">xAI Grok</span></div>
-                <div class="dsa-node dsa-e3"><span class="dsa-node-orb" aria-hidden="true"><i></i></span><span class="dsa-node-name">Google Gemini</span></div>
+                <div class="dsa-node dsa-e1"><span class="dsa-node-orb" aria-hidden="true"><svg class="dsa-eng-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id="dsa-m1-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d4a63"/><stop offset=".55" stop-color="#07203a"/><stop offset="1" stop-color="#05071a"/></linearGradient>
+                    <linearGradient id="dsa-m1-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#9ffbff"/><stop offset=".7" stop-color="#22f0ff"/><stop offset="1" stop-color="#0ea5c6"/></linearGradient>
+                  </defs>
+                  
+                    <polygon points="24,2 43,13 43,35 24,46 5,35 5,13" fill="url(#dsa-m1-f)"/>
+                    <g stroke="#7df9ff" stroke-opacity=".38" stroke-width=".8" fill="none"><path d="M5 13 24 20 43 13M5 35 24 28 43 35M24 2V20M24 28V46M5 13 24 28M43 13 24 28M5 35 24 20M43 35 24 20"/></g>
+                    <polygon points="24,2 43,13 43,35 24,46 5,35 5,13" fill="none" stroke="url(#dsa-m1-r)" stroke-width="2.2" stroke-linejoin="round"/>
+                    <path d="M8.5 15.2 24 6.2" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.3" stroke-linecap="round"/>
+                  <g fill="none" stroke="#22f0ff" stroke-width="1.5" opacity=".95"><ellipse cx="24" cy="23.6" rx="11.5" ry="4.6" transform="rotate(60 24 23.6)"/><ellipse cx="24" cy="23.6" rx="11.5" ry="4.6" transform="rotate(-60 24 23.6)"/></g>
+                  <g fill="none" stroke="#d6feff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+                    <path d="M24 13.2 31.4 17.4V26L24 30.2 16.6 26V17.4Z"/>
+                    <path d="M24 13.2V18.6M31.4 26 26.8 24.3M16.6 26 21.2 24.3" stroke="#ffffff" stroke-width="1.6"/>
+                  </g>
+                  <circle cx="24" cy="23.6" r="2.1" fill="#ffffff"/>
+                </svg></span><span class="dsa-node-name">OpenAI</span></div>
+                <div class="dsa-node dsa-e2"><span class="dsa-node-orb" aria-hidden="true"><svg class="dsa-eng-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id="dsa-m2-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2f7a"/><stop offset=".55" stop-color="#0e1036"/><stop offset="1" stop-color="#05071a"/></linearGradient>
+                    <linearGradient id="dsa-m2-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#d6dcff"/><stop offset=".7" stop-color="#8b8cff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+                  </defs>
+                  
+                    <polygon points="24,2 43,13 43,35 24,46 5,35 5,13" fill="url(#dsa-m2-f)"/>
+                    <g stroke="#a9b4ff" stroke-opacity=".38" stroke-width=".8" fill="none"><path d="M5 13 24 20 43 13M5 35 24 28 43 35M24 2V20M24 28V46M5 13 24 28M43 13 24 28M5 35 24 20M43 35 24 20"/></g>
+                    <polygon points="24,2 43,13 43,35 24,46 5,35 5,13" fill="none" stroke="url(#dsa-m2-r)" stroke-width="2.2" stroke-linejoin="round"/>
+                    <path d="M8.5 15.2 24 6.2" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.3" stroke-linecap="round"/>
+                  <ellipse cx="24" cy="23.6" rx="12.5" ry="5.2" transform="rotate(-32 24 23.6)" fill="none" stroke="#b9c2ff" stroke-width="1.5"/>
+                  <circle cx="33.2" cy="17.6" r="1.7" fill="#e0e7ff"/>
+                  <path d="M33.4 11.6 14.6 35.8" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+                  <path d="M36 14.6 17.2 38" stroke="#a78bfa" stroke-width="1.3" stroke-linecap="round" opacity=".9"/>
+                  <path d="M24 15.2 25.6 22 32.4 23.6 25.6 25.2 24 32 22.4 25.2 15.6 23.6 22.4 22Z" fill="#ffffff"/>
+                  
+                </svg></span><span class="dsa-node-name">xAI Grok</span></div>
+                <div class="dsa-node dsa-e3"><span class="dsa-node-orb" aria-hidden="true"><svg class="dsa-eng-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id="dsa-m3-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b1f5e"/><stop offset=".55" stop-color="#2a0d33"/><stop offset="1" stop-color="#05071a"/></linearGradient>
+                    <linearGradient id="dsa-m3-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#ffe2a8"/><stop offset=".7" stop-color="#ff8ad8"/><stop offset="1" stop-color="#ff5cc8"/></linearGradient>
+                  </defs>
+                  <defs><linearGradient id="dsa-m3-s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff5cc8"/></linearGradient></defs>
+                  
+                    <polygon points="24,2 43,13 43,35 24,46 5,35 5,13" fill="url(#dsa-m3-f)"/>
+                    <g stroke="#ffb3e6" stroke-opacity=".38" stroke-width=".8" fill="none"><path d="M5 13 24 20 43 13M5 35 24 28 43 35M24 2V20M24 28V46M5 13 24 28M43 13 24 28M5 35 24 20M43 35 24 20"/></g>
+                    <polygon points="24,2 43,13 43,35 24,46 5,35 5,13" fill="none" stroke="url(#dsa-m3-r)" stroke-width="2.2" stroke-linejoin="round"/>
+                    <path d="M8.5 15.2 24 6.2" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.3" stroke-linecap="round"/>
+                  <path d="M24 10.6C25.3 18.4 28.6 21.9 36.4 23.6 28.6 25.3 25.3 28.8 24 36.6 22.7 28.8 19.4 25.3 11.6 23.6 19.4 21.9 22.7 18.4 24 10.6Z" fill="url(#dsa-m3-s)"/>
+                  <path d="M24 10.6C25.3 18.4 28.6 21.9 36.4 23.6H24Z" fill="#ffffff" fill-opacity=".55"/>
+                  <path d="M24 10.6V36.6M11.6 23.6H36.4" stroke="#ffffff" stroke-opacity=".7" stroke-width=".7"/>
+                  <path d="M33.6 13.2 34.3 15.1 36.2 15.8 34.3 16.5 33.6 18.4 32.9 16.5 31 15.8 32.9 15.1Z" fill="#ffe2a8"/>
+                  <path d="M14.2 29.4 14.8 30.9 16.3 31.5 14.8 32.1 14.2 33.6 13.6 32.1 12.1 31.5 13.6 30.9Z" fill="#ffd0f0"/>
+                </svg></span><span class="dsa-node-name">Google Gemini</span></div>
               </div>
+              <span class="dsa-nexus" aria-hidden="true"><i class="dsa-nexus-pulse"></i><i class="dsa-nexus-pulse dsa-nexus-pulse-b"></i><i class="dsa-nexus-reticle"></i><i class="dsa-nexus-gem"></i></span>
               <div class="dsa-core">
                 <span class="dsa-core-ring" aria-hidden="true"></span>
+                <span class="dsa-core-glass" aria-hidden="true"></span>
+                <span class="dsa-core-emblem" aria-hidden="true"><svg viewBox="0 0 40 28" focusable="false">
+                  <defs><linearGradient id="dsa-ce-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#9ff6ff"/><stop offset=".75" stop-color="#c4a6ff"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs>
+                  <g fill="none" stroke-linecap="round" stroke-width="1.6">
+                    <path d="M27 8.5A8 8 0 0 1 27 19.5" stroke="#9ff6ff" opacity=".95"/>
+                    <path d="M30.5 5.5A13 13 0 0 1 30.5 22.5" stroke="#c4a6ff" opacity=".75"/>
+                    <path d="M34 2.8A18 18 0 0 1 34 25.2" stroke="#ff9be0" opacity=".5"/>
+                  </g>
+                  <path d="M17 3 26 14 17 25 8 14Z" fill="url(#dsa-ce-g)" stroke="#ffffff" stroke-opacity=".8" stroke-width=".9" stroke-linejoin="round"/>
+                  <path d="M17 3 26 14H8Z" fill="#ffffff" fill-opacity=".35"/>
+                  <path d="M17 3V25M8 14H26" stroke="#ffffff" stroke-opacity=".55" stroke-width=".6"/>
+                </svg></span>
                 <span class="dsa-core-title">Smart Route</span>
                 <span class="dsa-core-amp" aria-hidden="true">&amp;</span>
                 <span class="dsa-core-title">Dali Consensus</span>
