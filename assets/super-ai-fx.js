@@ -362,6 +362,24 @@
       });
       node.appendChild(opt);
     });
+    var sep = document.createElement("div"); sep.className = "d1c-ra-sep"; sep.setAttribute("role", "separator"); node.appendChild(sep);
+    var dlTitle = document.createElement("p"); dlTitle.className = "d1c-ra-menu-title"; dlTitle.textContent = "Download Voice Note"; node.appendChild(dlTitle);
+    var dlNote = document.createElement("p"); dlNote.className = "d1c-ra-dl-note"; dlNote.setAttribute("role", "status");
+    READ_ALOUD_VOICES.forEach(function (voice) {
+      var opt = document.createElement("button");
+      opt.type = "button"; opt.className = "d1c-ra-option d1c-ra-dl";
+      opt.setAttribute("role", "menuitem");
+      opt.setAttribute("data-voice-download", voice.id);
+      var num = document.createElement("span"); num.className = "d1c-ra-num"; num.setAttribute("aria-hidden", "true"); num.innerHTML = SVG_DL;
+      var txt = document.createElement("span"); txt.className = "d1c-ra-text";
+      var lab = document.createElement("span"); lab.className = "d1c-ra-name"; lab.textContent = voice.label + " MP3";
+      var tag = document.createElement("span"); tag.className = "d1c-ra-tag"; tag.textContent = "Save or share as a voice note";
+      txt.appendChild(lab); txt.appendChild(tag);
+      opt.appendChild(num); opt.appendChild(txt);
+      opt.addEventListener("click", function (ev) { ev.stopPropagation(); raDownloadVoiceNote(player, voice, dlNote); });
+      node.appendChild(opt);
+    });
+    node.appendChild(dlNote);
     document.body.appendChild(node);
     raMenu = { node: node, owner: player.btn };
     player.btn.setAttribute("aria-expanded", "true");
@@ -418,6 +436,525 @@
     container.appendChild(bar);
   }
 
+
+  /* DW-90 Post-Answer Toolkit (24 December 2026): Copy, Read Aloud, 3-AI Verdict, More (Rewrite, Devil's Advocate,
+     Turn Into Checklist, Download PDF, Share, Regenerate) and Smart Follow-Up chips under the latest answer. */
+  var ACTION_URL = (typeof window.__DALI_ANSWER_ACTION_URL__ === "string" && window.__DALI_ANSWER_ACTION_URL__) || BASE + "/api/answer-action";
+  var answerRecords = [];
+  var SVG_SCALE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v18M5 7h14M7 7l-3 6a3 3 0 006 0L7 7zM17 7l-3 6a3 3 0 006 0l-3-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var SVG_MORE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>';
+  var SVG_X = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  var SVG_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var SVG_SPARK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" fill="currentColor"/></svg>';
+  var SVG_DL = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function actionPost(body) {
+    return fetch(ACTION_URL, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(body) }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j && j.error ? String(j.error) : "DALI One could not complete that just now.");
+        return j || {};
+      });
+    });
+  }
+  var toastTimer = 0;
+  function showToast(msg) {
+    var t = document.getElementById("d1c-toast");
+    if (!t) { t = el("div", "d1c-toast"); t.id = "d1c-toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = msg;
+    t.classList.add("is-on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("is-on"); }, 1900);
+  }
+  function copyPlain(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
+    return Promise.resolve(false);
+  }
+  function saveBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = el("a");
+    a.href = url; a.download = name; a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); }, 4000);
+  }
+
+  /* Download Voice Note: same Read Aloud audio, saved as dali-one-voice-note.mp3 for WhatsApp or iMessage. */
+  function raDownloadVoiceNote(player, voice, note) {
+    note.textContent = "Preparing " + voice.label + " voice note...";
+    raFetch(player.text, voice.id).then(function (buf) {
+      saveBlob(new Blob([buf.slice(0)], { type: "audio/mpeg" }), "dali-one-voice-note.mp3");
+      note.textContent = voice.label + " voice note downloaded";
+      setTimeout(function () { raCloseMenu(); }, 1400);
+    }).catch(function () {
+      note.textContent = "Voice note is unavailable right now. Please try again.";
+    });
+  }
+
+  /* Minimal dependency-free PDF writer for Download PDF (Helvetica, A4). */
+  function pdfClean(s) {
+    var map = { "\u2018": "'", "\u2019": "'", "\u201C": '"', "\u201D": '"', "\u2013": "-", "\u2014": "-", "\u2026": "...", "\u2022": "-", "\u00A0": " " };
+    var out = "";
+    String(s).replace(/[*_`]/g, "").split("").forEach(function (ch) {
+      if (map[ch] != null) { out += map[ch]; return; }
+      var c = ch.charCodeAt(0);
+      if (c >= 32 && c <= 126) out += ch;
+      else if (c >= 160 && c <= 255) out += ch;
+    });
+    return out;
+  }
+  function pdfEsc(s) {
+    var out = "";
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i), c = s.charCodeAt(i);
+      if (ch === "(" || ch === ")" || ch === "\\") out += "\\" + ch;
+      else if (c > 126) out += "\\" + c.toString(8);
+      else out += ch;
+    }
+    return out;
+  }
+  function pdfWrap(text, maxChars) {
+    var lines = [];
+    String(text).split("\n").forEach(function (para) {
+      var words = para.split(/\s+/).filter(Boolean);
+      if (!words.length) { lines.push(""); return; }
+      var cur = "";
+      words.forEach(function (w) {
+        while (w.length > maxChars) { if (cur) { lines.push(cur); cur = ""; } lines.push(w.slice(0, maxChars)); w = w.slice(maxChars); }
+        var cand = cur ? cur + " " + w : w;
+        if (cand.length <= maxChars) cur = cand; else { if (cur) lines.push(cur); cur = w; }
+      });
+      if (cur) lines.push(cur);
+    });
+    return lines;
+  }
+  function buildAnswerPdf(question, answer) {
+    var W = 595.28, H = 841.89, MX = 56;
+    var pages = [], content = "", y = 0;
+    function header() {
+      content = "";
+      var stops = [[0.12, 0.29, 1], [0, 0.56, 0.84], [0.77, 0.12, 0.56], [0.72, 0.45, 0.04]];
+      stops.forEach(function (c, i) { content += c.join(" ") + " rg " + (i * W / 4).toFixed(2) + " " + (H - 10).toFixed(2) + " " + (W / 4 + 0.5).toFixed(2) + " 10 re f\n"; });
+      content += "0.1 0.18 0.6 rg BT /F2 10 Tf " + MX + " " + (H - 36) + " Td (DALI ONE) Tj ET\n";
+      content += "0.42 0.45 0.6 rg BT /F1 9 Tf " + (W - MX - 110) + " " + (H - 36) + " Td (Answer from DALI One) Tj ET\n";
+      content += "0.85 0.87 0.94 RG 0.6 w " + MX + " " + (H - 44) + " m " + (W - MX) + " " + (H - 44) + " l S\n";
+      y = H - 68;
+    }
+    function footer() {
+      content += "0.5 0.53 0.66 rg BT /F1 8.5 Tf " + MX + " 32 Td (Created with DALI One by DALI AI Systems) Tj ET\n";
+      content += "BT /F1 8.5 Tf " + (W - MX - 40) + " 32 Td (Page " + (pages.length + 1) + ") Tj ET\n";
+    }
+    function line(text, size, bold, indent, colour) {
+      var lh = size * 1.4;
+      if (y - lh < 60) { footer(); pages.push(content); header(); }
+      y -= lh;
+      if (!text) return;
+      content += colour + " rg BT " + (bold ? "/F2" : "/F1") + " " + size + " Tf " + (MX + indent) + " " + y.toFixed(2) + " Td (" + pdfEsc(text) + ") Tj ET\n";
+    }
+    header();
+    if (question) {
+      pdfWrap(pdfClean(question), 78).forEach(function (l) { line(l, 11.5, true, 10, "0.1 0.12 0.25"); });
+      y -= 10;
+      content += "0.85 0.87 0.94 RG 0.6 w " + MX + " " + y.toFixed(2) + " m " + (W - MX) + " " + y.toFixed(2) + " l S\n";
+      y -= 6;
+    }
+    String(answer).replace(/\r/g, "").split("\n").forEach(function (raw) {
+      if (/^\s*```/.test(raw)) return;
+      var t = raw.trim();
+      if (!t) { y -= 6; return; }
+      var h = /^(#{1,6})\s+(.*)$/.exec(t);
+      if (h) { y -= 6; pdfWrap(pdfClean(h[2]), 70).forEach(function (l) { line(l, h[1].length <= 2 ? 14 : 12.5, true, 0, "0.1 0.18 0.6"); }); return; }
+      var li = /^(?:[-*+\u2022]|(\d+)[.)])\s+(.*)$/.exec(t);
+      if (li) {
+        pdfWrap(pdfClean(li[2]), 82).forEach(function (l, i) { line((i === 0 ? (li[1] ? li[1] + ". " : "- ") : "   ") + l, 11, false, 8, "0.07 0.09 0.18"); });
+        return;
+      }
+      pdfWrap(pdfClean(t.replace(/^>\s?/, "")), 88).forEach(function (l) { line(l, 11, false, 0, "0.07 0.09 0.18"); });
+    });
+    footer(); pages.push(content);
+    var objs = [];
+    var ids = pages.map(function (_, i) { return 5 + i; });
+    objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+    objs[2] = "<< /Type /Pages /Kids [" + ids.map(function (id) { return id + " 0 R"; }).join(" ") + "] /Count " + pages.length + " >>";
+    objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+    objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+    pages.forEach(function (p, i) {
+      var cid = 5 + pages.length + i;
+      objs[ids[i]] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + W + " " + H + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + cid + " 0 R >>";
+      objs[cid] = "<< /Length " + p.length + " >>\nstream\n" + p + "endstream";
+    });
+    var pdf = "%PDF-1.4\n";
+    var offsets = [];
+    for (var i = 1; i < objs.length; i++) { offsets[i] = pdf.length; pdf += i + " 0 obj\n" + objs[i] + "\nendobj\n"; }
+    var xref = pdf.length;
+    pdf += "xref\n0 " + objs.length + "\n0000000000 65535 f \n";
+    for (var k = 1; k < objs.length; k++) pdf += ("0000000000" + offsets[k]).slice(-10) + " 00000 n \n";
+    pdf += "trailer\n<< /Size " + objs.length + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n";
+    var bytes = new Uint8Array(pdf.length);
+    for (var b = 0; b < pdf.length; b++) bytes[b] = pdf.charCodeAt(b) & 255;
+    return new Blob([bytes], { type: "application/pdf" });
+  }
+
+  function fallbackFollowUps(prompt) {
+    var t = String(prompt || "").replace(/[?.!]+$/, "").trim();
+    var words = t.split(/\s+/);
+    var topic = (words.length > 9 ? words.slice(0, 9).join(" ") + "..." : t) || "this";
+    if (/\b(code|typescript|javascript|python|function|script|program|api|bug|sql|react)\b/i.test(t)) return ["Can you add tests for this?", "How would I make this faster?", "Explain this code step by step"];
+    if (/\b(trip|travel|holiday|itinerary|flight|hotel|visit)\b/i.test(t)) return ["What should I pack for this trip?", "Where should I eat along the way?", "Can you make this plan cheaper?"];
+    if (/\b(email|letter|message|reply|follow up)\b/i.test(t)) return ["Can you make it warmer and friendlier?", "Write a shorter version I can send as a text", "What subject line would work best?"];
+    return ["Can you explain " + topic.charAt(0).toLowerCase() + topic.slice(1) + " in simpler terms?", "What are the most important next steps?", "Give me a quick example"];
+  }
+
+  function submitPrompt(text) {
+    if (busy || leftNow() <= 0) { if (leftNow() <= 0) lock(); return; }
+    input.value = text;
+    if (form.requestSubmit) form.requestSubmit(); else run.click();
+  }
+
+  function cardShell(cls, titleHtml, onClose, testid) {
+    var card = el("div", "d1c-card " + cls);
+    card.setAttribute("data-testid", testid);
+    card.setAttribute("aria-live", "polite");
+    var head = el("div", "d1c-card-head");
+    var title = el("span", "d1c-card-title");
+    title.innerHTML = titleHtml;
+    var close = el("button", "d1c-card-close");
+    close.type = "button"; close.innerHTML = SVG_X; close.setAttribute("aria-label", "Close");
+    close.addEventListener("click", onClose);
+    head.appendChild(title); head.appendChild(close);
+    card.appendChild(head);
+    return { card: card, title: title };
+  }
+  function loadingLine(text) {
+    var p = el("p", "d1c-card-loading");
+    p.innerHTML = RA_SVG_LOAD;
+    p.appendChild(el("span", "", text));
+    return p;
+  }
+
+  function renderVerdict(rec) {
+    if (rec.verdictNode) { rec.verdictNode.parentNode && rec.verdictNode.parentNode.removeChild(rec.verdictNode); rec.verdictNode = null; }
+    var v = rec.verdict;
+    rec.verdictBtn.classList.toggle("is-on", Boolean(v));
+    if (!v) return;
+    var s = cardShell("d1c-verdict", SVG_SCALE + "<span>3-AI Verdict</span>", function () { rec.verdict = null; renderVerdict(rec); }, "verdict-card");
+    if (v.status === "loading") {
+      s.card.appendChild(loadingLine("Grok, GPT and Gemini are judging this answer"));
+      var pills = el("div", "d1c-engines");
+      ["xAI Grok", "OpenAI GPT", "Google Gemini"].forEach(function (n) { pills.appendChild(el("span", "d1c-engine-pill", n)); });
+      s.card.appendChild(pills);
+    } else if (v.status === "error") {
+      s.card.appendChild(el("p", "d1c-card-error", v.error));
+    } else {
+      var r = v.result || {};
+      var score = Math.round(Number(r.agreement) || 0);
+      var badge = el("span", "d1c-score " + (score >= 80 ? "is-high" : score >= 60 ? "is-mid" : "is-low"), score + "% Agreement");
+      badge.setAttribute("data-testid", "verdict-score");
+      s.title.appendChild(badge);
+      var ep = el("div", "d1c-engines");
+      (r.engines || []).forEach(function (e) {
+        var pill = el("span", "d1c-engine-pill", String(e.engine) + " ");
+        pill.appendChild(el("b", "", String(e.score)));
+        ep.appendChild(pill);
+      });
+      s.card.appendChild(ep);
+      if (r.agrees && r.agrees.length) {
+        var sec = el("div", "d1c-v-sec");
+        sec.appendChild(el("p", "d1c-v-label", "What The Engines Agree On"));
+        var ul = el("ul", "d1c-v-list");
+        r.agrees.forEach(function (t) { ul.appendChild(el("li", "", t)); });
+        sec.appendChild(ul); s.card.appendChild(sec);
+      }
+      var sec2 = el("div", "d1c-v-sec");
+      sec2.appendChild(el("p", "d1c-v-label", "Blind Spots And Sharper Ideas"));
+      if (r.blindSpots && r.blindSpots.length) {
+        var ul2 = el("ul", "d1c-v-list d1c-v-spots");
+        r.blindSpots.forEach(function (b) {
+          var li = el("li", "", String(b.text) + " ");
+          li.appendChild(el("span", "d1c-v-by", String(b.engine || "")));
+          ul2.appendChild(li);
+        });
+        sec2.appendChild(ul2);
+      } else sec2.appendChild(el("p", "d1c-v-none", "No engine found a meaningful blind spot in this answer."));
+      s.card.appendChild(sec2);
+    }
+    rec.verdictNode = s.card;
+    rec.block.appendChild(s.card);
+  }
+
+  function renderCritique(rec) {
+    if (rec.critiqueNode) { rec.critiqueNode.parentNode && rec.critiqueNode.parentNode.removeChild(rec.critiqueNode); rec.critiqueNode = null; }
+    var c = rec.critique;
+    if (!c) return;
+    var s = cardShell("d1c-devil", '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4l11 11M20 4L9 15M14 16l4 4M10 16l-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' + "<span>Devil's Advocate</span>", function () { rec.critique = null; renderCritique(rec); }, "devils-advocate-card");
+    if (c.status === "loading") s.card.appendChild(loadingLine("Stress-testing this answer for risks and weak spots"));
+    else if (c.status === "error") s.card.appendChild(el("p", "d1c-card-error", c.error));
+    else { var body = el("div", "d1c-card-body"); renderReply(body, c.reply || ""); s.card.appendChild(body); }
+    rec.critiqueNode = s.card;
+    rec.block.appendChild(s.card);
+  }
+
+  function renderChecklist(rec) {
+    if (rec.checklistNode) { rec.checklistNode.parentNode && rec.checklistNode.parentNode.removeChild(rec.checklistNode); rec.checklistNode = null; }
+    var c = rec.checklist;
+    if (!c) return;
+    var s = cardShell("d1c-checklist", '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6l2 2 3-3M4 12l2 2 3-3M4 18l2 2 3-3M12 7h8M12 13h8M12 19h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' + "<span>Checklist</span>", function () { rec.checklist = null; renderChecklist(rec); }, "checklist-card");
+    if (c.status === "loading") s.card.appendChild(loadingLine("Turning this answer into a tick-off checklist"));
+    else if (c.status === "error") s.card.appendChild(el("p", "d1c-card-error", c.error));
+    else {
+      var items = c.items || [];
+      var done = (c.checked || []).filter(Boolean).length;
+      var counter = el("span", "d1c-counter", done + " of " + items.length + " done");
+      counter.setAttribute("data-testid", "checklist-counter");
+      s.title.appendChild(counter);
+      var prog = el("div", "d1c-progress"); prog.setAttribute("aria-hidden", "true");
+      var fill = el("span"); fill.style.width = Math.round(done / Math.max(1, items.length) * 100) + "%";
+      prog.appendChild(fill); s.card.appendChild(prog);
+      var ul = el("ul", "d1c-check-list");
+      items.forEach(function (item, i) {
+        var li = el("li");
+        var on = Boolean(c.checked && c.checked[i]);
+        var lab = el("label", "d1c-check" + (on ? " is-done" : ""));
+        var inp = el("input"); inp.type = "checkbox"; inp.checked = on;
+        inp.addEventListener("change", function () {
+          c.checked = items.map(function (_, k) { return Boolean(c.checked && c.checked[k]); });
+          c.checked[i] = !c.checked[i];
+          renderChecklist(rec);
+        });
+        var box = el("span", "d1c-check-box"); box.setAttribute("aria-hidden", "true"); if (on) box.innerHTML = SVG_CHECK;
+        lab.appendChild(inp); lab.appendChild(box); lab.appendChild(el("span", "d1c-check-text", item));
+        li.appendChild(lab); ul.appendChild(li);
+      });
+      s.card.appendChild(ul);
+    }
+    rec.checklistNode = s.card;
+    rec.block.appendChild(s.card);
+  }
+
+  function renderFollowUps(rec) {
+    if (rec.followNode) { rec.followNode.parentNode && rec.followNode.parentNode.removeChild(rec.followNode); rec.followNode = null; }
+    var latest = answerRecords[answerRecords.length - 1] === rec;
+    if (!latest || (!rec.followUps && !rec.followLoading)) return;
+    var wrap = el("div", "d1c-follow");
+    wrap.setAttribute("data-testid", "smart-follow-ups");
+    var t = el("p", "d1c-follow-title"); t.innerHTML = SVG_SPARK; t.appendChild(el("span", "", "Keep Exploring"));
+    wrap.appendChild(t);
+    var chips = el("div", "d1c-follow-chips");
+    if (rec.followLoading && !(rec.followUps && rec.followUps.length)) {
+      chips.appendChild(el("span", "d1c-chip d1c-chip-skel")); chips.appendChild(el("span", "d1c-chip d1c-chip-skel"));
+    } else {
+      (rec.followUps || []).forEach(function (q) {
+        var b = el("button", "d1c-chip", q); b.type = "button";
+        b.addEventListener("click", function () { submitPrompt(q); });
+        chips.appendChild(b);
+      });
+    }
+    wrap.appendChild(chips);
+    rec.followNode = wrap;
+    rec.block.appendChild(wrap);
+  }
+  function refreshFollowUps() { answerRecords.forEach(renderFollowUps); }
+
+  function loadFollowUps(rec) {
+    rec.followLoading = true;
+    refreshFollowUps();
+    actionPost({ action: "followups", prompt: rec.question, answer: rec.answer }).then(function (d) {
+      rec.followUps = Array.isArray(d.followUps) && d.followUps.length >= 2 ? d.followUps.slice(0, 3) : fallbackFollowUps(rec.question);
+    }).catch(function () {
+      rec.followUps = fallbackFollowUps(rec.question);
+    }).then(function () { rec.followLoading = false; refreshFollowUps(); });
+  }
+
+  function addRewriteTurn(label, question, answer, style) {
+    if (busy) return;
+    busy = true;
+    statusText.textContent = "DALI One is rewriting";
+    status.hidden = false;
+    addQuestion(label);
+    toBottom();
+    actionPost({ action: "rewrite", prompt: question, answer: answer, style: style }).then(function (d) {
+      addToolkitAnswer(String(d.reply || ""), question, null);
+    }).catch(function (e) {
+      addAnswer(e && e.message ? e.message : "Rewrite is unavailable right now. Please try again shortly.", null);
+    }).then(function () { busy = false; status.hidden = true; refresh(); toBottom(); });
+  }
+
+  var moreMenu = null;
+  function closeMoreMenu() {
+    if (!moreMenu) return;
+    if (moreMenu.node.parentNode) moreMenu.node.parentNode.removeChild(moreMenu.node);
+    moreMenu.owner.setAttribute("aria-expanded", "false");
+    moreMenu = null;
+  }
+  function placeMoreMenu(node, btn) {
+    var r = btn.getBoundingClientRect();
+    var bar = btn.parentNode.getBoundingClientRect();
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var width = Math.min(264, vw - 16);
+    node.style.width = width + "px";
+    node.style.maxHeight = "";
+    var h = Math.max(node.scrollHeight, node.offsetHeight) || 460;
+    var left = r.right - width;
+    if (left + width > vw - 8) left = vw - 8 - width;
+    if (left < 8) left = 8;
+    var anchorTop = Math.min(r.top, bar.top);
+    var spaceAbove = anchorTop - 14;
+    var spaceBelow = vh - 8 - (r.bottom + 6);
+    var top, maxH;
+    if (h <= spaceAbove || spaceAbove >= spaceBelow) { maxH = Math.max(160, Math.min(h, spaceAbove)); top = anchorTop - 6 - maxH; }
+    else { maxH = Math.max(160, Math.min(h, spaceBelow)); top = r.bottom + 6; }
+    if (top < 8) top = 8;
+    node.style.maxHeight = Math.round(maxH) + "px";
+    node.style.left = Math.round(left) + "px";
+    node.style.top = Math.round(top) + "px";
+  }
+  function menuItem(label, fn, cls) {
+    var b = el("button", "d1c-more-item" + (cls ? " " + cls : ""), label);
+    b.type = "button"; b.setAttribute("role", "menuitem");
+    b.addEventListener("click", function (ev) { ev.stopPropagation(); closeMoreMenu(); fn(); });
+    return b;
+  }
+  function openMoreMenu(rec) {
+    closeMoreMenu();
+    raCloseMenu();
+    var node = el("div", "d1c-more-menu");
+    node.setAttribute("role", "menu");
+    node.setAttribute("aria-label", "More Answer Actions");
+    node.setAttribute("data-testid", "answer-more-menu");
+    node.appendChild(el("p", "d1c-more-title", "Rewrite"));
+    [["shorter", "Shorter"], ["simpler", "Simpler"], ["deeper", "Deeper"], ["email", "Turn into Email"], ["social", "Turn into Social Post"]].forEach(function (o) {
+      node.appendChild(menuItem(o[1], function () {
+        var label = "Rewrite: " + o[1];
+        addRewriteTurn(label, rec.question, rec.answer, o[0]);
+      }));
+    });
+    node.appendChild(el("div", "d1c-more-sep"));
+    node.appendChild(el("p", "d1c-more-title", "AI Power Tools"));
+    node.appendChild(menuItem("Devil's Advocate", function () {
+      if (rec.critique && rec.critique.status === "done") { rec.critique = null; renderCritique(rec); return; }
+      rec.critique = { status: "loading" }; renderCritique(rec);
+      actionPost({ action: "devils_advocate", prompt: rec.question, answer: rec.answer }).then(function (d) {
+        rec.critique = { status: "done", reply: String(d.reply || "") };
+      }).catch(function (e) { rec.critique = { status: "error", error: e.message }; }).then(function () { renderCritique(rec); });
+    }));
+    node.appendChild(menuItem("Turn Into Checklist", function () {
+      if (rec.checklist && rec.checklist.status === "done") { rec.checklist = null; renderChecklist(rec); return; }
+      rec.checklist = { status: "loading" }; renderChecklist(rec);
+      actionPost({ action: "checklist", prompt: rec.question, answer: rec.answer }).then(function (d) {
+        var items = Array.isArray(d.items) ? d.items : [];
+        rec.checklist = { status: "done", items: items, checked: items.map(function () { return false; }) };
+      }).catch(function (e) { rec.checklist = { status: "error", error: e.message }; }).then(function () { renderChecklist(rec); });
+    }));
+    node.appendChild(el("div", "d1c-more-sep"));
+    node.appendChild(el("p", "d1c-more-title", "Export / Share"));
+    node.appendChild(menuItem("Download PDF", function () {
+      try { saveBlob(buildAnswerPdf(rec.question, rec.answer), "dali-one-answer.pdf"); showToast("PDF Downloaded"); }
+      catch (e) { showToast("PDF could not be created"); }
+    }));
+    node.appendChild(menuItem("Share", function () {
+      var text = rec.answer.trim();
+      if (navigator.share) {
+        navigator.share({ title: "DALI One", text: text }).then(function () { showToast("Shared"); }, function (e) {
+          if (e && e.name === "AbortError") return;
+          copyPlain(text).then(function (ok) { showToast(ok ? "Copied" : "Share is unavailable"); });
+        });
+        return;
+      }
+      copyPlain(text).then(function (ok) { showToast(ok ? "Copied" : "Share is unavailable"); });
+    }));
+    node.appendChild(el("div", "d1c-more-sep"));
+    node.appendChild(menuItem("Regenerate", function () { submitPrompt(rec.question); }));
+    document.body.appendChild(node);
+    moreMenu = { node: node, owner: rec.moreBtn };
+    rec.moreBtn.setAttribute("aria-expanded", "true");
+    placeMoreMenu(node, rec.moreBtn);
+  }
+  document.addEventListener("pointerdown", function (ev) {
+    if (!moreMenu) return;
+    if (moreMenu.node.contains(ev.target) || moreMenu.owner.contains(ev.target)) return;
+    closeMoreMenu();
+  }, true);
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && moreMenu) { ev.stopPropagation(); ev.preventDefault(); var o = moreMenu.owner; closeMoreMenu(); o.focus({ preventScroll: true }); }
+  }, true);
+  window.addEventListener("resize", function () { if (moreMenu) placeMoreMenu(moreMenu.node, moreMenu.owner); });
+  window.addEventListener("scroll", function () { if (moreMenu) placeMoreMenu(moreMenu.node, moreMenu.owner); }, true);
+
+  function addToolkit(container, text, question) {
+    var block = el("div", "d1c-toolkit");
+    var bar = el("div", "d1c-answer-actions d1c-bar");
+    bar.setAttribute("data-testid", "answer-actions");
+    var copy = el("button", "d1c-copy-btn");
+    copy.type = "button"; copy.setAttribute("aria-label", "Copy answer");
+    function copyLabel(t) { copy.innerHTML = RA_SVG_COPY + "<span></span>"; copy.querySelector("span").textContent = t; }
+    copyLabel("Copy");
+    copy.addEventListener("click", function () {
+      copyPlain(text).then(function () { copyLabel("Copied"); setTimeout(function () { copyLabel("Copy"); }, 1500); });
+    });
+    bar.appendChild(copy);
+    var player = raMakePlayer(String(text).trim());
+    var rb = el("button", "d1c-ra-btn");
+    rb.type = "button"; player.btn = rb; raSetButton(player, "idle");
+    rb.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      if (player.phase === "playing" || player.phase === "loading") { if (raActive === player) raStopActive(); else player.stop(); raCloseMenu(); return; }
+      if (raMenu && raMenu.owner === rb) { raCloseMenu(); return; }
+      closeMoreMenu();
+      raOpenMenu(player);
+    });
+    bar.appendChild(rb);
+    var rec = { question: question || "", answer: String(text), block: block, verdict: null, critique: null, checklist: null };
+    var vb = el("button", "d1c-pill-btn");
+    vb.type = "button"; vb.innerHTML = SVG_SCALE + "<span>3-AI Verdict</span>";
+    vb.setAttribute("data-testid", "verdict-btn");
+    rec.verdictBtn = vb;
+    vb.addEventListener("click", function () {
+      if (rec.verdict && rec.verdict.status === "loading") return;
+      if (rec.verdict && rec.verdict.status === "done") { rec.verdict = null; renderVerdict(rec); return; }
+      rec.verdict = { status: "loading" }; renderVerdict(rec);
+      actionPost({ action: "verdict", prompt: rec.question, answer: rec.answer }).then(function (d) {
+        rec.verdict = { status: "done", result: d };
+      }).catch(function (e) { rec.verdict = { status: "error", error: e.message }; }).then(function () { renderVerdict(rec); });
+    });
+    bar.appendChild(vb);
+    var mb = el("button", "d1c-pill-btn");
+    mb.type = "button"; mb.innerHTML = SVG_MORE + "<span>More</span>" + RA_SVG_CHEV;
+    mb.setAttribute("aria-haspopup", "menu"); mb.setAttribute("aria-expanded", "false"); mb.setAttribute("aria-label", "More answer actions");
+    mb.setAttribute("data-testid", "answer-more-btn");
+    rec.moreBtn = mb;
+    mb.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      if (moreMenu && moreMenu.owner === mb) { closeMoreMenu(); return; }
+      openMoreMenu(rec);
+    });
+    bar.appendChild(mb);
+    block.appendChild(bar);
+    container.appendChild(block);
+    answerRecords.push(rec);
+    refreshFollowUps();
+    loadFollowUps(rec);
+    return rec;
+  }
+
+  function addToolkitAnswer(text, question, data) {
+    var a = el("div", "dsa-try-msg dsa-try-a");
+    if (data) {
+      var row = el("div", "dsa-try-badges");
+      badges(data, "SMART").forEach(function (b) { var s = el("span", "dsa-try-badge" + (b[1] ? " dsa-try-badge-consensus" : "")); s.textContent = b[0]; row.appendChild(s); });
+      a.appendChild(row);
+    }
+    renderReply(a, text);
+    addToolkit(a, text, question);
+    thread.appendChild(a);
+    if (chatOpen) toBottom();
+  }
+
+  var lastQuestion = "";
   function addAnswer(text, data, sentMode, imageSrc) {
     var a = document.createElement("div"); a.className = "dsa-try-msg dsa-try-a";
     if (data) {
@@ -427,7 +964,12 @@
     }
     renderReply(a, text);
     if (imageSrc) addImage(a, imageSrc);
-    addAnswerActions(a, text);
+    var isRealAnswer = Boolean(data) && Boolean(String(text).trim()) && !(imageSrc && /^Here is your image/.test(String(text)));
+    if (isRealAnswer && lastQuestion) {
+      addToolkit(a, String(text), lastQuestion);
+    } else {
+      addAnswerActions(a, text);
+    }
     thread.appendChild(a);
     if (chatOpen) toBottom();
     else { try { a.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {} }
@@ -524,6 +1066,8 @@
     raCloseMenu();
     thread.textContent = "";
     history = [];
+    answerRecords = [];
+    closeMoreMenu();
     status.hidden = true;
     input.value = "";
     syncOpen();
@@ -545,6 +1089,7 @@
     statusText.textContent = imageMode ? "DALI One is creating your image" : (sentMode === "SMART" ? "Smart Route is thinking" : "Dali Consensus is thinking");
     status.hidden = false;
     addQuestion(message);
+    lastQuestion = message;
     input.value = "";
     syncOpen();
     toBottom();
