@@ -1,0 +1,57 @@
+/* DALI Infinity: shared visual effects and motion layer for www (Project Infinity, Wave 1).
+   Sits on top of liquid-diamond.css and dali-fx.css and does not replace them.
+   Motion uses transform, opacity, translate and scale only, so it never shifts layout.
+   Quality tier is set on <html data-inf="premium|balanced|lite"> by dali-infinity-fx.js. */
+
+:root {
+  --inf-fast: 0.16s;
+  --inf-med: 0.45s;
+  --inf-slow: 0.8s;
+  --inf-ease: cubic-bezier(0.2, 0.75, 0.2, 1);
+  --inf-prism: conic-gradient(from 0deg, #1F4BFF, #22D3EE, #FFC857, #FF4FA3, #7C5CFF, #1F4BFF);
+}
+
+/* Decorative animation in sections that are off screen, and in hidden tabs, is held by
+   dali-infinity-fx.js through the Web Animations API (classes inf-off and inf-hidden). */
+
+/* Tactile press on every button style */
+body.dk-app :is(.btn, .dds-btn, .dsa-btn, .dsa-try-run, .dsa-try-chip, .dsa-try-mode, .sc-chip, .sc-arrow):active:not(:disabled) { scale: 0.97; }
+body.dk-app :is(.btn, .dds-btn, .dsa-btn, .dsa-try-run, .dsa-try-chip, .dsa-try-mode) { transition-property: transform, translate, scale, box-shadow, background-color, background-position, border-color, color, opacity; transition-duration: var(--inf-fast); transition-timing-function: var(--inf-ease); }
+
+/* Pointer light inside primary buttons (mouse and trackpad only) */
+.inf-btn { position: relative; }
+.inf-glint { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.inf-glint i { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%; opacity: 0; background: radial-gradient(circle, rgba(255, 255, 255, 0.5), transparent 65%); transition: opacity var(--inf-med) var(--inf-ease); }
+.inf-btn:hover .inf-glint i { opacity: 1; }
+
+/* Ambient light that follows the cursor (premium tier only) */
+.inf-light { position: fixed; left: -320px; top: -320px; width: 640px; height: 640px; z-index: 1; pointer-events: none; border-radius: 50%; opacity: 0; background: radial-gradient(circle, rgba(124, 92, 255, 0.09), rgba(34, 211, 238, 0.05) 40%, transparent 68%); transition: opacity var(--inf-slow) ease; }
+.inf-light.is-on { opacity: 1; }
+
+/* Animated prism border for featured cards that have no ring yet */
+.inf-rel { position: relative; }
+.inf-ring { position: absolute; inset: -1px; border-radius: inherit; padding: 2px; overflow: hidden; pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
+.inf-ring i { position: absolute; left: 50%; top: 50%; width: var(--inf-d, 900px); height: var(--inf-d, 900px); margin: calc(var(--inf-d, 900px) / -2) 0 0 calc(var(--inf-d, 900px) / -2); background: var(--inf-prism); animation: inf-spin 9s linear infinite; }
+@keyframes inf-spin { to { transform: rotate(360deg); } }
+
+/* Scroll reveals for blocks the older FX layer does not cover */
+.inf-rv { opacity: 0; translate: 0 18px; transition: opacity var(--inf-slow) var(--inf-ease) var(--inf-delay, 0s), translate var(--inf-slow) var(--inf-ease) var(--inf-delay, 0s); }
+.inf-rv.inf-in { opacity: 1; translate: 0 0; }
+
+/* Lighter tiers */
+html[data-inf="balanced"] .fx-holo { display: none; }
+html[data-inf="lite"] :is(.fx-holo, .inf-light) { display: none; }
+html[data-inf="lite"] body::before,
+html[data-inf="lite"] :is(.fx-aurora i, .fx-ring i, .inf-ring i, .dsa-try-plasma) { animation: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .inf-ring i { animation: none; }
+  .inf-rv { opacity: 1; translate: none; transition: none; }
+  .inf-light, .inf-glint { display: none; }
+  body.dk-app :is(.btn, .dds-btn, .dsa-btn, .dsa-try-run, .dsa-try-chip, .dsa-try-mode):active { scale: 1; }
+}
+@media print {
+  .inf-rv, html.fx-ready .fx-rv { opacity: 1 !important; translate: none !important; }
+  .inf-light { display: none; }
+}

@@ -1279,6 +1279,7 @@
       var imageSrc = res.ok ? safeImage(d.imageUrl) : null;
       var reply = d.reply || d.response || d.answer || d.text || (imageSrc ? "Here is your image, created by DALI One." : "");
       if (!res.ok || !reply) {
+        if (!input.value) { input.value = message; syncOpen(); } /* keep the question so it can be sent again */
         if (d.error && (res.status === 400 || res.status === 503)) addAnswer(String(d.error), null);
         else addAnswer("Sorry, DALI One could not answer just now. Please try again in a moment, or open DALI One to keep going.", null);
         return;
@@ -1298,7 +1299,8 @@
       input.value = "";
       syncOpen();
     }).catch(function () {
-      addAnswer("Sorry, DALI One could not be reached just now. Please check your connection and try again.", null);
+      if (!input.value) { input.value = message; syncOpen(); }
+      addAnswer("Sorry, DALI One could not be reached just now. Your question is still in the box, so check your connection and send it again.", null);
     }).then(function () {
       busy = false; status.hidden = true;
       refresh();

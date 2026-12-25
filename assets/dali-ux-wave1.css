@@ -1,0 +1,18 @@
+/* DALI UX fixes, Wave 1. Each block is independent and can be removed on its own. */
+
+/* The mobile menu must not be covered by the Ask Albie launcher */
+html:has(details.menu[open]) .dhc-root:not(.dhc-open) { visibility: hidden; }
+
+/* Compact Ask Albie launcher on phones (the button keeps its "Open Ask Albie" name) */
+@media (max-width: 640px) {
+  .dhc-root:not(.dhc-open) .dhc-launch-pill { display: none; }
+}
+
+/* Footer links: at least 32px tall for thumbs */
+@media (max-width: 900px) {
+  body.dk-app .site-footer .footer-list a,
+  body.dk-app .site-footer .footer-brand p a { display: inline-flex; align-items: center; min-height: 32px; }
+}
+
+/* A visible keyboard focus ring on the DALI One prompt box */
+body.dk-app #dsa-try-input:focus-visible { outline: 3px solid #1F4BFF; outline-offset: 2px; border-radius: 10px; }
