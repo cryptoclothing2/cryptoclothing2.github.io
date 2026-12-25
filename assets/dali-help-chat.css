@@ -248,3 +248,11 @@
 .dhc-listen:hover{background:rgba(153,69,255,.3);border-color:rgba(34,229,255,.7);color:#fff}
 .dhc-listen.is-playing{color:#fff;border-color:rgba(34,197,94,.8);background:rgba(34,197,94,.2);box-shadow:0 0 12px -4px rgba(34,197,94,.8)}
 .dhc-log{overflow-x:hidden} /* stops the decorative aurora layer from adding sideways scroll */
+
+/* Ask Albie word by word reveal: words fade in one at a time, layout stays fixed, and the Listen button,
+   engine pills and quick replies stay in place (invisible) until the reply has finished appearing. */
+.dhc-w{opacity:0}
+.dhc-w.is-shown{opacity:1;transition:opacity .16s ease}
+.dhc-reply.is-revealing .dhc-listen,.dhc-reply.is-revealing .dhc-engines,.dhc-reply.is-revealing .dhc-qr{visibility:hidden}
+.dhc-log.dhc-busy .dhc-qr-btn{cursor:progress}
+@media (prefers-reduced-motion:reduce){.dhc-w{opacity:1}}

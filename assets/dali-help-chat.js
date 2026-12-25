@@ -305,6 +305,103 @@
 
   function scrollTo(m) { log.scrollTop = Math.max(0, m.offsetTop - log.offsetTop - 8); }
 
+  /* ---- Three dots while Albie thinks, then a smooth word by word reveal (ChatGPT style) ----
+     Only replies created in this page session are animated. Every timer belongs to one conversation
+     generation, so Start Again cancels any pending thinking beat or reveal cleanly. */
+  var THINK_MS = 750; /* natural thinking beat for instant guided replies, including every quote */
+  var WORD_MS = 28;
+  var REVEAL_MAX_MS = 4500; /* long replies speed up so they never drag */
+  var chatGen = 0, revealTimers = [];
+  function later(fn, ms) {
+    var gen = chatGen;
+    var id = setTimeout(function () {
+      revealTimers = revealTimers.filter(function (x) { return x !== id; });
+      if (gen !== chatGen) return;
+      fn();
+    }, ms);
+    revealTimers.push(id);
+    return id;
+  }
+  function cancelReveals() {
+    chatGen++;
+    revealTimers.forEach(function (id) { clearTimeout(id); });
+    revealTimers = [];
+  }
+  function motionReduced() { return !!(reduceMotion && reduceMotion.matches); }
+  function nearBottom() { return !log || (log.scrollHeight - log.scrollTop - log.clientHeight) < 96; }
+  function followIfNear(stick) { if (stick && log) log.scrollTop = log.scrollHeight; }
+  function setBusy(on) {
+    busy = on;
+    if (send) send.disabled = on;
+    if (log) log.classList.toggle("dhc-busy", on);
+  }
+
+  /* Guided replies (menu choices, keyword answers and every Einstein quote) are instant locally,
+     so Albie shows the three dots for a short thinking beat before the reply starts to appear. */
+  function guidedReply(build) {
+    setBusy(true);
+    var t = typing();
+    scrollTo(t);
+    later(function () {
+      var stick = nearBottom();
+      if (t.parentNode) t.parentNode.removeChild(t);
+      var m = build();
+      if (stick) scrollTo(m);
+      revealWords(m, function () { setBusy(false); });
+    }, THINK_MS);
+  }
+
+  function revealWords(wrap, done) {
+    var finish = function () { if (done) done(); };
+    if (!wrap || !wrap.parentNode) { finish(); return; }
+    var body = wrap.querySelector(".dhc-bot");
+    if (!body || motionReduced()) { finish(); return; }
+    var nodes = [], walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue || !n.nodeValue.trim()) continue;
+      if (n.parentNode && n.parentNode.closest && n.parentNode.closest(".dhc-listen")) continue;
+      nodes.push(n);
+    }
+    var words = [];
+    nodes.forEach(function (node) {
+      var parts = node.nodeValue.match(/\s*\S+\s*/g) || [node.nodeValue];
+      var frag = document.createDocumentFragment();
+      parts.forEach(function (part) {
+        var span = el("span", "dhc-w");
+        span.textContent = part;
+        frag.appendChild(span);
+        words.push(span);
+      });
+      node.parentNode.replaceChild(frag, node);
+    });
+    if (!words.length) { finish(); return; }
+    wrap.classList.add("is-revealing");
+    var step = WORD_MS;
+    if (words.length * step > REVEAL_MAX_MS) step = Math.max(10, Math.floor(REVEAL_MAX_MS / words.length));
+    var i = 0;
+    function complete() {
+      words.forEach(function (span) {
+        var parent = span.parentNode;
+        if (!parent) return;
+        parent.replaceChild(document.createTextNode(span.textContent), span);
+        parent.normalize();
+      });
+      wrap.classList.remove("is-revealing");
+      finish();
+    }
+    function tick() {
+      if (!wrap.parentNode) { finish(); return; }
+      var stick = nearBottom();
+      words[i].classList.add("is-shown");
+      i++;
+      followIfNear(stick);
+      if (i < words.length) later(tick, step);
+      else later(complete, 120);
+    }
+    later(tick, Math.min(step, 16));
+  }
+
+
   function userMessage(text) {
     var m = el("div", "dhc-msg dhc-user");
     m.textContent = text;
@@ -688,14 +785,15 @@
   function greeting() {
     if (greeted) return;
     greeted = true;
-    botMessage("Hello, I'm Albie, your friendly guide to **DALI AI Systems**. How can I help you today?", MAIN, null, "wave", "welcome.mp3");
+    var g = botMessage("Hello, I'm Albie, your friendly guide to **DALI AI Systems**. How can I help you today?", MAIN, null, "wave", "welcome.mp3");
+    revealWords(g);
   }
 
   function choose(action, label) {
     if (busy) return;
-    userMessage(label);
-    var m = runFlow(action);
-    scrollTo(m);
+    var u = userMessage(label);
+    scrollTo(u);
+    guidedReply(function () { return runFlow(action); });
   }
 
   function pushHistory(role, content) {
@@ -778,43 +876,53 @@
     scrollTo(u);
     var flow = matchFlow(q);
     if (flow) {
-      var m = runFlow(flow);
       pushHistory("user", q);
-      scrollTo(m);
+      guidedReply(function () { return runFlow(flow); });
       return;
     }
-    busy = true;
-    send.disabled = true;
+    setBusy(true);
+    var askedAt = Date.now();
     var prior = history.slice(Math.max(0, history.length - HISTORY_MAX));
     var t = typing();
     scrollTo(t);
-    askApi(q, prior, function (partial) {
-      if (!partial || !t.parentNode) return;
-      var body = t.querySelector(".dhc-bot") || t;
-      body.classList.remove("dhc-typing");
-      body.removeAttribute("aria-label");
-      body.textContent = "";
-      renderMarkdown(body, cleanPartial);
-      scrollTo(t);
-    }).then(function (r) {
-      t.parentNode && t.parentNode.removeChild(t);
+    /* Streamed pieces are held back: the three dots stay until the full reply is ready, then it is revealed word by word.
+       (The earlier partial renderer referred to an undefined cleanPartial, which broke streamed replies.) */
+    /* Generation captured before the request: if Start Again resets the chat while it is in flight,
+       the settled promise belongs to the old conversation and is ignored completely. */
+    var gen = chatGen;
+    askApi(q, prior, null).then(function (r) {
+      if (gen !== chatGen) return;
       var clean = r.reply.replace(/\s*[\u2012\u2013\u2014\u2015]\s*/g, ", ");
-      var m = botMessage(clean, FOLLOW_UP, enginesFrom(r.data), "eureka");
-      pushHistory("user", q);
-      pushHistory("assistant", clean);
-      scrollTo(m);
+      showAfterDots(t, askedAt, function () { return botMessage(clean, FOLLOW_UP, enginesFrom(r.data), "eureka"); }, function () {
+        pushHistory("user", q);
+        pushHistory("assistant", clean);
+      }, gen);
     }, function () {
-      t.parentNode && t.parentNode.removeChild(t);
-      var m = botMessage("Thank you for your question. I can help you with DALI One, pricing, our products, an Albert Einstein quote or support. Choose an option below, or email our support team at **" + SUPPORT + "**.", MAIN, null, "thinking");
-      pushHistory("user", q);
-      scrollTo(m);
-    }).then(function () {
-      busy = false;
-      send.disabled = false;
+      if (gen !== chatGen) return;
+      showAfterDots(t, askedAt, function () { return botMessage("Thank you for your question. I can help you with DALI One, pricing, our products, an Albert Einstein quote or support. Choose an option below, or email our support team at **" + SUPPORT + "**.", MAIN, null, "thinking"); }, function () {
+        pushHistory("user", q);
+      }, gen);
     });
   }
 
+  /* Keeps the dots visible for at least the thinking beat, then swaps in the reply and reveals it word by word. */
+  function showAfterDots(t, askedAt, build, record, gen) {
+    if (typeof gen === "number" && gen !== chatGen) return;
+    var wait = Math.max(0, THINK_MS - (Date.now() - askedAt));
+    later(function () {
+      if (typeof gen === "number" && gen !== chatGen) return;
+      var stick = nearBottom();
+      if (t.parentNode) t.parentNode.removeChild(t);
+      var m = build();
+      if (record) record();
+      if (stick) scrollTo(m);
+      revealWords(m, function () { setBusy(false); });
+    }, wait);
+  }
+
   function newChat() {
+    cancelReveals();
+    setBusy(false);
     stopListening();
     history = [];
     greeted = false;
