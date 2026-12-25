@@ -139,14 +139,46 @@
     while ((m = re.exec(text))) {
       if (m.index > last) daliText(parent, text.slice(last, m.index));
       if (m[1]) { var b = document.createElement("strong"); daliText(b, m[1].slice(2, -2)); parent.appendChild(b); }
-      else daliText(parent, m[2]);
+      else { var ic = document.createElement("code"); ic.className = "d1c-inline-code"; daliText(ic, m[2]); parent.appendChild(ic); }
       last = m.index + m[0].length;
     }
     if (last < text.length) daliText(parent, text.slice(last));
   }
+  /* Fenced markdown code blocks render as clean code cards with a Copy button (DW-94). */
+  function codeBlock(code, lang) {
+    var wrap = el("div", "d1c-code");
+    var head = el("div", "d1c-code-head");
+    head.appendChild(el("span", "d1c-code-lang", (lang || "Code").toUpperCase()));
+    var btn = el("button", "d1c-code-copy");
+    btn.type = "button"; btn.setAttribute("aria-label", "Copy code");
+    function label(t) { btn.innerHTML = RA_SVG_COPY + "<span></span>"; btn.querySelector("span").textContent = t; }
+    label("Copy");
+    btn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      copyPlain(code).then(function (ok) { label(ok ? "Copied" : "Copy"); setTimeout(function () { label("Copy"); }, 1500); });
+    });
+    head.appendChild(btn);
+    var pre = el("pre", "d1c-code-pre");
+    var c = el("code", "");
+    c.textContent = code;
+    pre.appendChild(c);
+    wrap.appendChild(head); wrap.appendChild(pre);
+    return wrap;
+  }
   function renderReply(container, src) {
-    var para = null, list = null;
+    var para = null, list = null, fence = null, fenceLang = "", fenceLines = [];
     String(src).replace(/\r/g, "").split("\n").forEach(function (raw) {
+      var fm = /^\s*```\s*([A-Za-z0-9_+#.-]*)\s*$/.exec(raw);
+      if (fence !== null) {
+        if (fm) { container.appendChild(codeBlock(fenceLines.join("\n"), fenceLang)); fence = null; fenceLines = []; }
+        else fenceLines.push(raw);
+        return;
+      }
+      if (fm || /^\s*```/.test(raw)) {
+        para = null; list = null;
+        fence = true; fenceLang = fm ? fm[1] : raw.trim().slice(3).trim().split(/\s+/)[0]; fenceLines = [];
+        return;
+      }
       var line = raw.replace(/^\s*#{1,6}\s+/, "").trim();
       if (!line) { para = null; list = null; return; }
       var li = /^(?:[-*\u2022]|\d+[.)])\s+(.*)$/.exec(line);
@@ -155,6 +187,7 @@
       if (!para) { para = document.createElement("p"); container.appendChild(para); } else para.appendChild(document.createElement("br"));
       inline(para, line);
     });
+    if (fence !== null && fenceLines.length) container.appendChild(codeBlock(fenceLines.join("\n"), fenceLang));
   }
 
   function engineName(x) {
@@ -174,7 +207,7 @@
     return out;
   }
   function addQuestion(text) {
-    var q = document.createElement("div"); q.className = "dsa-try-msg dsa-try-q"; daliText(q, text); thread.appendChild(q);
+    var q = document.createElement("div"); q.className = "dsa-try-msg dsa-try-q"; q.setAttribute("data-hold-text", text); daliText(q, text); thread.appendChild(q);
   }
   /* Inline image creation: only PNG/JPEG/WebP data URLs from DALI One are shown (matches the site image policy). */
   function safeImage(u) {
@@ -1024,6 +1057,7 @@
       a.appendChild(row);
     }
     renderReply(a, text);
+    a.setAttribute("data-hold-answer", String(text)); a.setAttribute("data-hold-question", question || "");
     addToolkit(a, text, question);
     thread.appendChild(a);
     if (chatOpen) toBottom();
@@ -1038,6 +1072,7 @@
       a.appendChild(row);
     }
     renderReply(a, text);
+    a.setAttribute("data-hold-answer", String(text)); a.setAttribute("data-hold-question", lastQuestion || "");
     if (imageSrc) addImage(a, imageSrc);
     var isRealAnswer = Boolean(data) && Boolean(String(text).trim()) && !(imageSrc && /^Here is your image/.test(String(text)));
     if (isRealAnswer && lastQuestion) {
@@ -1099,15 +1134,18 @@
   function askStream(message, sentMode, onText) {
     if (trialMissing || imageMode || typeof ReadableStream === "undefined") return ask(message, sentMode);
     var trialBody = { message: message, prompt: message, mode: sentMode, stream: true };
+    trialBody.reasoningMode = outModes.reasoningMode; trialBody.specialistRole = outModes.specialistRole; trialBody.outputDepth = outModes.outputDepth; trialBody.outputTone = outModes.outputTone;
     return fetch(BASE + "/api/widget/trial", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(trialBody) }).then(function (r) {
       if (r.status === 404 || r.status === 405 || r.status === 501) { trialMissing = true; return ask(message, sentMode); }
       return readStream(r, onText);
     }).catch(function () { return ask(message, sentMode); });
   }
   function ask(message, sentMode) {
-    var chat = function () { return post("/api/widget/chat", { widgetKey: WIDGET_KEY, message: message, mode: sentMode, history: history.slice(-10) }); };
+    var chat = function () { return post("/api/widget/chat", { widgetKey: WIDGET_KEY, message: message, mode: sentMode, history: history.slice(-10), reasoningMode: outModes.reasoningMode, specialistRole: outModes.specialistRole, outputDepth: outModes.outputDepth, outputTone: outModes.outputTone }); };
     if (trialMissing) return chat();
     var trialBody = { message: message, prompt: message, mode: sentMode };
+    trialBody.reasoningMode = outModes.reasoningMode; trialBody.specialistRole = outModes.specialistRole; trialBody.outputDepth = outModes.outputDepth; trialBody.outputTone = outModes.outputTone;
+    if (imageMode) trialBody.forceImage = true;
     if (imageMode) trialBody.forceImage = true;
     return post("/api/widget/trial", trialBody, true).then(function (res) {
       if (res.status === 404 || res.status === 405 || res.status === 501) { trialMissing = true; return chat(); }
@@ -1136,7 +1174,7 @@
     overlay.setAttribute("aria-label", "DALI One Chat");
     overlay.innerHTML =
       '<header class="d1c-top">' +
-        '<span class="d1c-brand"><img src="/assets/dali-one-outward-d.svg?v=2" width="36" height="28" alt="" aria-hidden="true"><span><span class="dali-mark">DALI</span> <span class="d1c-one">One</span></span></span>' +
+        '<span class="d1c-brand"><img src="/assets/dali-symbol.svg?v=2026-12-06" width="36" height="28" alt="" aria-hidden="true"><span><span class="dali-mark">DALI</span> <span class="d1c-one">One</span></span></span>' +
         '<span class="d1c-actions">' +
           '<button type="button" class="d1c-btn d1c-new"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="d1c-new-label">New Chat</span></button>' +
           '<button type="button" class="d1c-btn d1c-close" aria-label="Close Chat And Return To The Page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>' +
@@ -1271,6 +1309,421 @@
     if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); if (form.requestSubmit) form.requestSubmit(); else run.click(); }
   });
 
+
+  /* Reasoning and Specialist Modes (DW-93, 25 December 2026): one compact Modes pill opens a sectioned sheet. */
+  var outModes = { reasoningMode: "SMART_ROUTE", specialistRole: "GENERAL", outputDepth: "BALANCED", outputTone: "NATURAL" };
+  (function () {
+    var row = box.querySelector(".dsa-img-row");
+    if (!row) return;
+    if (imgToggle) imgToggle.hidden = true;
+    var oldModes = box.querySelector(".dsa-try-modes");
+    if (oldModes) oldModes.hidden = true;
+    var SVG = {
+      route: '<circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="6" r="2.4"/><path d="M8.4 18H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h5.6"/>',
+      brain: '<path d="M12 4.5a3 3 0 0 0-5.6 1.4A3 3 0 0 0 4.5 11a3 3 0 0 0 1.6 4.6A3 3 0 0 0 12 19.5z"/><path d="M12 4.5a3 3 0 0 1 5.6 1.4A3 3 0 0 1 19.5 11a3 3 0 0 1-1.6 4.6A3 3 0 0 1 12 19.5z"/><path d="M12 4.5v15"/>',
+      layers: '<path d="M12 3.5 3.5 8 12 12.5 20.5 8z"/><path d="m3.5 12 8.5 4.5 8.5-4.5"/><path d="m3.5 16 8.5 4.5 8.5-4.5"/>',
+      bolt: '<path d="M13 2.8 5 13.5h6l-1 7.7 8-10.7h-6z"/>',
+      spark: '<path d="M12 3.2c.6 4.4 2.4 6.2 6.8 6.8-4.4.6-6.2 2.4-6.8 6.8-.6-4.4-2.4-6.2-6.8-6.8 4.4-.6 6.2-2.4 6.8-6.8z"/>',
+      code: '<path d="m8.5 7.5-5 4.5 5 4.5"/><path d="m15.5 7.5 5 4.5-5 4.5"/><path d="m13.5 5-3 14"/>',
+      image: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17.5 4.5-4.5 3 3 2.5-2.5 4 4"/>',
+      search: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
+      pen: '<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 7.5 3 3"/>',
+      target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+      book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/>'
+    };
+    function icon(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + SVG[n] + '</svg>'; }
+    var REASONING = [
+      ["SMART_ROUTE", "Smart Route", "Picks the best engine for your prompt", "route"],
+      ["DEEP_THINK", "Deep Think", "Step by step reasoning for harder questions", "brain"],
+      ["CONSENSUS", "3-AI Consensus", "Combines OpenAI, Grok and Gemini", "layers"],
+      ["FAST_DIRECT", "Fast Direct", "Quick, concise answers", "bolt"]
+    ];
+    var SPECIALISTS = [
+      ["GENERAL", "General AI", "All purpose help for any need", "spark"],
+      ["PROGRAMMER", "Programmer", "Senior engineer for clean code and debugging", "code"],
+      ["IMAGE", "Image Generator", "Create an image from your description", "image"],
+      ["RESEARCHER", "Researcher", "Evidence first breakdowns", "search"],
+      ["WRITER", "Writer", "Sharp copy, emails and posts", "pen"],
+      ["STRATEGIST", "Strategist", "Business plans, pricing and decisions", "target"],
+      ["TUTOR", "Tutor", "Clear teaching, step by step", "book"]
+    ];
+    var DEPTHS = [["BRIEF", "Brief"], ["BALANCED", "Balanced"], ["DETAILED", "Detailed"]];
+    var TONES = [["NATURAL", "Natural"], ["EXECUTIVE", "Executive"], ["DIRECT", "Direct"]];
+    function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i][0] === id) return list[i]; return list[0]; }
+    function isDefault() { return outModes.reasoningMode === "SMART_ROUTE" && outModes.specialistRole === "GENERAL" && outModes.outputDepth === "BALANCED" && outModes.outputTone === "NATURAL"; }
+    function label() {
+      var r = find(REASONING, outModes.reasoningMode)[1];
+      var sp = outModes.specialistRole === "GENERAL" ? "" : find(SPECIALISTS, outModes.specialistRole)[1];
+      if (sp) {
+        if (outModes.reasoningMode === "DEEP_THINK") return sp + " \u00b7 Deep";
+        if (outModes.reasoningMode !== "SMART_ROUTE") return sp + " \u00b7 " + r;
+        return sp;
+      }
+      if (outModes.reasoningMode === "SMART_ROUTE" && (outModes.outputDepth !== "BALANCED" || outModes.outputTone !== "NATURAL")) {
+        return "Smart Route \u00b7 " + (outModes.outputDepth !== "BALANCED" ? find(DEPTHS, outModes.outputDepth)[1] : find(TONES, outModes.outputTone)[1]);
+      }
+      return r;
+    }
+    function activeIcon() {
+      if (outModes.specialistRole !== "GENERAL") return find(SPECIALISTS, outModes.specialistRole)[3];
+      return find(REASONING, outModes.reasoningMode)[3];
+    }
+    var root = document.createElement("div");
+    root.className = "dsa-modes";
+    root.id = "dsa-modes";
+    var opts = function (list, key, group) {
+      return '<div class="dsa-modes-grid" role="radiogroup" aria-label="' + group + '">' + list.map(function (o) {
+        return '<button type="button" role="radio" aria-checked="false" class="dsa-modes-opt" data-key="' + key + '" data-val="' + o[0] + '"><span class="dsa-modes-ico">' + icon(o[3]) + '</span><span class="dsa-modes-txt"><span class="dsa-modes-name">' + o[1] + '</span><span class="dsa-modes-desc">' + o[2] + '</span></span></button>';
+      }).join("") + '</div>';
+    };
+    var seg = function (list, key, group) {
+      return '<div class="dsa-modes-seg" role="radiogroup" aria-label="' + group + '">' + list.map(function (o) {
+        return '<button type="button" role="radio" aria-checked="false" data-key="' + key + '" data-val="' + o[0] + '">' + o[1] + '</button>';
+      }).join("") + '</div>';
+    };
+    root.innerHTML =
+      '<span class="dsa-modes-wrap">' +
+        '<button type="button" class="dsa-modes-pill" id="dsa-modes-pill" aria-haspopup="dialog" aria-expanded="false">' +
+          '<span class="dsa-modes-gem" aria-hidden="true"></span><span class="dsa-modes-label"></span>' +
+          '<svg class="dsa-modes-chev" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        '</button>' +
+        '<button type="button" class="dsa-modes-reset" id="dsa-modes-reset" aria-label="Reset Modes To Smart Route" hidden><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>' +
+      '</span>';
+    row.insertBefore(root, row.firstChild);
+    var backdrop = document.createElement("div");
+    backdrop.className = "dsa-modes-backdrop";
+    backdrop.hidden = true;
+    var sheet = document.createElement("div");
+    sheet.className = "dsa-modes-sheet";
+    sheet.id = "dsa-modes-sheet";
+    sheet.hidden = true;
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-label", "Modes And Output");
+    sheet.innerHTML =
+      '<div class="dsa-modes-head"><span class="dsa-modes-title">Modes And Output</span><button type="button" class="dsa-modes-done">Done</button></div>' +
+      '<p class="dsa-modes-sec">Reasoning Engine</p>' + opts(REASONING, "reasoningMode", "Reasoning Engine") +
+      '<p class="dsa-modes-sec">Specialist Studio</p>' + opts(SPECIALISTS, "specialistRole", "Specialist Studio") +
+      '<p class="dsa-modes-sec">Output Parameters</p>' +
+      '<div class="dsa-modes-param"><span class="dsa-modes-pname">Depth</span>' + seg(DEPTHS, "outputDepth", "Depth") + '</div>' +
+      '<div class="dsa-modes-param"><span class="dsa-modes-pname">Tone</span>' + seg(TONES, "outputTone", "Tone") + '</div>' +
+      '<button type="button" class="dsa-modes-resetall" hidden>Reset To Defaults</button>';
+    root.appendChild(backdrop);
+    root.appendChild(sheet);
+    var pill = root.querySelector("#dsa-modes-pill");
+    var reset = root.querySelector("#dsa-modes-reset");
+    var resetAll = sheet.querySelector(".dsa-modes-resetall");
+    var wrap = root.querySelector(".dsa-modes-wrap");
+    function sync() {
+      var lab = label();
+      root.querySelector(".dsa-modes-label").textContent = lab;
+      root.querySelector(".dsa-modes-gem").innerHTML = icon(activeIcon());
+      pill.setAttribute("aria-label", "Modes: " + lab);
+      var def = isDefault();
+      reset.hidden = def;
+      resetAll.hidden = def;
+      wrap.classList.toggle("is-active", !def);
+      [].slice.call(sheet.querySelectorAll("[data-key]")).forEach(function (b) {
+        var on = outModes[b.getAttribute("data-key")] === b.getAttribute("data-val");
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-checked", on ? "true" : "false");
+        var tick = b.querySelector(".dsa-modes-tick");
+        if (on && !tick && b.classList.contains("dsa-modes-opt")) { tick = document.createElement("span"); tick.className = "dsa-modes-tick"; tick.setAttribute("aria-hidden", "true"); tick.textContent = "\u2713"; b.appendChild(tick); }
+        if (!on && tick) tick.parentNode.removeChild(tick);
+      });
+      mode = outModes.reasoningMode === "CONSENSUS" ? "CONSENSUS" : "SMART";
+      setImageMode(outModes.specialistRole === "IMAGE");
+      if (imgToggle) imgToggle.hidden = true;
+    }
+    function setOpen(on) {
+      sheet.hidden = !on;
+      backdrop.hidden = !on;
+      pill.setAttribute("aria-expanded", on ? "true" : "false");
+      if (on && window.matchMedia("(max-width: 640px)").matches) {
+        /* Lift the sheet to the body so transformed parents cannot trap the fixed bottom sheet. */
+        document.body.appendChild(backdrop);
+        document.body.appendChild(sheet);
+      } else if (on) {
+        root.appendChild(backdrop);
+        root.appendChild(sheet);
+      }
+    }
+    pill.addEventListener("click", function () { setOpen(sheet.hidden); });
+    reset.addEventListener("click", function () { outModes = { reasoningMode: "SMART_ROUTE", specialistRole: "GENERAL", outputDepth: "BALANCED", outputTone: "NATURAL" }; sync(); });
+    resetAll.addEventListener("click", function () { outModes = { reasoningMode: "SMART_ROUTE", specialistRole: "GENERAL", outputDepth: "BALANCED", outputTone: "NATURAL" }; sync(); });
+    sheet.querySelector(".dsa-modes-done").addEventListener("click", function () { setOpen(false); pill.focus(); });
+    backdrop.addEventListener("click", function () { setOpen(false); });
+    sheet.addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest("[data-key]") : null;
+      if (!b) return;
+      outModes[b.getAttribute("data-key")] = b.getAttribute("data-val");
+      sync();
+    });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !sheet.hidden) { setOpen(false); pill.focus(); } });
+    document.addEventListener("mousedown", function (ev) {
+      if (sheet.hidden) return;
+      if (sheet.contains(ev.target) || root.contains(ev.target)) return;
+      setOpen(false);
+    });
+    sync();
+  })();
+
   refresh();
   syncOpen();
+  /* DW-94: iOS style press and hold message mode for the DALI One chat (owner request, 25 December 2026).
+     Hold a message bubble, or right click it on desktop, to lift it above a frosted backdrop with a
+     floating emoji reaction pill above and a frosted action menu below. */
+  (function holdMenu() {
+    var HOLD_MS = 380, MOVE_LIMIT = 10;
+    var REACTIONS = ["\uD83D\uDC4D", "\uD83D\uDC4E", "\u2764\uFE0F", "\uD83D\uDE02", "\uD83C\uDF89", "\uD83D\uDE2E"];
+    var REACTION_NAMES = ["Thumbs Up", "Thumbs Down", "Heart", "Laughing", "Celebrate", "Surprised"];
+    var reactions = typeof WeakMap === "function" ? new WeakMap() : null;
+    var overlay = null, closeTimer = 0, suppressClick = false;
+    var ICON = {
+      reply: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17l-5-5 5-5M4 12h10a6 6 0 016 6v1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5 15V6a2 2 0 012-2h9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+      select: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3M5 20h3M16 4h3M16 20h3M6.5 4v16M17.5 4v16M9 12h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+      read: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+      verdict: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13M8 7l4-4 4 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      regen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    };
+
+    function bubbleFor(node) {
+      if (!node || !node.closest) return null;
+      if (!node.closest("#dsa-try-thread")) return null;
+      var q = node.closest(".dsa-try-q");
+      if (q) return { el: q, role: "user" };
+      var a = node.closest(".dsa-try-a");
+      if (a && !a.classList.contains("dsa-try-streaming") && (a.textContent || "").trim()) return { el: a, role: "assistant" };
+      return null;
+    }
+    function textFor(hit) {
+      if (hit.role === "user") return (hit.el.getAttribute("data-hold-text") || hit.el.textContent || "").trim();
+      var stored = hit.el.getAttribute("data-hold-answer");
+      if (stored && stored.trim()) return stored.trim();
+      var clone = hit.el.cloneNode(true);
+      [].slice.call(clone.querySelectorAll(".d1c-toolkit, .dsa-try-badges, .d1c-verdict, .d1c-devil, .d1c-checklist, .d1c-follow, .d1h-reaction-pill, .d1c-code-head")).forEach(function (n) { n.parentNode.removeChild(n); });
+      return (clone.innerText || clone.textContent || "").trim();
+    }
+    function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+
+    function paintReactions() {
+      if (!reactions) return;
+      [].slice.call(thread.querySelectorAll(".dsa-try-q, .dsa-try-a")).forEach(function (b) {
+        var emoji = reactions.get(b);
+        var pill = b.querySelector(":scope > .d1h-reaction-pill");
+        if (!emoji) { if (pill) pill.parentNode.removeChild(pill); return; }
+        if (pill) { if (pill.textContent !== emoji) pill.textContent = emoji; return; }
+        pill = el("span", "d1h-reaction-pill " + (b.classList.contains("dsa-try-q") ? "d1h-reaction-user" : "d1h-reaction-assistant"));
+        pill.setAttribute("aria-label", "Your reaction");
+        pill.textContent = emoji;
+        var kit = b.querySelector(":scope > .d1c-toolkit");
+        if (kit) b.insertBefore(pill, kit); else b.appendChild(pill);
+      });
+    }
+
+    function closeHold(instant) {
+      if (!overlay) return;
+      var o = overlay; overlay = null;
+      o.root.classList.add("is-closing");
+      clearTimeout(closeTimer);
+      var remove = function () { if (o.root.parentNode) o.root.parentNode.removeChild(o.root); };
+      if (instant) remove(); else closeTimer = setTimeout(remove, 160);
+    }
+
+    function item(label, icon, fn, testid) {
+      var b = el("button", "d1h-item");
+      b.type = "button"; b.setAttribute("role", "menuitem");
+      if (testid) b.setAttribute("data-testid", testid);
+      var l = el("span", "d1h-item-label", label);
+      var i = el("span", "d1h-item-icon"); i.innerHTML = icon;
+      b.appendChild(l); b.appendChild(i);
+      b.addEventListener("click", function (ev) { ev.stopPropagation(); fn(); });
+      return b;
+    }
+
+    function place(stack, rect) {
+      var vh = window.innerHeight;
+      var pill = stack.querySelector(".d1h-reactions");
+      var menu = stack.querySelector(".d1h-menu");
+      var focus = stack.querySelector(".d1h-focus");
+      var pillH = (pill ? pill.offsetHeight : 56) + 10;
+      var menuH = (menu ? menu.offsetHeight : 280) + 10;
+      var maxBubble = Math.max(96, vh - 28 - pillH - menuH);
+      focus.style.maxHeight = Math.round(maxBubble) + "px";
+      var bubbleH = Math.min(focus.scrollHeight, maxBubble);
+      var top = rect.top - pillH;
+      var total = pillH + bubbleH + menuH;
+      if (top + total > vh - 14) top = vh - 14 - total;
+      if (top < 14) top = 14;
+      stack.style.top = Math.round(top) + "px";
+      stack.style.visibility = "visible";
+    }
+
+    function openHold(hit) {
+      closeHold(true);
+      closeMoreMenu(); raCloseMenu();
+      var rect = hit.el.getBoundingClientRect();
+      var text = textFor(hit);
+      buzz(12);
+      hit.el.classList.remove("d1h-pop"); void hit.el.offsetWidth; hit.el.classList.add("d1h-pop");
+      setTimeout(function () { hit.el.classList.remove("d1h-pop"); }, 520);
+      suppressClick = true; setTimeout(function () { suppressClick = false; }, 700);
+
+      var root = el("div", "d1h-root");
+      root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true"); root.setAttribute("aria-label", "Message Options");
+      root.setAttribute("data-testid", "hold-menu");
+      var backdrop = el("div", "d1h-backdrop");
+      backdrop.setAttribute("data-testid", "hold-backdrop");
+      backdrop.addEventListener("pointerdown", function (ev) { ev.preventDefault(); closeHold(); });
+      root.appendChild(backdrop);
+      root.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
+
+      var stack = el("div", "d1h-stack " + (hit.role === "user" ? "is-right" : "is-left"));
+      stack.style.visibility = "hidden";
+      var bar = el("div", "d1h-reactions");
+      bar.setAttribute("role", "toolbar"); bar.setAttribute("aria-label", "React With An Emoji"); bar.setAttribute("data-testid", "hold-reactions");
+      var current = reactions ? reactions.get(hit.el) : null;
+      REACTIONS.forEach(function (emoji, i) {
+        var b = el("button", "d1h-emoji" + (current === emoji ? " is-on" : ""));
+        b.type = "button"; b.setAttribute("aria-label", REACTION_NAMES[i]); b.setAttribute("aria-pressed", current === emoji ? "true" : "false");
+        var s = el("span", "", emoji); s.setAttribute("aria-hidden", "true"); b.appendChild(s);
+        b.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          if (reactions) { if (reactions.get(hit.el) === emoji) reactions.delete(hit.el); else reactions.set(hit.el, emoji); }
+          buzz(8); paintReactions(); closeHold();
+        });
+        bar.appendChild(b);
+      });
+      stack.appendChild(bar);
+
+      var focus = el("div", "d1h-focus " + (hit.role === "user" ? "d1h-focus-user" : "d1h-focus-ai"));
+      focus.setAttribute("data-testid", "hold-focus");
+      var clone = hit.el.cloneNode(true);
+      [].slice.call(clone.querySelectorAll(".d1h-reaction-pill")).forEach(function (n) { n.parentNode.removeChild(n); });
+      if (hit.role === "user") {
+        focus.className += " dsa-try-msg dsa-try-q";
+        focus.textContent = text;
+        focus.style.maxWidth = Math.max(120, Math.round(rect.width) + 2) + "px";
+      } else {
+        [].slice.call(clone.attributes).forEach(function (at) { if (at.name !== "class") clone.removeAttribute(at.name); });
+        clone.classList.remove("d1h-pop");
+        focus.appendChild(clone);
+      }
+      stack.appendChild(focus);
+
+      var menu = el("div", "d1h-menu");
+      menu.setAttribute("role", "menu"); menu.setAttribute("aria-label", "Message Actions"); menu.setAttribute("data-testid", "hold-actions");
+      menu.appendChild(item("Reply", ICON.reply, function () {
+        var quoted = text.split("\n").map(function (line) { return "> " + line; }).join("\n") + "\n\n";
+        closeHold();
+        if (input.disabled) return;
+        input.value = quoted;
+        try { input.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+        setTimeout(function () {
+          input.focus({ preventScroll: true });
+          try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) {}
+        }, 200);
+      }, "hold-reply"));
+      menu.appendChild(item("Copy", ICON.copy, function () {
+        closeHold();
+        copyPlain(text).then(function (ok) { showToast(ok ? "Copied" : "Copy is unavailable"); });
+      }, "hold-copy"));
+      menu.appendChild(item("Select Text", ICON.select, function () {
+        closeHold();
+        hit.el.classList.add("d1h-selectable");
+        setTimeout(function () {
+          try {
+            var range = document.createRange();
+            range.selectNodeContents(hit.el);
+            var sel = window.getSelection();
+            sel.removeAllRanges(); sel.addRange(range);
+          } catch (e) {}
+        }, 200);
+        showToast("Drag the handles to select text");
+      }, "hold-select"));
+      menu.appendChild(item("Read Aloud", ICON.read, function () {
+        raUnlock();
+        menu.textContent = "";
+        menu.appendChild(el("p", "d1h-menu-title", "Choose A Voice"));
+        READ_ALOUD_VOICES.forEach(function (voice) {
+          var b = item(voice.label, ICON.read, function () {
+            var player = raMakePlayer(text.replace(/```[a-zA-Z0-9_+#.-]*\n?/g, " ").trim());
+            closeHold();
+            raPlay(player, voice);
+            showToast("Reading aloud with " + voice.label);
+          });
+          b.querySelector(".d1h-item-label").appendChild(el("small", "", voice.tagline));
+          menu.appendChild(b);
+        });
+        place(stack, rect);
+      }, "hold-read"));
+      var verdictBtn = hit.role === "assistant" ? hit.el.querySelector('[data-testid="verdict-btn"]') : null;
+      if (verdictBtn) {
+        menu.appendChild(item("3-AI Verdict", ICON.verdict, function () {
+          closeHold();
+          verdictBtn.click();
+          setTimeout(function () { try { hit.el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {} }, 250);
+        }, "hold-verdict"));
+      }
+      menu.appendChild(item("Share", ICON.share, function () {
+        closeHold();
+        if (navigator.share) {
+          navigator.share({ title: "DALI One", text: text }).then(function () { showToast("Shared"); }, function (e) {
+            if (e && e.name === "AbortError") return;
+            copyPlain(text).then(function (ok) { showToast(ok ? "Copied to share" : "Share is unavailable"); });
+          });
+          return;
+        }
+        copyPlain(text).then(function (ok) { showToast(ok ? "Copied to share" : "Share is unavailable"); });
+      }, "hold-share"));
+      if (hit.role === "assistant") {
+        menu.appendChild(item("Regenerate", ICON.regen, function () {
+          var q = hit.el.getAttribute("data-hold-question") || lastQuestion;
+          closeHold();
+          if (q) submitPrompt(q);
+        }, "hold-regen"));
+      }
+      stack.appendChild(menu);
+      root.appendChild(stack);
+      document.body.appendChild(root);
+      overlay = { root: root, stack: stack, rect: rect };
+      requestAnimationFrame(function () { if (overlay && overlay.root === root) place(stack, rect); });
+    }
+
+    var timer = 0, startX = 0, startY = 0, pending = null;
+    function cancel() { clearTimeout(timer); timer = 0; pending = null; }
+    document.addEventListener("pointerdown", function (ev) {
+      if (ev.pointerType === "mouse") return;
+      var hit = bubbleFor(ev.target);
+      if (!hit || hit.el.classList.contains("d1h-selectable")) return;
+      startX = ev.clientX; startY = ev.clientY; pending = hit;
+      clearTimeout(timer);
+      timer = setTimeout(function () { if (pending) openHold(pending); pending = null; }, HOLD_MS);
+    }, true);
+    document.addEventListener("pointermove", function (ev) {
+      if (!pending) return;
+      if (Math.abs(ev.clientX - startX) > MOVE_LIMIT || Math.abs(ev.clientY - startY) > MOVE_LIMIT) cancel();
+    }, true);
+    document.addEventListener("pointerup", cancel, true);
+    document.addEventListener("pointercancel", cancel, true);
+    document.addEventListener("scroll", cancel, true);
+    document.addEventListener("contextmenu", function (ev) {
+      var hit = bubbleFor(ev.target);
+      if (!hit || hit.el.classList.contains("d1h-selectable")) return;
+      ev.preventDefault(); cancel(); openHold(hit);
+    }, true);
+    document.addEventListener("click", function (ev) {
+      if (suppressClick && bubbleFor(ev.target)) { ev.preventDefault(); ev.stopPropagation(); }
+    }, true);
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && overlay) { ev.stopPropagation(); ev.preventDefault(); closeHold(); }
+    }, true);
+    window.addEventListener("resize", function () { if (overlay) place(overlay.stack, overlay.rect); });
+    if (typeof MutationObserver === "function") {
+      new MutationObserver(function () { paintReactions(); }).observe(thread, { childList: true, subtree: true });
+    }
+    document.body.classList.add("d1h-hold-ready");
+  })();
+
 })();
