@@ -17,6 +17,7 @@
   var menu = document.querySelector(".menu");
   if (menu) {
     menu.addEventListener("click", function (e) { if (e.target.closest("a")) menu.removeAttribute("open"); });
+    document.addEventListener("pointerdown", function (e) { if (menu.open && !menu.contains(e.target)) menu.removeAttribute("open"); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && menu.open) { menu.removeAttribute("open"); menu.querySelector("summary").focus(); } });
   }
 
