@@ -50,7 +50,7 @@
   var unlock = document.getElementById("dsa-try-unlock");
   var chips = [].slice.call(box.querySelectorAll(".dsa-try-chip"));
   var modes = [].slice.call(box.querySelectorAll(".dsa-try-mode"));
-  var mode = "CONSENSUS", busy = false, history = [], trialMissing = false;
+  var mode = "SMART", busy = false, history = [], trialMissing = false;
 
   /* Image Generator toggle (owner request, 23 Dec 2026): when on, each prompt is sent as an image request. */
   var imgToggle = document.getElementById("dsa-img-toggle");
