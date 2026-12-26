@@ -1224,8 +1224,42 @@
     }
     return step();
   }
+
+  /* Automatic image requests (26 Dec 2026): mirrors the DALI One server check so the status can say
+     "DALI One is creating your image" straight away when a visitor asks for a picture without
+     switching Image Generator on. The server makes the final decision. */
+  var D1_VISUAL = "(?:images?|pictures?|photos?|photographs?|pics?|logos?|posters?|artwork|art work|illustrations?|drawings?|paintings?|wallpapers?|icons?|graphics?|cartoons?|portraits?|self-portraits?|sketch(?:es)?|avatars?|profile pictures?|banners?|mock-?ups?|renders?|renderings?|visuals?|visuali[sz]ations?|stickers?|memes?|thumbnails?|flyers?|fliers?|leaflets?|cover art|album covers?|book covers?|covers? for|magazine covers?|social media (?:graphics?|posts?|images?)|instagram (?:posts?|graphics?)|ad creatives?|advert(?:s|isements?)?|badges?|emblems?|mascots?|caricatures?|infographics?|diagrams?|product shots?|product photos?|packaging|package designs?|t-?shirt designs?|shirt designs?|scenes?|characters?|concept art|wall art|canvas print|tattoo designs?|greeting cards?|birthday cards?|invitations?|business cards?|storyboards?|comics?|comic strips?|sprites?|emojis?|clip ?art)";
+  var D1_VERBS = "(?:create|creates|creating|generate|generates|generating|draw|draws|paint|paints|illustrate|illustrates|render|renders|design|designs|designing|make|makes|making|produce|produces|sketch|sketches|craft|imagine|imagining|visuali[sz]e|mock up|mock-up|whip up|whip me up|put together|come up with|show me|show us|give me|give us|send me|get me|i want|i'd want|i need|i'd need|i'd like|id like|i would like|i'd love|id love|i would love|can i get|could i get|can i have|could i have|can you|could you|would you|please|turn (?:this|that|it|my [\\w' ]{1,30}?) into|convert (?:this|that|it) into)";
+  var D1_VERB_NOUN = new RegExp("\\b" + D1_VERBS + "\\b[^.?!\\n]{0,70}?\\b" + D1_VISUAL + "\\b", "i");
+  var D1_LEADING_VISUAL = new RegExp("^\\s*(?:please\\s+)?(?:an?\\s+|the\\s+)?" + D1_VISUAL + "\\s+(?:of|showing|depicting|featuring|for|with)\\b", "i");
+  var D1_DRAW_START = /^\s*(?:please\s+|can you\s+|could you\s+)?(?:draw|paint|sketch|illustrate)\b(?:\s+(?:me|us))?\s+\S+/i;
+  var D1_LOOK_LIKE = /\b(?:show me|show us|let me see|can i see|could i see|i want to see|i'd like to see|what would|what does|what do)\b[^.?!\n]{0,80}\blook(?:s)? like\b/i;
+  var D1_IMAGINE = /^\s*(?:please\s+|can you\s+|could you\s+)?(?:imagine|picture|visuali[sz]e|envision)\s+(?:a|an|the|me|us)?\s*\S+/i;
+  var D1_TURN_STYLE = /\bturn\s+(?:this|that|it|me|my\s+[\w' ]{1,30}?)\s+into\s+(?:an?\s+)?(?:cartoon|anime|painting|drawing|sketch|caricature|pixel art|illustration|watercolou?r|comic|3d render)\b/i;
+  var D1_TEXT_START = /^\s*(?:please\s+|hi[,!]?\s+|hello[,!]?\s+)?(?:(?:can|could|would|will)\s+you\s+(?:please\s+)?)?(?:please\s+)?(?:write|rewrite|explain|describe|summari[sz]e|translate|compare|review|analy[sz]e|analyse|define|list|outline|caption|proofread|tell me|draft|compose|suggest|recommend|brainstorm|give me (?:ideas|tips|advice|examples|a list|some ideas)|help me (?:write|understand|learn|code|build|fix)|teach me|debug|fix|refactor|implement|code|program|calculate|solve|critique|rate|name|research)\b/i;
+  var D1_QUESTION = /^\s*(?:what|what's|whats|why|who|whom|whose|when|where|which|how)\b/i;
+  var D1_WANTS_TEXT = /\b(?:want|need|like|love)\s+(?:you\s+)?to\s+(?:write|explain|describe|understand|learn|know|summari[sz]e|translate|review|analy[sz]e|compare|read|edit|resize|crop|compress|convert|optimi[sz]e)\b/i;
+  var D1_IN_WORDS = /\b(?:in words|as text|in text|in prose|in writing|written description|word picture)\b/i;
+  var D1_CODE = /\b(?:code|coding|program|programme|script|function|snippet|algorithm|regex|sql query|component|class)\b|\b(?:html|css|jsx|tsx|xml|svg code|markdown)\b|\bimg tag\b|\b(?:in|using|with)\s+(?:python|javascript|typescript|java|css|html|react|node\.?js|pillow|matplotlib|canvas api)\b/i;
+  var D1_EXISTING = /\b(?:resize|crop|compress|upload|convert|edit|retouch|remove the background|background remov\w*|ocr|extract text|read the text|file format|formats?|seo|alt text|sitemap)\b[^.?!\n]{0,40}\b(?:photo|photos|image|images|picture|pictures|logo|pic|file|png|jpe?g)\b|\b(?:photo|image|picture)s?\s+(?:editing|editor|compression|resizing)\b/i;
+  var D1_BORDERLINE = /\b(?:photorealistic|photo-realistic|realistic|watercolou?r|cinematic|neon|cyberpunk|vintage|retro|anime|pixel art|oil painting|3d|isometric|minimalist|steampunk|fantasy|surreal|in the style of|standing in|sitting on|flying over|looking at|against a|background|colou?r palette|aesthetic|something (?:bold|cool|nice|fun|eye-catching|striking|creative|bright|colourful|colorful)|for my (?:shop|business|brand|channel|video|cafe|bakery|restaurant|salon|gym|band|podcast|youtube|instagram|tiktok)|grand opening|mood board|moodboard)\b/i;
+  function imagePromptHint(prompt) {
+    var text = String(prompt || "").trim();
+    if (text.length < 4) return "text";
+    if (D1_TEXT_START.test(text)) return "text";
+    if (D1_QUESTION.test(text) && !D1_LOOK_LIKE.test(text)) return "text";
+    if (D1_WANTS_TEXT.test(text) || D1_IN_WORDS.test(text) || D1_CODE.test(text) || D1_EXISTING.test(text)) return "text";
+    if (D1_LOOK_LIKE.test(text) || D1_TURN_STYLE.test(text) || D1_VERB_NOUN.test(text) || D1_LEADING_VISUAL.test(text) || D1_DRAW_START.test(text) || D1_IMAGINE.test(text)) return "image";
+    if (text.length <= 280 && D1_BORDERLINE.test(text)) return "maybe";
+    return "text";
+  }
+  function looksLikeImagePrompt(prompt) { return imagePromptHint(prompt) === "image"; }
+
   function askStream(message, sentMode, onText) {
-    if (trialMissing || imageMode || typeof ReadableStream === "undefined") return ask(message, sentMode);
+    /* Image requests (manual or auto-detected), and borderline wording the server may treat as an image,
+       use the plain JSON path so an image always comes back inline. */
+    var hint = imageMode ? "text" : imagePromptHint(message);
+    if (trialMissing || imageMode || hint !== "text" || typeof ReadableStream === "undefined") return ask(message, sentMode);
     var trialBody = { message: message, prompt: message, mode: sentMode, stream: true };
     trialBody.reasoningMode = outModes.reasoningMode; trialBody.specialistRole = outModes.specialistRole; trialBody.outputDepth = outModes.outputDepth; trialBody.outputTone = outModes.outputTone;
     return fetch(BASE + "/api/widget/trial", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(trialBody) }).then(function (r) {
@@ -1349,7 +1383,8 @@
     openChat();
     busy = true; run.disabled = true;
     var sentMode = mode;
-    statusText.textContent = imageMode ? "DALI One is creating your image" : (sentMode === "SMART" ? "Smart Route is thinking" : "Dali Consensus is thinking");
+    var autoImage = !imageMode && looksLikeImagePrompt(message);
+    statusText.textContent = (imageMode || autoImage) ? "DALI One is creating your image" : (sentMode === "SMART" ? "Smart Route is thinking" : "Dali Consensus is thinking");
     status.hidden = false;
     addQuestion(message);
     lastQuestion = message;
