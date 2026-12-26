@@ -885,11 +885,15 @@
     status.hidden = false;
     addQuestion(label);
     toBottom();
+    var gen = chatGen;
     actionPost({ action: "rewrite", prompt: question, answer: answer, style: style }).then(function (d) {
+      if (gen !== chatGen) return;
       addToolkitAnswer(String(d.reply || ""), question, null);
-    }).catch(function (e) {
+    }, function (e) {
+      if (gen !== chatGen) return;
       addAnswer(e && e.message ? e.message : "Rewrite is unavailable right now. Please try again shortly.", null);
-    }).then(function () { busy = false; status.hidden = true; refresh(); toBottom(); });
+      busy = false; status.hidden = true; refresh(); toBottom();
+    });
   }
 
   var moreMenu = null;
@@ -1049,6 +1053,92 @@
     return rec;
   }
 
+  /* Word by word answer reveal, the same as Ask Albie (owner request, 26 Dec 2026).
+     Streamed pieces are held back while the three dots show, then the finished answer is rendered as
+     clean Markdown and revealed one word at a time, so no raw Markdown symbols flash. Every timer
+     belongs to one conversation generation, so New Chat cancels a pending reveal cleanly. */
+  var WORD_MS = 28;
+  var REVEAL_MAX_MS = 4500;
+  var chatGen = 0, revealTimers = [], activeReveal = null;
+  var reduceMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  function motionReduced() { return !!(reduceMotion && reduceMotion.matches); }
+  function later(fn, ms) {
+    var gen = chatGen;
+    var id = setTimeout(function () {
+      revealTimers = revealTimers.filter(function (x) { return x !== id; });
+      if (gen !== chatGen) return;
+      fn();
+    }, ms);
+    revealTimers.push(id);
+    return id;
+  }
+  function finishActiveReveal() {
+    if (activeReveal) { var f = activeReveal; activeReveal = null; f(); }
+  }
+  function cancelReveals() {
+    chatGen++;
+    revealTimers.forEach(function (id) { clearTimeout(id); });
+    revealTimers = [];
+    finishActiveReveal();
+  }
+  function revealWords(a, done) {
+    finishActiveReveal();
+    var finished = false;
+    var words = [];
+    function restore() {
+      words.forEach(function (span) {
+        var parent = span.parentNode;
+        if (!parent) return;
+        parent.replaceChild(document.createTextNode(span.textContent), span);
+        parent.normalize();
+      });
+      a.classList.remove("is-revealing");
+    }
+    function complete() {
+      if (finished) return;
+      finished = true;
+      if (activeReveal === complete) activeReveal = null;
+      restore();
+      if (done) done();
+    }
+    if (!a || !a.parentNode || motionReduced()) { if (done) done(); return; }
+    var nodes = [], walker = document.createTreeWalker(a, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue || !n.nodeValue.trim()) continue;
+      var pe = n.parentNode;
+      if (pe && pe.closest && pe.closest("button, .dsa-try-badges, .d1c-answer-actions, .d1c-code-head, .dsa-try-image, .d1c-follow")) continue;
+      nodes.push(n);
+    }
+    nodes.forEach(function (node) {
+      var parts = node.nodeValue.match(/\s*\S+\s*/g) || [node.nodeValue];
+      var frag = document.createDocumentFragment();
+      parts.forEach(function (part) {
+        var span = el("span", "d1c-w");
+        span.textContent = part;
+        frag.appendChild(span);
+        words.push(span);
+      });
+      node.parentNode.replaceChild(frag, node);
+    });
+    if (!words.length) { if (done) done(); return; }
+    activeReveal = complete;
+    a.classList.add("is-revealing");
+    status.hidden = true; /* the answer is arriving now, so the thinking dots step aside */
+    var step = WORD_MS;
+    if (words.length * step > REVEAL_MAX_MS) step = Math.max(10, Math.floor(REVEAL_MAX_MS / words.length));
+    var i = 0;
+    function tick() {
+      if (!a.parentNode) { complete(); return; }
+      var stick = nearBottom();
+      words[i].classList.add("is-shown");
+      i++;
+      if (stick) toBottom();
+      if (i < words.length) later(tick, step);
+      else later(complete, 120);
+    }
+    later(tick, Math.min(step, 16));
+  }
+
   function addToolkitAnswer(text, question, data) {
     var a = el("div", "dsa-try-msg dsa-try-a");
     if (data) {
@@ -1061,10 +1151,11 @@
     addToolkit(a, text, question);
     thread.appendChild(a);
     if (chatOpen) toBottom();
+    revealWords(a, function () { busy = false; status.hidden = true; refresh(); if (used() < MAX) run.disabled = false; });
   }
 
   var lastQuestion = "";
-  function addAnswer(text, data, sentMode, imageSrc) {
+  function addAnswer(text, data, sentMode, imageSrc, reveal, done) {
     var a = document.createElement("div"); a.className = "dsa-try-msg dsa-try-a";
     if (data) {
       var row = document.createElement("div"); row.className = "dsa-try-badges";
@@ -1083,6 +1174,8 @@
     thread.appendChild(a);
     if (chatOpen) toBottom();
     else { try { a.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {} }
+    if (reveal) revealWords(a, done);
+    else if (done) done();
   }
 
   function post(path, body, withCreds) {
@@ -1184,6 +1277,7 @@
       '<div class="d1c-dock"><div class="d1c-dock-inner"><div class="d1c-dock-meta"></div><p class="d1c-note">DALI One can make mistakes. Check important details.</p></div></div>';
     document.body.appendChild(overlay);
     scrollArea = overlay.querySelector(".d1c-scroll");
+    scrollArea.addEventListener("scroll", function () { stick = nearBottom(); }, { passive: true });
     dock = overlay.querySelector(".d1c-dock-inner");
     overlay.querySelector(".d1c-close").addEventListener("click", closeChat);
     overlay.querySelector(".d1c-new").addEventListener("click", newChat);
@@ -1222,6 +1316,8 @@
     try { window.scrollTo(0, savedScroll); } catch (e) {}
   }
   function newChat() {
+    cancelReveals();
+    busy = false; run.disabled = used() >= MAX;
     raStopActive();
     raCloseMenu();
     thread.textContent = "";
@@ -1233,9 +1329,16 @@
     syncOpen();
     if (!input.disabled) input.focus();
   }
-  function toBottom() {
+  function nearBottom() {
+    if (!chatOpen || !scrollArea) return true;
+    return scrollArea.scrollHeight - scrollArea.scrollTop - scrollArea.clientHeight < 96;
+  }
+  var stick = true;
+  function toBottom(force) {
     if (!chatOpen || !scrollArea) return;
-    requestAnimationFrame(function () { scrollArea.scrollTop = scrollArea.scrollHeight; });
+    if (force === true) stick = true;
+    if (!stick) return;
+    requestAnimationFrame(function () { if (stick && scrollArea) scrollArea.scrollTop = scrollArea.scrollHeight; });
   }
 
   form.addEventListener("submit", function (ev) {
@@ -1252,24 +1355,17 @@
     lastQuestion = message;
     input.value = "";
     syncOpen();
-    toBottom();
-    var liveNode = null, liveBody = null;
-    askStream(message, sentMode, function (partial) {
-      if (!partial) return;
-      if (!liveNode) {
-        liveNode = el("div", "dsa-try-msg dsa-try-a dsa-try-streaming");
-        liveNode.setAttribute("aria-live", "polite");
-        liveBody = el("div", "d1c-stream-body");
-        liveNode.appendChild(liveBody);
-        thread.appendChild(liveNode);
-        status.hidden = true;
-      }
-      liveBody.textContent = "";
-      renderReply(liveBody, partial);
-      toBottom();
-    }).then(function (res) {
-      if (liveNode && liveNode.parentNode) liveNode.parentNode.removeChild(liveNode);
-      liveNode = null;
+    toBottom(true);
+    var gen = chatGen;
+    var finishTurn = function () {
+      if (gen !== chatGen) return;
+      busy = false; status.hidden = true;
+      refresh();
+      if (used() < MAX) { run.disabled = false; }
+    };
+    /* Streamed pieces are held back: the three dots stay until the full reply is ready, then it is revealed word by word. */
+    askStream(message, sentMode, function () {}).then(function (res) {
+      if (gen !== chatGen) return;
       var d = res.data || {};
       if (res.status === 429 || d.remainingPrompts === 0 && !d.reply) {
         setUsed(MAX);
@@ -1284,7 +1380,7 @@
         else addAnswer("Sorry, DALI One could not answer just now. Please try again in a moment, or open DALI One to keep going.", null);
         return;
       }
-      addAnswer(String(reply), d, sentMode, imageSrc);
+      addAnswer(String(reply), d, sentMode, imageSrc, !imageSrc, finishTurn);
       history.push({ role: "user", content: message }, { role: "assistant", content: String(reply) });
       /* The friendly image limit reply spends nothing, so only the server count applies there. */
       var noSpend = d.imageLimitReached === true || d.kind === "image_limit";
@@ -1298,13 +1394,15 @@
       setUsed(round1(Math.max(0, Math.min(MAX, n))));
       input.value = "";
       syncOpen();
-    }).catch(function () {
+    }, function () {
+      if (gen !== chatGen) return;
       if (!input.value) { input.value = message; syncOpen(); }
       addAnswer("Sorry, DALI One could not be reached just now. Your question is still in the box, so check your connection and send it again.", null);
+      finishTurn();
     }).then(function () {
-      busy = false; status.hidden = true;
-      refresh();
-      if (used() < MAX) { run.disabled = false; }
+      /* Answers that are revealed word by word release the composer when the reveal finishes. */
+      if (gen !== chatGen) return;
+      if (!activeReveal) finishTurn();
     });
   });
   input.addEventListener("keydown", function (ev) {

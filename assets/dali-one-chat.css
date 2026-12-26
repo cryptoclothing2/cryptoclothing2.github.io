@@ -589,3 +589,17 @@ body.dk-app .d1h-menu .d1h-item-icon { display: inline-flex; color: #1f2a55 !imp
 @media (prefers-reduced-motion: reduce) {
   .d1h-pop, .d1h-reactions, .d1h-focus, .d1h-menu, .d1h-backdrop, .d1h-reaction-pill { animation: none; }
 }
+
+/* Word by word answer reveal, the same as Ask Albie (owner request, 26 Dec 2026). */
+/* Unrevealed words take no space, so the answer grows as it types, like ChatGPT. */
+.d1c-w { display: none; }
+.d1c-w.is-shown { display: inline; animation: d1c-word-in 0.16s ease; }
+@keyframes d1c-word-in { from { opacity: 0; } to { opacity: 1; } }
+.dsa-try-a.is-revealing .d1c-code:not(:has(.is-shown)),
+.dsa-try-a.is-revealing li:not(:has(.is-shown)),
+.dsa-try-a.is-revealing p:not(:has(.is-shown)) { display: none; }
+.dsa-try-a.is-revealing .d1c-answer-actions,
+.dsa-try-a.is-revealing .d1c-follow { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .d1c-w.is-shown { animation: none; }
+}
