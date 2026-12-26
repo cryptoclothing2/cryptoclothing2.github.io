@@ -74,13 +74,13 @@ function head({ title, description, path, jsonld = [], extraScripts = "" }) {
   <link rel="preload" href="/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css">
-  <link rel="stylesheet" href="/assets/dali-design-system.css">
+  <link rel="stylesheet" href="/assets/dali-design-system.css?v=3">
   <link rel="stylesheet" href="/assets/web3.css">
   <link rel="stylesheet" href="/assets/ui-kit/tokens.css">
   <link rel="stylesheet" href="/assets/dali-brand-tokens.css">
   <link rel="stylesheet" href="/assets/dali-universe.css">
   <link rel="stylesheet" href="/assets/generated.css">
-  <link rel="stylesheet" href="/assets/liquid-diamond.css?v=4">
+  <link rel="stylesheet" href="/assets/liquid-diamond.css?v=6">
   <link rel="stylesheet" href="/assets/dali-infinity-fx.css?v=1">
   <link rel="stylesheet" href="/assets/dali-ux-wave1.css?v=1">
   <script src="/assets/dali-infinity-fx.js?v=1" defer></script>
