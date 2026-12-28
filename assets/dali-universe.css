@@ -271,7 +271,7 @@ a:hover .tile-icon, a:hover .eco-icon, .card:hover .tile-icon { transform: scale
   .pi-host.pi-host,.pi-host.pi-host *{transition:none!important;animation:none!important}
   a:hover .pi-host.pi-host,a:active .pi-host.pi-host,a:focus-visible .pi-host.pi-host,.product-card:hover .pi-host.pi-host{transform:none}
 }
-/* DALI CHAT homepage (preview, 18 Dec 2026) */
+/* Companion showcase styles retained from an earlier homepage preview (18 Dec 2026) */
 .ah-c-chat{--ac:#2dd4bf}
 .dali-app-badge-chat{--em-a:#5eead4;--em-b:#a78bfa;--rim-1:#99f6e4;--rim-2:#2dd4bf;--rim-3:#8b5cf6;--aura-1:rgba(45,212,191,.55);--aura-2:rgba(167,139,250,.34)}
 .pi-chat{--em-a:#5eead4;--em-b:#a78bfa;--rim-1:#99f6e4;--rim-2:#2dd4bf;--rim-3:#8b5cf6;--aura-1:rgba(45,212,191,.55);--aura-2:rgba(167,139,250,.34)}
@@ -321,7 +321,7 @@ a:hover .tile-icon, a:hover .eco-icon, .card:hover .tile-icon { transform: scale
   .eco-nodes--five.eco-nodes--six .eco-pos-4{left:15%;top:29%}
 }
 
-/* DALI CHAT collections (preview, 18 Dec 2026) */
+/* Collection cards from an earlier homepage preview (18 Dec 2026) */
 .dc-tag{margin:0 0 8px;font-weight:700;color:#d9fdf6}
 .dc-body{margin:0;color:#c9d1ee;line-height:1.6}
 .dc-cols-wrap{margin-top:24px;padding-top:20px;border-top:1px solid rgb(255 255 255/.08)}
@@ -341,7 +341,7 @@ a:hover .tile-icon, a:hover .eco-icon, .card:hover .tile-icon { transform: scale
 .dc-col-cta .ico{width:16px;height:16px;color:var(--cc)}
 @media (hover:hover) and (pointer:fine){.dc-col-link{transition:transform .25s ease,box-shadow .25s ease}.dc-col-link:hover,.dc-col-link:focus-visible{transform:translateY(-3px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc) 60%,transparent),0 14px 30px -18px var(--cc)}}
 @media (min-width:760px){.dc-cols{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.dc-cols-h{text-align:left}}
-/* DALI CHAT rainbow speech bubble icon and FREE sticker (preview, 21 Dec 2026) */
+/* Rainbow speech bubble icon and FREE sticker (preview, 21 Dec 2026) */
 .dc-rb-host.dc-rb-host{position:relative;display:grid;place-items:center;overflow:visible}
 .dc-rb-host .dc-rb{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 10px rgba(255,122,61,.45)) drop-shadow(0 0 18px rgba(59,130,246,.4)) drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 .eco-icon.dc-rb-host .dc-rb{width:112%;height:112%}
@@ -363,7 +363,7 @@ a:hover .tile-icon, a:hover .eco-icon, .card:hover .tile-icon { transform: scale
   .dc-free-word{font-size:27px}
   .dc-free-sub{font-size:11px;margin-top:4px}
 }
-/* DALI CHAT next gen FX: orbiting holographic prism ring, rainbow aura and glass light sweep (preview, 21 Dec 2026). Transform and opacity only, so it stays smooth on iPhone. */
+/* Next gen FX: orbiting holographic prism ring, rainbow aura and glass light sweep (preview, 21 Dec 2026). Transform and opacity only, so it stays smooth on iPhone. */
 .dc-rb-host.dc-rb-host{isolation:isolate}
 .dc-rb-host.dc-rb-host.dc-rb-host::before{content:""!important;display:block!important;position:absolute;left:50%;top:50%;width:150%;height:150%;margin:-75% 0 0 -75%;border-radius:50%;z-index:-2;pointer-events:none;
   background:radial-gradient(closest-side,rgba(255,122,61,.55),rgba(255,79,139,.40) 38%,rgba(124,92,255,.34) 58%,rgba(34,211,238,.24) 74%,transparent 84%);animation:dc-rb-aura 4.8s ease-in-out infinite}

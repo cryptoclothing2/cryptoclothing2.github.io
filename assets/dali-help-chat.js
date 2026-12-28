@@ -85,7 +85,6 @@
         { label: "DALI BOOK", href: "/products/dali-book/" },
         { label: "DALI INVOICE", href: "/products/dali-invoice/" },
         { label: "DALI INTEL", href: "/products/dali-intel/" },
-        { label: "DALI CHAT", href: "https://chat.dali-ai.co.uk", external: true },
         MENU_ONLY
       ]
     },
@@ -112,10 +111,6 @@
     intel: {
       text: "**DALI INTEL** helps you see what changes on your competitors' public web pages, with clear summaries to support better decisions.\n\n- DALI INTEL: https://www.dali-ai.co.uk/products/dali-intel/",
       buttons: [{ label: "Open DALI INTEL", href: "/products/dali-intel/", primary: true }, { label: "See Pricing", action: "pricing" }, MENU_ONLY]
-    },
-    chat: {
-      text: "**DALI CHAT** offers warm, friendly AI companions with natural voices, and it is free to use.\n\n- DALI CHAT: https://chat.dali-ai.co.uk",
-      buttons: [{ label: "Open DALI CHAT", href: "https://chat.dali-ai.co.uk", external: true, primary: true }, MENU_ONLY]
     },
     connect: {
       text: "**DALI CONNECT** helps you send DALI payment, booking and invoice links.\n\n- DALI CONNECT: https://www.dali-ai.co.uk/products/dali-connect/",
@@ -149,7 +144,6 @@
     ["book", /\b(dali book|book|booking|bookings|deposit|deposits)\b/],
     ["invoice", /\b(dali invoice|invoice|invoices|invoicing)\b/],
     ["intel", /\b(dali intel|intel|competitor|competitors|tenders?)\b/],
-    ["chat", /\b(dali chat|chat|companions?)\b/],
     ["connect", /\bconnect\b/],
     ["community", /\b(community|hub|superchat)\b/],
     ["signin", /\b(sign in|sign up|log in|login|account|register)\b/],
