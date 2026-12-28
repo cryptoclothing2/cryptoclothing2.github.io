@@ -312,7 +312,7 @@
 .nav-list .nav-demo-pill{display:none}
 .nav-list .nav-app{gap:0}
 
-/* Menu: DALI CONNECT "Just Released" tag and the "Next Stop" DALI EXCHANGE entry (preview, 13 Dec 2026) */
+/* Menu: DALI CONNECT "Just Released" tag and the "Next Stop" entry (preview, 13 Dec 2026) */
 .menu-panel li.menu-connect .menu-new-tag{flex:none;display:inline-flex;align-items:center;gap:5px;margin-right:6px;padding:4px 9px 4px 8px;border-radius:999px;font:700 .6rem/1 var(--dds-display,inherit);letter-spacing:.13em;text-transform:uppercase;white-space:nowrap;color:#b9ffe6;background:linear-gradient(120deg,rgba(20,241,149,.16),rgba(0,194,255,.12) 55%,rgba(153,69,255,.16));box-shadow:inset 0 0 0 1px rgba(20,241,149,.6),0 0 10px -2px rgba(20,241,149,.55),0 0 18px -6px rgba(0,194,255,.6);text-shadow:0 0 8px rgba(20,241,149,.55)}
 .menu-panel li.menu-connect .menu-new-tag::before{content:"";width:5px;height:5px;border-radius:50%;background:#14F195;box-shadow:0 0 6px 1px rgba(20,241,149,.9)}
 .menu-panel .menu-group-next{display:flex;align-items:center;gap:8px;color:#a9b4e0}

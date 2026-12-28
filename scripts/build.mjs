@@ -80,7 +80,7 @@ function head({ title, description, path, jsonld = [], extraScripts = "" }) {
   <link rel="stylesheet" href="/assets/dali-brand-tokens.css">
   <link rel="stylesheet" href="/assets/dali-universe.css">
   <link rel="stylesheet" href="/assets/generated.css">
-  <link rel="stylesheet" href="/assets/liquid-diamond.css?v=6">
+  <link rel="stylesheet" href="/assets/liquid-diamond.css?v=7">
   <link rel="stylesheet" href="/assets/dali-infinity-fx.css?v=1">
   <link rel="stylesheet" href="/assets/dali-ux-wave1.css?v=1">
   <script src="/assets/dali-infinity-fx.js?v=1" defer></script>

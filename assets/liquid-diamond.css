@@ -740,3 +740,50 @@ body.dk-app .dsa-showcase .dsa-panel > .dsa-spec-border::after {
 }
 .dsa-paused .dsa-panel > .dsa-spec-border::before { animation-play-state: paused !important; }
 @keyframes dw95-outer-rim-spin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(-360deg); } }
+
+/* ==== Dark glass pricing cards: keep every label lit (28 Dec 2026) ====
+   The plan cards on Pricing and the product pricing sections keep their dark glass background,
+   but the Liquid Diamond ink rules above turned their copy dark, so names, prices and feature
+   lists were dark on dark. Restore light copy inside .plan-card only. Buttons, the DALI wordmark
+   and the LIVE NOW badge keep their own colours. */
+body.dk-app .plan-card {
+  color: #e8edff;
+}
+body.dk-app .plan-card :is(h3, h4, p, li, small, strong, b, em, span, div, a):not(.dali-mark):not(:is(.btn, .btn *, .badge-live-now, .badge-live-now *)) {
+  color: #e8edff;
+  -webkit-text-fill-color: #e8edff;
+}
+body.dk-app .plan-card :is(h3, h4) {
+  background-image: none;
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
+}
+body.dk-app .plan-card .pill-trial {
+  color: #eafff7;
+  -webkit-text-fill-color: #eafff7;
+}
+body.dk-app .plan-card .per-day-pill {
+  color: #b8fff3;
+  -webkit-text-fill-color: #b8fff3;
+}
+body.dk-app .plan-card .best-value {
+  color: #a7f3d0;
+  -webkit-text-fill-color: #a7f3d0;
+}
+body.dk-app .plan-card .plan-savings {
+  color: #c9f7ef;
+  -webkit-text-fill-color: #c9f7ef;
+}
+body.dk-app .plan-card a:not([class*="btn"]):not([class*="btn"] *) {
+  color: #9fe7ff;
+  -webkit-text-fill-color: #9fe7ff;
+}
+body.dk-app .plan-card .tier-price .num,
+body.dk-app .plan-card .pc-price,
+body.dk-app .plan-card .plan-row-price strong.num {
+  background-image: linear-gradient(100deg, #ffffff 0%, #cfe9ff 45%, #9ff5d8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}

@@ -80,7 +80,7 @@
   .na-orbit, .na-phone, .na-chip { animation: none; }
   .pt-area { transition: none; }
 }
-/* Roadmap: exchange direction (Currency Exchange and Crypto Exchange, Planned) */
+/* Roadmap direction cards */
 .rx-defs { position: absolute; }
 .rx-head { max-width: 760px; margin-inline: auto; }
 .rx-hook { margin: 18px auto 0; max-width: 34ch; font: 700 clamp(1.25rem, 2.6vw, 1.7rem)/1.3 var(--dds-display, inherit); letter-spacing: -0.015em; color: #fff; }
