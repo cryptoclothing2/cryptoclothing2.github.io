@@ -1,0 +1,246 @@
+{
+  "_note": "DALI generations, in order. To add DALI Four, copy one entry, change the fields and run: node scripts/next-era.mjs. Status must be 'live' or 'in-development'. Only list engines verified on the product's public health endpoint.",
+  "generations": [
+    {
+      "id": "one",
+      "number": "One",
+      "name": "DALI One",
+      "role": "Everyday Intelligence",
+      "status": "live",
+      "statusLabel": "Live Now",
+      "theme": "light",
+      "page": "/products/dali-one/",
+      "app": "https://one.dali-ai.co.uk/",
+      "ctaLabel": "Experience DALI One",
+      "ctaKind": "launch",
+      "tagline": "Powerful AI, made simple.",
+      "summary": "The welcoming way into DALI. OpenAI, xAI Grok and Google Gemini work together in one bright, easy workspace, so you can ask, write, research and create without learning three separate tools.",
+      "engines": [
+        "OpenAI",
+        "xAI Grok",
+        "Google Gemini"
+      ],
+      "engineNote": "Three AI engines, verified as connected.",
+      "features": [
+        [
+          "Smart Route",
+          "Sends each request to the engine best suited to it."
+        ],
+        [
+          "Dali Consensus",
+          "Brings the engines together for one considered answer."
+        ],
+        [
+          "Research and documents",
+          "Structured research briefs, and questions about PDF, TXT, MD, CSV or JSON files you upload."
+        ],
+        [
+          "Image creation",
+          "Make images from a written description."
+        ],
+        [
+          "Your own AI agents",
+          "Build custom agents with your own business knowledge."
+        ]
+      ],
+      "bestFor": "Everyday questions, writing, research and images",
+      "compare": {
+        "engines": "OpenAI, xAI Grok, Google Gemini",
+        "images": "Yes",
+        "video": "No",
+        "choose": "Manual choice, Smart Route or Dali Consensus"
+      },
+      "cardSummary": "The welcoming way into DALI. OpenAI, xAI Grok and Google Gemini work together in one bright, easy workspace."
+    },
+    {
+      "id": "two",
+      "number": "Two",
+      "name": "DALI Two",
+      "role": "Advanced Intelligence",
+      "status": "in-development",
+      "statusLabel": "In Development",
+      "theme": "obsidian",
+      "page": "/products/dali-two/",
+      "app": "https://two.dali-ai.co.uk/",
+      "ctaLabel": "Preview DALI Two",
+      "ctaKind": "preview",
+      "tagline": "Six AI engines in one workspace.",
+      "summary": "A more advanced workspace built like an AI command centre. It brings six AI engines together for deeper reasoning, research, writing and code.",
+      "engines": [
+        "OpenAI",
+        "xAI Grok",
+        "Google Gemini",
+        "Anthropic Claude",
+        "DeepSeek",
+        "Perplexity Sonar"
+      ],
+      "engineNote": "Six AI engines, verified as connected.",
+      "features": [
+        [
+          "Six engines",
+          "OpenAI, xAI Grok, Google Gemini, Anthropic Claude, DeepSeek and Perplexity Sonar."
+        ],
+        [
+          "Research with cited sources",
+          "Perplexity Sonar is connected for web research with cited sources."
+        ],
+        [
+          "Reasoning and code",
+          "DeepSeek and Anthropic Claude add deeper reasoning, code and structured analysis."
+        ],
+        [
+          "Smart Route and Dali Consensus",
+          "Smart Route, or several engines working on one answer."
+        ]
+      ],
+      "bestFor": "Deeper reasoning, research, writing and code",
+      "compare": {
+        "engines": "Six, adding Anthropic Claude, DeepSeek and Perplexity Sonar",
+        "images": "Yes",
+        "video": "No",
+        "choose": "Manual choice, Smart Route or Dali Consensus"
+      },
+      "cardSummary": "Six AI engines in one workspace, built like a command centre for deeper reasoning, research, writing and code."
+    },
+    {
+      "id": "three",
+      "number": "Three",
+      "name": "DALI Three",
+      "role": "Frontier Intelligence",
+      "status": "in-development",
+      "statusLabel": "In Development",
+      "theme": "platinum",
+      "page": "/products/dali-three/",
+      "app": "https://three.dali-ai.co.uk/",
+      "ctaLabel": "Preview DALI Three",
+      "ctaKind": "preview",
+      "tagline": "A studio for AI images and video.",
+      "summary": "Our creative flagship. DALI Three is a studio for making images and video with AI, with a prompt enhancer, a creative director and side by side creative comparisons.",
+      "engines": [
+        "Grok Imagine Video",
+        "GPT Image 2",
+        "Grok Imagine Image",
+        "Google Gemini"
+      ],
+      "engineNote": "Image and video engines, verified as available.",
+      "features": [
+        [
+          "Video studio",
+          "Text to video and image to video with Grok Imagine Video, with sound, in 16:9, 9:16 or 1:1."
+        ],
+        [
+          "Image studio",
+          "GPT Image 2, Grok Imagine Image 2.0 and Grok Imagine Image."
+        ],
+        [
+          "Prompt enhancer",
+          "Turns a short idea into a fuller creative prompt."
+        ],
+        [
+          "Creative comparisons",
+          "Compare image or video results side by side."
+        ]
+      ],
+      "bestFor": "Creating images and video with AI",
+      "compare": {
+        "engines": "Grok Imagine, GPT Image 2 and Google Gemini",
+        "images": "Yes",
+        "video": "Yes",
+        "choose": "Choose a studio and an engine"
+      },
+      "cardSummary": "Our creative flagship: a studio for making images and video with AI."
+    }
+  ],
+  "businessTools": [
+    {
+      "name": "DALI Pay",
+      "mark": "PAY",
+      "status": "live",
+      "statusLabel": "Live Now",
+      "note": "Business invoicing in Early Access",
+      "href": "/products/dali-pay/",
+      "summary": "Send and track invoices, and share payment links. Card payments are processed by Stripe."
+    },
+    {
+      "name": "DALI Book",
+      "mark": "BOOK",
+      "status": "live",
+      "statusLabel": "Live Now",
+      "note": "Deposits in Test Mode",
+      "href": "/products/dali-book/",
+      "summary": "Online bookings with optional deposits."
+    },
+    {
+      "name": "DALI Invoice",
+      "mark": "INVOICE",
+      "status": "live",
+      "statusLabel": "Live Now",
+      "note": "Invoices included in DALI Book",
+      "href": "/products/dali-invoice/",
+      "summary": "Invoices that are issued, locked and tracked for you."
+    },
+    {
+      "name": "DALI Intel",
+      "mark": "INTEL",
+      "status": "live",
+      "statusLabel": "Live Now",
+      "note": "Paid subscription",
+      "href": "/products/dali-intel/",
+      "summary": "See what changes on your competitors' public web pages."
+    },
+    {
+      "name": "DALI Connect",
+      "mark": "CONNECT",
+      "status": "live",
+      "statusLabel": "Live Now",
+      "note": "Built into DALI Pay, Book and Invoice",
+      "href": "/products/dali-connect/",
+      "summary": "Share booking, payment and invoice links with your customers."
+    },
+    {
+      "name": "DALI ID",
+      "mark": "ID",
+      "status": "live",
+      "statusLabel": "Sign In",
+      "note": "Account sign in",
+      "href": "https://id.dali-ai.co.uk/",
+      "summary": "The DALI sign in page for account access."
+    },
+    {
+      "name": "DALI Trust",
+      "mark": "TRUST",
+      "status": "in-development",
+      "statusLabel": "In Development",
+      "note": "Included in DALI Book",
+      "href": "/products/dali-trust/",
+      "summary": "Payment statuses you can rely on."
+    },
+    {
+      "name": "DALI Secure",
+      "mark": "SECURE",
+      "status": "in-development",
+      "statusLabel": "In Development",
+      "note": "Built into DALI products",
+      "href": "/products/dali-secure/",
+      "summary": "Careful sign in, access control and payment checks."
+    },
+    {
+      "name": "DALI Digital",
+      "mark": "DIGITAL",
+      "status": "in-development",
+      "statusLabel": "In Development",
+      "note": "",
+      "href": "/products/dali-digital/",
+      "summary": "Digital business and commerce tools."
+    },
+    {
+      "name": "DALI Enterprise",
+      "mark": "ENTERPRISE",
+      "status": "in-development",
+      "statusLabel": "In Development",
+      "note": "Licensing enquiries welcome",
+      "href": "/products/dali-enterprise/",
+      "summary": "Bookings, approvals and invoicing for larger organisations."
+    }
+  ]
+}
