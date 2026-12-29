@@ -1,8 +1,7 @@
 /* Ask Albie 2.0 companion widget. Shared across DALI One, DALI Two and DALI Three. */
-#albie2-root{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2147482000;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#F4F8FF;line-height:1.4}
+#albie2-root{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2147482000;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#F4F8FF;line-height:1.4}
 #albie2-root *{box-sizing:border-box}
 .albie2-launcher{position:relative;display:flex;flex-direction:column;align-items:flex-end;gap:6px;transition:opacity .25s ease,transform .25s ease}
-.albie2-launcher.albie2-hidden{opacity:0;transform:scale(.8);pointer-events:none}
 .albie2-pill{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:118px;height:34px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.85);background:linear-gradient(135deg,#FFE45C 0%,#FFB020 48%,#FF6BD6 100%);color:#1A0B2E;font-weight:800;font-size:14px;letter-spacing:.01em;box-shadow:0 6px 22px rgba(255,176,32,.55),0 0 0 4px rgba(255,228,92,.18);cursor:pointer;white-space:nowrap;animation:albie2-pillbob 3.2s ease-in-out infinite}
 .albie2-pill::after{content:"";position:absolute;right:22px;bottom:-7px;width:12px;height:12px;background:#FFB020;border-right:1.5px solid rgba(255,255,255,.85);border-bottom:1.5px solid rgba(255,255,255,.85);transform:rotate(45deg)}
 .albie2-pill span{display:inline-block;transition:opacity .28s ease,transform .28s ease}
@@ -16,27 +15,7 @@
 @keyframes albie2-pillbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes albie2-pulse{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.25);opacity:0}}
 
-.albie2-panel{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:392px;max-width:calc(100vw - 20px);height:min(680px,calc(100dvh - 28px));display:none;flex-direction:column;overflow:hidden;border-radius:24px;background:linear-gradient(180deg,#0c1230 0%,#070a1c 100%);border:1.5px solid rgba(125,249,255,.55);box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 1px rgba(255,107,214,.25),0 0 50px rgba(91,140,255,.25);color:#F4F8FF}
-.albie2-panel.albie2-open{display:flex;animation:albie2-pop .28s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes albie2-pop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
-.albie2-banner{position:relative;height:176px;flex:0 0 auto;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#1b2a6b 0%,#0b1030 55%,#05070E 100%)}
-.albie2-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 14px rgba(125,249,255,.25));transition:opacity .45s ease}
-.albie2-banner::after{content:"";position:absolute;left:0;right:0;bottom:0;height:28px;background:linear-gradient(180deg,rgba(13,21,56,0),rgba(13,21,56,.9))}
-.albie2-head{position:relative;flex:0 0 auto;padding:8px 12px;background:linear-gradient(90deg,#0d1538,#17123a);border-bottom:1px solid rgba(125,249,255,.25);display:flex;align-items:flex-end;gap:10px}
-.albie2-head-avatar{width:54px;height:54px;border-radius:50%;border:2px solid #7DF9FF;box-shadow:0 0 18px rgba(125,249,255,.6);object-fit:cover;background:#070b1c}
-.albie2-title{flex:1;min-width:0}
-.albie2-title strong{display:block;font-size:19px;font-weight:900;letter-spacing:.01em;background:linear-gradient(90deg,#7DF9FF,#FFE45C 55%,#FF8BE3);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))}
-.albie2-title small{display:block;color:#FFFFFF;font-size:12.5px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.9)}
-.albie2-next{position:absolute;top:10px;left:10px;z-index:3;border:1.5px solid rgba(255,255,255,.8);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;color:#1A0B2E;background:linear-gradient(135deg,#FFE45C,#FFB020);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}
-.albie2-close{position:absolute;top:10px;right:10px;z-index:3;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);background:rgba(7,10,28,.82);color:#fff;font-size:18px;font-weight:800;cursor:pointer;line-height:1}
-.albie2-body{flex:1 1 auto;overflow-y:auto;padding:10px 12px 6px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
-.albie2-chips{display:flex;flex-wrap:wrap;gap:7px}
-.albie2-chip{border-radius:999px;border:1.5px solid rgba(125,249,255,.75);background:linear-gradient(135deg,rgba(38,64,140,.95),rgba(92,42,150,.95));color:#FFFFFF;font-weight:700;font-size:13px;padding:7px 12px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}
-.albie2-chip:hover{border-color:#FFE45C}
-.albie2-search{display:flex;gap:6px}
-.albie2-search input{flex:1;min-width:0;border-radius:12px;border:1.5px solid rgba(255,228,92,.7);background:#0a1030;color:#fff;padding:9px 12px;font-size:14px}
-.albie2-search input::placeholder{color:#B9C6EA}
-.albie2-search button{border-radius:12px;border:0;padding:0 14px;font-weight:800;font-size:13px;color:#06122A;background:linear-gradient(135deg,#7DF9FF,#5B8CFF);cursor:pointer}
 .albie2-results{display:flex;flex-direction:column;gap:6px}
 .albie2-results:empty{display:none}
 .albie2-result{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border-radius:12px;border:1px solid rgba(125,249,255,.45);background:rgba(16,24,58,.95);color:#fff;padding:8px 11px;font-size:13.5px;font-weight:700;cursor:pointer}
@@ -53,31 +32,14 @@
 .albie2-typing i{width:7px;height:7px;border-radius:50%;background:#7DF9FF;animation:albie2-dot 1s ease-in-out infinite}
 .albie2-typing i:nth-child(2){animation-delay:.15s}.albie2-typing i:nth-child(3){animation-delay:.3s}
 @keyframes albie2-dot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
-.albie2-foot{flex:0 0 auto;display:flex;gap:7px;align-items:flex-end;padding:9px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(125,249,255,.25);background:rgba(5,8,22,.9)}
-.albie2-foot textarea{flex:1;min-width:0;resize:none;border-radius:14px;border:1.5px solid rgba(125,249,255,.55);background:#0a1030;color:#fff;padding:9px 12px;font:inherit;font-size:15px;max-height:96px}
-.albie2-foot textarea::placeholder{color:#B9C6EA}
 .albie2-send{border:0;border-radius:14px;padding:10px 14px;font-weight:900;font-size:14px;color:#1A0B2E;background:linear-gradient(135deg,#FFE45C,#FF6BD6);cursor:pointer;box-shadow:0 4px 16px rgba(255,107,214,.45)}
 .albie2-send:disabled{opacity:.6;cursor:default}
-.albie2-auto{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#E6EEFF;cursor:pointer;user-select:none}
-.albie2-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px}
-@media (max-width:480px){
-  #albie2-root{right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
-  .albie2-avatar-btn{width:66px;height:66px}
-  .albie2-pill{height:31px;font-size:13px;min-width:104px}
-  .albie2-panel{right:6px;left:6px;width:auto;max-width:none;bottom:calc(6px + env(safe-area-inset-bottom,0px));height:min(720px,calc(100dvh - 12px));border-radius:20px}
-  .albie2-banner{height:150px}
-}
-@media (prefers-reduced-motion:reduce){
-  .albie2-avatar-btn,.albie2-pill,.albie2-avatar-btn::before,.albie2-typing i{animation:none}
-  .albie2-panel.albie2-open{animation:none}
-}
-
 /* www.dali-ai.co.uk: keep the mobile menu clear of the Ask Albie launcher, as with the previous widget. */
 html:has(details.menu[open]) #albie2-root:not(:has(.albie2-panel.albie2-open)){visibility:hidden}
 /* www.dali-ai.co.uk: the site wide ink text rule (body.dk-app ...) would otherwise turn the
    widget text dark on its dark panel. These scoped rules restore the shared widget colours. */
 #albie2-root .albie2-pill, #albie2-root .albie2-pill span { color: #1A0B2E; -webkit-text-fill-color: #1A0B2E; }
-#albie2-root .albie2-title strong { color: transparent; -webkit-text-fill-color: transparent; }
+#albie2-root .albie2-title strong { color: #7DF9FF; -webkit-text-fill-color: #7DF9FF; }
 #albie2-root .albie2-title small { color: #FFFFFF; -webkit-text-fill-color: #FFFFFF; }
 #albie2-root .albie2-next { color: #1A0B2E; -webkit-text-fill-color: #1A0B2E; }
 #albie2-root .albie2-close { color: #FFFFFF; -webkit-text-fill-color: #FFFFFF; }
@@ -93,3 +55,132 @@ html:has(details.menu[open]) #albie2-root:not(:has(.albie2-panel.albie2-open)){v
 #albie2-root .albie2-send { color: #1A0B2E; -webkit-text-fill-color: #1A0B2E; }
 #albie2-root .albie2-auto { color: #E6EEFF; -webkit-text-fill-color: #E6EEFF; }
 #albie2-root .albie2-typing i { color: inherit; }
+
+
+/* Compact floating chat panel */
+#albie2-root.albie2-is-open .albie2-pill{display:none}
+#albie2-root.albie2-is-open .albie2-avatar-btn{animation:none}
+#albie2-root.albie2-is-open .albie2-avatar-btn::before{display:none}
+#albie2-root.albie2-keyboard-open .albie2-launcher{visibility:hidden;pointer-events:none}
+#albie2-root .albie2-panel{position:fixed;top:auto;left:auto;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(110px + env(safe-area-inset-bottom,0px));width:380px;max-width:calc(100vw - 24px);height:min(580px,70vh);height:min(580px,70dvh,calc(100dvh - 122px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px)));max-height:calc(100vh - 122px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px));max-height:calc(100dvh - 122px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px));display:none;flex-direction:column;overflow:hidden;margin:0;padding:0;border-radius:22px;background:linear-gradient(180deg,#0d1436 0%,#080b20 100%);border:1px solid rgba(125,249,255,.7);box-shadow:0 18px 48px rgba(5,8,30,.32),0 3px 12px rgba(5,8,30,.18),0 0 0 1px rgba(255,107,214,.18);color:#F4F8FF;text-align:left;transform-origin:bottom right}
+#albie2-root .albie2-panel.albie2-open{display:flex;animation:albie2-pop .22s cubic-bezier(.2,.9,.3,1)}
+#albie2-root .albie2-panel:focus{outline:none}
+#albie2-root .albie2-panel button:focus-visible,#albie2-root .albie2-scroll:focus-visible,#albie2-root .albie2-panel input:focus-visible,#albie2-root .albie2-panel textarea:focus-visible{outline:2px solid #FFE45C;outline-offset:1px}
+#albie2-root .albie2-head{position:relative;flex:0 0 auto;padding:10px 12px;background:linear-gradient(110deg,#14205a 0%,#28185d 60%,#35164f 100%);border-bottom:1px solid rgba(125,249,255,.3);display:flex;align-items:center;gap:10px;min-height:58px}
+#albie2-root .albie2-head-avatar{flex:0 0 auto;width:38px;height:38px;margin:0;border-radius:50%;border:2px solid #7DF9FF;box-shadow:0 0 12px rgba(125,249,255,.35);object-fit:cover;background:#070b1c}
+#albie2-root .albie2-title{flex:1;min-width:0;margin:0;padding:0}
+#albie2-root .albie2-title strong{display:block;margin:0;padding:0;font-size:18px;line-height:1.2;font-weight:900;letter-spacing:.01em;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#7DF9FF;-webkit-text-fill-color:#7DF9FF;filter:none;white-space:nowrap}
+#albie2-root .albie2-title small{display:block;margin:2px 0 0;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;font-size:11.5px;line-height:1.25;font-weight:600;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#albie2-root .albie2-head-btn{position:static;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;margin:0;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);background:#101637;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;font-size:24px;font-weight:700;cursor:pointer;line-height:1;touch-action:manipulation}
+#albie2-root .albie2-head .albie2-min{margin-right:-4px;border-color:rgba(255,255,255,.45)}
+#albie2-root .albie2-head-btn:hover{background:#34407d;border-color:#FFE45C}
+#albie2-root .albie2-head-btn svg{display:block;width:18px;height:18px;stroke:#FFFFFF;fill:none;stroke-width:2.4;stroke-linecap:round;pointer-events:none}
+#albie2-root .albie2-body{flex:1 1 auto;min-height:0;overflow:hidden;padding:8px 10px 0;display:flex;flex-direction:column;gap:7px}
+#albie2-root .albie2-banner{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;height:40px;flex:0 0 auto;overflow:hidden;padding:3px 8px 3px 3px;border:1px solid rgba(125,249,255,.22);border-radius:12px;background:linear-gradient(90deg,#182454,#111636)}
+#albie2-root .albie2-banner::after{display:none}
+#albie2-root .albie2-scene-group{display:flex;align-items:center;gap:7px;min-width:0}
+#albie2-root .albie2-banner img{position:static;inset:auto;display:block;flex:0 0 auto;width:50px;height:32px;margin:0;border-radius:8px;object-fit:cover;object-position:50% 24%;filter:none;transition:opacity .22s ease}
+#albie2-root .albie2-next{position:static;inset:auto;flex:0 0 auto;margin:0;border:1px solid rgba(255,255,255,.75);border-radius:999px;padding:4px 9px;font-size:11.5px;line-height:1.3;font-weight:800;color:#1A0B2E;-webkit-text-fill-color:#1A0B2E;background:linear-gradient(135deg,#FFE45C,#FFB020);cursor:pointer;box-shadow:none;white-space:nowrap}
+#albie2-root .albie2-toolbar{display:flex;align-items:center;justify-content:flex-end;margin:0;flex:0 0 auto}
+#albie2-root .albie2-auto{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:11.5px;line-height:1.2;font-weight:700;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;cursor:pointer;white-space:nowrap}
+#albie2-root .albie2-auto input{appearance:none;-webkit-appearance:none;display:inline-grid;place-content:center;width:16px;height:16px;min-width:16px;margin:0;padding:0;border:1.5px solid #FFFFFF;border-radius:4px;background:#FFFFFF;color:#06122A;flex:0 0 auto;cursor:pointer}
+#albie2-root .albie2-auto input:checked{background:#7DF9FF;border-color:#7DF9FF}
+#albie2-root .albie2-auto input:checked::after{content:"";display:block;width:5px;height:9px;margin-top:-2px;border:solid #06122A;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#albie2-root .albie2-chips{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:0 0 auto;margin:0;padding:1px}
+#albie2-root .albie2-chip{min-width:0;margin:0;border-radius:10px;border:1px solid rgba(125,249,255,.75);background:linear-gradient(135deg,#233d89,#512482);color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;font-weight:700;font-size:12px;line-height:1.2;padding:6px 5px;cursor:pointer;box-shadow:none;white-space:nowrap;text-align:center}
+#albie2-root .albie2-chip:hover{border-color:#FFE45C}
+#albie2-root .albie2-search{display:flex;gap:6px;flex:0 0 auto;margin:0;padding:1px}
+#albie2-root .albie2-search input{flex:1;width:100%;min-width:0;height:36px;margin:0;border-radius:11px;border:1px solid rgba(255,228,92,.75);background:#080e2a;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;padding:5px 10px;font-size:16px;line-height:1.2}
+#albie2-root .albie2-search input::placeholder,#albie2-root .albie2-foot textarea::placeholder{color:#D2DCFA;-webkit-text-fill-color:#D2DCFA;opacity:1}
+#albie2-root .albie2-search button{flex:0 0 auto;height:36px;margin:0;border-radius:11px;border:0;padding:0 13px;font-weight:800;font-size:13px;color:#06122A;background:linear-gradient(135deg,#7DF9FF,#5B8CFF);cursor:pointer}
+#albie2-root .albie2-scroll{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:5px 2px 5px;border-top:1px solid rgba(125,249,255,.16);scrollbar-width:thin;scrollbar-color:#5364a5 transparent}
+#albie2-root .albie2-results{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
+#albie2-root .albie2-results:empty{display:none}
+#albie2-root .albie2-result{width:100%;margin:0;padding:7px 10px;font-size:13px}
+#albie2-root .albie2-msgs{display:flex;flex-direction:column;gap:7px}
+#albie2-root .albie2-msg{max-width:92%;margin:0;padding:7px 11px;border-radius:14px;font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;word-wrap:break-word}
+#albie2-root .albie2-msg-row{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%}
+#albie2-root .albie2-speak{display:inline-block;box-sizing:border-box;margin:3px 0 0 6px;padding:2px 8px;font-size:11.5px;line-height:18px;vertical-align:middle;white-space:nowrap;min-height:24px}
+#albie2-root .albie2-foot{flex:0 0 auto;display:flex;gap:7px;align-items:flex-end;margin:0;padding:8px 10px;border-top:1px solid rgba(125,249,255,.25);background:#06091b}
+#albie2-root .albie2-foot textarea{flex:1;width:100%;min-width:0;height:40px;min-height:40px;resize:none;margin:0;border-radius:12px;border:1px solid rgba(125,249,255,.7);background:#080e2a;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;padding:8px 11px;font-family:inherit;font-size:16px;line-height:22px;max-height:84px;overflow-y:auto}
+#albie2-root .albie2-send{flex:0 0 auto;height:40px;margin:0;border:0;border-radius:12px;padding:0 15px;font-weight:900;font-size:14px;line-height:1;color:#1A0B2E}
+
+@media (max-width:640px),(max-height:500px) and (pointer:coarse){
+  #albie2-root{right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  #albie2-root .albie2-avatar-btn{width:66px;height:66px}
+  #albie2-root.albie2-is-open .albie2-avatar-btn{width:52px;height:52px}
+  #albie2-root .albie2-panel{
+    left:calc(12px + env(safe-area-inset-left,0px));
+    right:calc(12px + env(safe-area-inset-right,0px));
+    top:auto;
+    bottom:calc(78px + env(safe-area-inset-bottom,0px));
+    width:auto;
+    max-width:440px;
+    margin-left:auto;
+    height:63vh;
+    height:63dvh;
+    max-height:calc(100vh - 94px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px));
+    max-height:calc(100dvh - 94px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px));
+    border-radius:20px;
+  }
+  #albie2-root .albie2-head{padding:8px 10px;min-height:52px;gap:8px}
+  #albie2-root .albie2-head-avatar{width:34px;height:34px}
+  #albie2-root .albie2-body{padding:6px 9px 0;gap:5px}
+  #albie2-root .albie2-chips{gap:4px}
+  #albie2-root .albie2-chip{padding:5px 4px;font-size:12px}
+  #albie2-root .albie2-foot{padding:7px 9px}
+  #albie2-root .albie2-panel.albie2-keyboard{
+    bottom:var(--albie2-keyboard-bottom,8px);
+    height:calc(var(--albie2-keyboard-height,60vh) - env(safe-area-inset-top,0px));
+    max-height:calc(var(--albie2-keyboard-height,60vh) - env(safe-area-inset-top,0px));
+    animation:none;
+  }
+  #albie2-root .albie2-panel.albie2-keyboard .albie2-banner,
+  #albie2-root .albie2-panel.albie2-keyboard .albie2-chips{display:none}
+}
+
+@media (max-width:374px){
+  #albie2-root .albie2-head{padding-top:6px;padding-bottom:6px;min-height:48px}
+
+  #albie2-root .albie2-banner{gap:5px;padding-right:6px}
+  #albie2-root .albie2-scene-group{gap:5px}
+  #albie2-root .albie2-banner img{width:40px}
+  #albie2-root .albie2-next{padding:4px 7px;font-size:11px}
+  #albie2-root .albie2-auto{font-size:11px;gap:4px}
+}
+
+@media (max-height:500px) and (pointer:coarse){
+  #albie2-root .albie2-panel:not(.albie2-keyboard){
+    bottom:calc(8px + env(safe-area-inset-bottom,0px));
+    height:calc(100vh - 24px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px));
+    height:calc(100dvh - 24px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px));
+    max-height:calc(100dvh - 24px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px));
+  }
+  #albie2-root.albie2-is-open .albie2-launcher{visibility:hidden;pointer-events:none}
+  #albie2-root .albie2-chips{display:flex;flex-wrap:wrap;gap:4px}
+  #albie2-root .albie2-panel{max-width:600px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  #albie2-root .albie2-avatar-btn,#albie2-root .albie2-pill,#albie2-root .albie2-avatar-btn::before,#albie2-root .albie2-typing i,#albie2-root .albie2-panel.albie2-open{animation:none}
+  #albie2-root .albie2-banner img{transition:none}
+}
+
+#albie2-root .albie2-speak[data-state="loading"]{background:linear-gradient(135deg,#7DF9FF,#FFE45C);border-color:#7DF9FF;color:#1A0B2E;-webkit-text-fill-color:#1A0B2E}
+#albie2-root .albie2-speak[data-state="error"]{border-color:rgba(255,107,214,.85);background:rgba(255,107,214,.16);color:#FFD6F3;-webkit-text-fill-color:#FFD6F3}
+@media (prefers-reduced-motion:no-preference){
+  #albie2-root .albie2-speak[data-state="loading"]{animation:albie2-pulse 1.1s ease-in-out infinite}
+  @keyframes albie2-pulse{0%,100%{opacity:1}50%{opacity:.72}}
+}
+
+/* Mobile keyboard handling on touch screens up to 1024px wide (portrait tablets). Same query as MOBILE_KEYBOARD_QUERY in albie-widget.js. */
+@media (pointer:coarse) and (max-width:1024px){
+  #albie2-root .albie2-panel.albie2-keyboard{
+    bottom:var(--albie2-keyboard-bottom,8px);
+    height:calc(var(--albie2-keyboard-height,60vh) - env(safe-area-inset-top,0px));
+    max-height:calc(var(--albie2-keyboard-height,60vh) - env(safe-area-inset-top,0px));
+    animation:none;
+  }
+  #albie2-root .albie2-panel.albie2-keyboard .albie2-banner,
+  #albie2-root .albie2-panel.albie2-keyboard .albie2-chips{display:none}
+}

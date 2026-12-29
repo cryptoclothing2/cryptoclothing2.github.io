@@ -171,8 +171,8 @@ function footer() {
       <p>WhatsApp is a trademark of WhatsApp LLC. DALI is not affiliated with or endorsed by WhatsApp or Meta.</p>
     </div>
   </footer>
-  <link rel="stylesheet" href="/albie-2/albie-widget.css?v=1">
-  <script src="/albie-2/albie-widget.js?v=1" data-albie-site="website" defer></script>
+  <link rel="stylesheet" href="/albie-2/albie-widget.css?v=4">
+  <script src="/albie-2/albie-widget.js?v=4" data-albie-site="website" defer></script>
 </body>
 </html>
 `;
