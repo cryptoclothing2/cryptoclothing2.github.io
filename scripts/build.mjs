@@ -166,7 +166,8 @@ function footer() {
       <p>WhatsApp is a trademark of WhatsApp LLC. DALI is not affiliated with or endorsed by WhatsApp or Meta.</p>
     </div>
   </footer>
-  <script src="/assets/dali-help-chat.js" defer></script>
+  <link rel="stylesheet" href="/albie-2/albie-widget.css?v=1">
+  <script src="/albie-2/albie-widget.js?v=1" data-albie-site="website" defer></script>
 </body>
 </html>
 `;
@@ -777,7 +778,7 @@ ${urls.map((u) => `  <url><loc>${site.url}${u}</loc></url>`).join("\n")}
    DALI AI Systems Ltd, Trust and Secure removed, the roadmap exchange story, the footer
    line and the DALI wordmark). scripts/live-pages/ holds those published files, and the
    build writes them unchanged so it never reverts the live site. */
-/* The DALI Help Chat widget (assets/dali-help-chat.js, preview) is added to the page template below; scripts/live-pages/ copies carry the same tag. */
+/* The Ask Albie 2.0 widget (albie-2/albie-widget.js) is added to the page template below; scripts/live-pages/ copies carry the same tags. */
 for (const rel of Object.keys(outputs)) {
   const snap = join(root, "scripts/live-pages", rel);
   if (existsSync(snap)) outputs[rel] = readFileSync(snap, "utf8");
