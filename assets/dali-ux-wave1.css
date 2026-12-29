@@ -16,3 +16,17 @@ html:has(details.menu[open]) .dhc-root:not(.dhc-open) { visibility: hidden; }
 
 /* A visible keyboard focus ring on the DALI One prompt box */
 body.dk-app #dsa-try-input:focus-visible { outline: 3px solid #1F4BFF; outline-offset: 2px; border-radius: 10px; }
+
+
+/* DALI One AI Search: keep the neon ring visible on every edge, with no pale 1px border and no white inset top highlight over it (owner request, 26 Dec 2026). */
+body.dk-app .dsa-try, body.dk-app .dsa-try-unlock { border-color: transparent; }
+body.dk-app .dsa-try { box-shadow: 0 1px 2px rgba(11, 16, 32, 0.05), 0 18px 44px -22px rgba(31, 75, 255, 0.38), 0 10px 30px -24px rgba(255, 79, 163, 0.35), 0 0 22px -6px rgba(34, 229, 255, 0.45); }
+
+/* Outer frame around the DALI One AI Search card (.dsa-panel): its 1px border was a pale blue (rgba(31,75,255,.16)) on every side, and the thin ::before accent only tinted the middle of the top edge. Give the whole outer frame a neon gradient on all four edges (owner request, 26 Dec 2026). */
+body.dk-app .dsa-showcase .dsa-panel {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.70)) padding-box,
+    linear-gradient(115deg, #00c8ff 0%, #7c3aed 28%, #ff4fd8 52%, #14f195 76%, #00c8ff 100%) border-box;
+  box-shadow: 0 0 18px -6px rgba(34, 211, 238, 0.55), 0 30px 70px -36px rgba(31, 75, 255, 0.45), 0 20px 50px -40px rgba(255, 79, 163, 0.45);
+}

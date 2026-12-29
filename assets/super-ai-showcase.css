@@ -374,3 +374,18 @@
 .dsa-try-a a.dsa-try-image-download{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border-radius:999px;font-weight:800;font-size:.92rem;text-decoration:none;color:#fff;-webkit-text-stroke:.6px #000;paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.85);background:linear-gradient(100deg,#9945ff,#14f195 55%,#22e5ff);box-shadow:0 0 0 1px rgba(255,255,255,.35),0 0 22px -4px rgba(20,241,149,.9),0 0 34px -10px rgba(153,69,255,.95)}
 .dsa-try-a a.dsa-try-image-download:hover,.dsa-try-a a.dsa-try-image-download:focus-visible{filter:brightness(1.12);box-shadow:0 0 0 1px rgba(255,255,255,.6),0 0 28px -2px rgba(20,241,149,1),0 0 40px -8px rgba(153,69,255,1)}
 .dsa-try-a a.dsa-try-image-download:focus-visible{outline:3px solid #a5f3fc;outline-offset:2px}
+
+/* DALI One AI Search neon border on every edge (owner request, 26 Dec 2026).
+   The old border was a rotating square sized from the card WIDTH (180%). On phones the card is
+   about three times taller than it is wide, so the square never reached the top or bottom edge
+   and those edges stayed pale. The plasma now fills the whole card and the inner surface
+   (::before, inset 2px) covers the middle, so a neon ring shows on all four edges at every
+   animation frame. The colours travel by animating the conic-gradient angle, not by rotating. */
+@property --dsa-neon-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+.dsa-try>.dsa-try-plasma,.dsa-try-unlock>.dsa-try-plasma,
+.dsa-showcase .dsa-try>.dsa-try-plasma,.dsa-showcase .dsa-try-unlock>.dsa-try-plasma{position:absolute;inset:0;left:0;top:0;width:auto;height:auto;aspect-ratio:auto;margin:0;transform:none;border-radius:inherit;background:conic-gradient(from var(--dsa-neon-angle),#22e5ff,#a855f7,#f0abfc,#14f195,#39ff14,#22e5ff);opacity:1;animation:none}
+@media (prefers-reduced-motion:no-preference){
+  .dsa-try>.dsa-try-plasma,.dsa-try-unlock>.dsa-try-plasma,
+  .dsa-showcase .dsa-try>.dsa-try-plasma,.dsa-showcase .dsa-try-unlock>.dsa-try-plasma{animation:dsa-neon-angle 9s linear infinite}
+}
+@keyframes dsa-neon-angle{to{--dsa-neon-angle:360deg}}

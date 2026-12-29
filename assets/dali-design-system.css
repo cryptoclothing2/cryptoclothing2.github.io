@@ -360,9 +360,9 @@
 @media (prefers-reduced-motion:reduce){.book-cal-grid .slot.on::before,.book-cal-grid .slot.on::after{animation:none}.book-cal-grid .slot.on::before{opacity:.7}.book-cal-grid .slot.on::after{opacity:0}}
 .book-cal.fx-off .slot.on::before,.book-cal.fx-off .slot.on::after{animation-play-state:paused}
 
-
-/* Neon green FREE label in the top ecosystem bar (owner request, 26 Dec 2026) */
-.eco-bar a.eco-chat{display:inline-flex;align-items:center;gap:0;white-space:nowrap;color:#e8eeff}
+/* DALI CHAT in the top ecosystem bar, with a small neon green FREE sign at the top-right corner where the word CHAT ends (approved 951e1c1, ported 29 Dec 2026). */
+.eco-bar a.eco-chat{position:relative;display:inline-flex;align-items:center;white-space:nowrap;color:#7df9ff;margin-right:.55rem;padding-right:.5rem;text-shadow:0 0 10px rgba(125,249,255,.45)}
 .eco-bar a.eco-chat>.dali-mark{margin-right:.2917em}
-.eco-bar .eco-free{display:inline-block;flex:none;margin-left:4px;padding:1px 5px;border:1px solid rgba(57,255,20,.78);border-radius:4px;background:rgba(57,255,20,.14);color:#39ff14;font-size:.68em;font-weight:800;line-height:1.15;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;box-shadow:0 0 8px rgba(57,255,20,.35),inset 0 0 4px rgba(57,255,20,.18);text-shadow:0 0 5px rgba(57,255,20,.85);transform:rotate(-2deg)}
-.eco-bar a.eco-chat:hover .eco-free,.eco-bar a.eco-chat:focus-visible .eco-free{color:#7dff5a;text-shadow:0 0 8px rgba(57,255,20,1),0 0 18px rgba(34,255,136,.9)}
+.eco-bar a.eco-chat:hover,.eco-bar a.eco-chat:focus-visible{color:#c8feff}
+.eco-bar .eco-free{position:absolute;top:-.32rem;right:-.5rem;font-size:.5rem;line-height:1;font-weight:900;letter-spacing:.07em;color:#39ff14;text-shadow:0 0 4px rgba(57,255,20,.95),0 0 9px rgba(57,255,20,.6);pointer-events:none;white-space:nowrap}
+@media (max-width:480px){.eco-bar a.eco-chat{margin-right:.6rem;padding-right:.4rem}.eco-bar .eco-free{top:-.28rem;right:-.46rem;font-size:.47rem}}
