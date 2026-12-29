@@ -785,3 +785,14 @@ body.dk-app .ne-flag-two span.dali-mark, body.dk-app .ne-dark-two span.dali-mark
   .ne-hero .ne-hero-actions .ne-btn { min-width: 0; padding-inline: 8px; font-size: 0.84rem; }
 }
 .ne-visual.ne-gen-visual { height: auto; aspect-ratio: 4 / 3; }
+
+/* Eternal flow canvases */
+.ne-flow-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; opacity: 0; z-index: 1; }
+.ne-stage-art .ne-flow-canvas { inset: -4%; width: 108%; height: 108%; }
+.ne-art.is-flowing .ne-flow-canvas, .ne-stage-art.is-flowing .ne-flow-canvas { opacity: 1; }
+.ne-art.is-flowing .ne-art-video { opacity: 0; }
+.ne-stage-art.is-flowing .ne-stage-art-img { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .ne-flow-canvas { display: none !important; }
+  .ne-stage-art.is-flowing .ne-stage-art-img { opacity: 1; }
+}

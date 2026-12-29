@@ -16,8 +16,8 @@ const SITE = "https://www.dali-ai.co.uk";
 const SYMBOL = "/assets/dali-symbol.svg?v=2026-12-06";
 const OG = "/assets/og/dali-next-era-20261229.jpg";
 const OG_ALT = "DALI AI Systems. Premium AI. Your way. The official DALI D surrounded by streams of coloured light.";
-const CSS_TAG = '<link rel="stylesheet" href="/assets/next-era.css?v=4">';
-const JS_TAG = '<script src="/assets/next-era.js?v=4" defer></script>';
+const CSS_TAG = '<link rel="stylesheet" href="/assets/next-era.css?v=5">';
+const JS_TAG = '<script src="/assets/next-era.js?v=5" defer></script>';
 const SOURCE = "/workspace/dali-next-era/backup/base-source";
 
 const esc = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

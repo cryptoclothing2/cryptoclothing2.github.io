@@ -548,10 +548,324 @@
     Array.prototype.forEach.call(document.querySelectorAll("[data-living]"), drawLeaders);
   }
 
+
+  /* Eternal flow: one shared WebGL renderer, hand-made flow maps, 29 Dec 2026. */
+  var flowScenes = [];
+  var flowGL = null;
+  var flowCanvas = null;
+  var flowProg = null;
+  var flowOK = false;
+  var flowLost = false;
+  var flowRaf = 0;
+  var flowRunning = false;
+  var flowT0 = 0;
+
+  function flowFallback(host) {
+    host.classList.remove("is-flowing");
+    var c = host.querySelector("canvas.ne-flow-canvas");
+    if (c) c.style.opacity = "0";
+    if (host.getAttribute("data-living") === "hero") host.classList.remove("is-living");
+    else setupVideo(host);
+  }
+
+  function initFlowGL() {
+    if (flowGL || flowLost) return flowOK;
+    flowCanvas = document.createElement("canvas");
+    flowGL = flowCanvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, preserveDrawingBuffer: true, antialias: false });
+    if (!flowGL) return false;
+    var vs = "attribute vec2 p;varying vec2 v;void main(){v=p*0.5+0.5;gl_Position=vec4(p,0.0,1.0);}";
+    var fs = [
+      "precision mediump float;",
+      "varying vec2 v;",
+      "uniform sampler2D uArt;",
+      "uniform sampler2D uFlow;",
+      "uniform vec4 uMap;",
+      "uniform float uPhase;",
+      "uniform float uTime;",
+      "uniform float uStrength;",
+      "uniform float uWave;",
+      "uniform float uGlow;",
+      "uniform vec3 uRip0;",
+      "uniform vec3 uRip1;",
+      "uniform vec3 uRip2;",
+      "uniform float uAspect;",
+      "vec2 ripple(vec3 rip, vec2 uv, float mask){",
+      "  if (rip.z < 0.0) return vec2(0.0);",
+      "  vec2 d = (uv - rip.xy) * vec2(uAspect, 1.0);",
+      "  float dist = length(d);",
+      "  float front = rip.z * 0.38;",
+      "  float ring = sin((dist - front) * 42.0) * exp(-rip.z * 1.15) * exp(-abs(dist - front) * 6.5);",
+      "  vec2 n = dist > 0.0008 ? d / dist : vec2(0.0);",
+      "  return n * ring * 0.034 * (0.45 + 0.55 * mask);",
+      "}",
+      "void main(){",
+      "  vec2 cuv = vec2(v.x, 1.0 - v.y);",
+      "  vec2 uv = (cuv - uMap.xy) / uMap.zw;",
+      "  vec4 fm = texture2D(uFlow, clamp(uv, 0.0, 1.0));",
+      "  vec2 dir = fm.rg * 2.0 - 1.0;",
+      "  float mask = fm.b;",
+      "  float dl = length(dir);",
+      "  dir = dl > 0.05 ? dir / dl : vec2(0.0);",
+      "  vec2 perp = vec2(-dir.y, dir.x);",
+      "  float p0 = uPhase;",
+      "  float p1 = fract(uPhase + 0.5);",
+      "  float blend = abs(p0 * 2.0 - 1.0);",
+      "  float wave = sin(dot(uv, perp) * 28.0 + dot(uv, dir) * 10.0 - uTime * 2.6);",
+      "  wave += 0.45 * sin(dot(uv, dir) * 22.0 - uTime * 1.7);",
+      "  vec2 und = perp * wave * uWave * mask;",
+      "  vec2 rip = ripple(uRip0, uv, mask) + ripple(uRip1, uv, mask) + ripple(uRip2, uv, mask);",
+      "  vec2 a = uv - dir * p0 * uStrength * mask + und + rip;",
+      "  vec2 b = uv - dir * p1 * uStrength * mask + und + rip;",
+      "  vec4 ca = texture2D(uArt, clamp(a, 0.0, 1.0));",
+      "  vec4 cb = texture2D(uArt, clamp(b, 0.0, 1.0));",
+      "  vec4 col = mix(ca, cb, blend);",
+      "  float pulse = 0.5 + 0.5 * sin(dot(uv, dir) * 36.0 - uTime * 3.1);",
+      "  col.rgb += col.rgb * (pulse - 0.35) * uGlow * mask;",
+      "  gl_FragColor = col;",
+      "}"
+    ].join("\n");
+    function shader(type, src) {
+      var s = flowGL.createShader(type);
+      flowGL.shaderSource(s, src);
+      flowGL.compileShader(s);
+      if (!flowGL.getShaderParameter(s, flowGL.COMPILE_STATUS)) return null;
+      return s;
+    }
+    var vsh = shader(flowGL.VERTEX_SHADER, vs);
+    var fsh = shader(flowGL.FRAGMENT_SHADER, fs);
+    if (!vsh || !fsh) return false;
+    flowProg = flowGL.createProgram();
+    flowGL.attachShader(flowProg, vsh);
+    flowGL.attachShader(flowProg, fsh);
+    flowGL.linkProgram(flowProg);
+    if (!flowGL.getProgramParameter(flowProg, flowGL.LINK_STATUS)) return false;
+    flowGL.useProgram(flowProg);
+    var buf = flowGL.createBuffer();
+    flowGL.bindBuffer(flowGL.ARRAY_BUFFER, buf);
+    flowGL.bufferData(flowGL.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), flowGL.STATIC_DRAW);
+    var loc = flowGL.getAttribLocation(flowProg, "p");
+    flowGL.enableVertexAttribArray(loc);
+    flowGL.vertexAttribPointer(loc, 2, flowGL.FLOAT, false, 0, 0);
+    flowCanvas.addEventListener("webglcontextlost", function (e) {
+      e.preventDefault();
+      flowLost = true;
+      flowOK = false;
+      flowRunning = false;
+      flowScenes.forEach(function (s) { flowFallback(s.host); });
+    });
+    flowOK = true;
+    return true;
+  }
+
+  function makeTex(img, premul) {
+    var gl = flowGL;
+    var tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!premul);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    return tex;
+  }
+
+  function coverParams(scene) {
+    var canvas = scene.out;
+    var cw = canvas.clientWidth || 1;
+    var ch = canvas.clientHeight || 1;
+    var img = scene.img;
+    var iw = img.naturalWidth || 4;
+    var ih = img.naturalHeight || 3;
+    if (scene.hero) return { x: 0, y: 0, w: 1, h: 1, aspect: iw / ih };
+    var scale = Math.max(cw / iw, ch / ih);
+    var dw = iw * scale, dh = ih * scale;
+    return { x: (cw - dw) / 2 / cw, y: (ch - dh) / 2 / ch, w: dw / cw, h: dh / ch, aspect: iw / ih };
+  }
+
+  function drawScene(scene, now) {
+    var gl = flowGL;
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    var w = Math.max(1, Math.round(scene.out.clientWidth * dpr));
+    var h = Math.max(1, Math.round(scene.out.clientHeight * dpr));
+    if (flowCanvas.width !== w || flowCanvas.height !== h) {
+      flowCanvas.width = w;
+      flowCanvas.height = h;
+    }
+    if (scene.out.width !== w || scene.out.height !== h) {
+      scene.out.width = w;
+      scene.out.height = h;
+    }
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    var map = coverParams(scene);
+    var t = (now - flowT0) / 1000;
+    var phase = (t / scene.period) % 1;
+    gl.uniform4f(scene.uMap, map.x, map.y, map.w, map.h);
+    gl.uniform1f(scene.uPhase, phase);
+    gl.uniform1f(scene.uTime, t % 240);
+    gl.uniform1f(scene.uStrength, scene.strength);
+    gl.uniform1f(scene.uWave, scene.wave);
+    gl.uniform1f(scene.uGlow, scene.glow);
+    gl.uniform1f(scene.uAspect, map.aspect);
+    for (var i = 0; i < 3; i++) {
+      var rip = scene.rips[i];
+      var age = rip.t0 ? (now - rip.t0) / 1000 : -1;
+      if (age > 2.4) age = -1;
+      gl.uniform3f(scene.uRip[i], rip.x, rip.y, age);
+    }
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, scene.artTex);
+    gl.uniform1i(scene.uArt, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, scene.flowTex);
+    gl.uniform1i(scene.uFlow, 1);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    var ctx = scene.ctx;
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(flowCanvas, 0, 0);
+  }
+
+  function flowFrame(now) {
+    if (!flowRunning || !flowOK) return;
+    var any = false;
+    flowScenes.forEach(function (scene) {
+      if (!scene.visible || !scene.ready || document.hidden || reduced()) return;
+      any = true;
+      drawScene(scene, now);
+    });
+    if (any) flowRaf = requestAnimationFrame(flowFrame);
+    else flowRunning = false;
+  }
+
+  function flowStart() {
+    if (flowRunning || !flowOK || reduced() || document.hidden) return;
+    if (!flowT0) flowT0 = performance.now();
+    flowRunning = true;
+    flowRaf = requestAnimationFrame(flowFrame);
+  }
+
+  function addRipple(scene, x, y, now) {
+    var slot = scene.rips[scene.ripI % 3];
+    slot.x = x; slot.y = y; slot.t0 = now || performance.now();
+    scene.ripI++;
+  }
+
+  function pointerToImage(scene, e) {
+    var r = scene.out.getBoundingClientRect();
+    var cx = (e.clientX - r.left) / (r.width || 1);
+    var cy = (e.clientY - r.top) / (r.height || 1);
+    var map = coverParams(scene);
+    return { x: (cx - map.x) / map.w, y: (cy - map.y) / map.h };
+  }
+
+  function setupFlow(host) {
+    var sceneId = host.getAttribute("data-living") || "hero";
+    var img = host.querySelector(sceneId === "hero" ? ".ne-stage-art-img" : ".ne-art-img");
+    if (!img) { flowFallback(host); return; }
+    if (reduced()) return;
+    if (!initFlowGL()) { flowFallback(host); return; }
+
+    var out = document.createElement("canvas");
+    out.className = "ne-flow-canvas";
+    out.setAttribute("aria-hidden", "true");
+    var video = host.querySelector("video.ne-art-video");
+    if (video) host.insertBefore(out, video.nextSibling);
+    else host.insertBefore(out, img.nextSibling);
+    var ctx = out.getContext("2d");
+    if (!ctx) { flowFallback(host); return; }
+
+    var tune = {
+      hero: { strength: 0.062, wave: 0.016, glow: 0.16, period: 2.6 },
+      one: { strength: 0.055, wave: 0.018, glow: 0.12, period: 2.4 },
+      two: { strength: 0.07, wave: 0.014, glow: 0.28, period: 2.2 },
+      three: { strength: 0.06, wave: 0.016, glow: 0.22, period: 2.5 }
+    }[sceneId] || { strength: 0.055, wave: 0.016, glow: 0.16, period: 2.4 };
+
+    var gl = flowGL;
+    var scene = {
+      host: host, out: out, ctx: ctx, img: img, hero: sceneId === "hero",
+      strength: tune.strength, wave: tune.wave, glow: tune.glow, period: tune.period,
+      ready: false, visible: false, ripI: 0,
+      rips: [{ x: 0.5, y: 0.5, t0: 0 }, { x: 0.5, y: 0.5, t0: 0 }, { x: 0.5, y: 0.5, t0: 0 }],
+      uMap: gl.getUniformLocation(flowProg, "uMap"),
+      uPhase: gl.getUniformLocation(flowProg, "uPhase"),
+      uTime: gl.getUniformLocation(flowProg, "uTime"),
+      uStrength: gl.getUniformLocation(flowProg, "uStrength"),
+      uWave: gl.getUniformLocation(flowProg, "uWave"),
+      uGlow: gl.getUniformLocation(flowProg, "uGlow"),
+      uAspect: gl.getUniformLocation(flowProg, "uAspect"),
+      uArt: gl.getUniformLocation(flowProg, "uArt"),
+      uFlow: gl.getUniformLocation(flowProg, "uFlow"),
+      uRip: [0,1,2].map(function (i) { return gl.getUniformLocation(flowProg, "uRip" + i); })
+    };
+    flowScenes.push(scene);
+
+    var flowImg = new Image();
+    var artReady = false, mapReady = false;
+    function maybeReady() {
+      if (!artReady || !mapReady || flowLost) return;
+      scene.artTex = makeTex(img, true);
+      scene.flowTex = makeTex(flowImg, false);
+      scene.ready = true;
+      host.classList.add("is-flowing");
+      if (scene.hero) host.classList.add("is-living");
+      if (video) { video.pause(); }
+      if (scene.visible) flowStart();
+    }
+    function artLoaded() { artReady = true; maybeReady(); }
+    if (img.complete && img.naturalWidth) artLoaded();
+    else img.addEventListener("load", artLoaded);
+    flowImg.onload = function () { mapReady = true; maybeReady(); };
+    flowImg.onerror = function () { flowFallback(host); };
+    flowImg.src = "/assets/art/flow/" + sceneId + "-flow.png";
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        scene.visible = entries[0].isIntersecting;
+        if (scene.visible && !document.hidden) flowStart();
+      }, { rootMargin: "140px" }).observe(host);
+    } else {
+      scene.visible = true;
+      flowStart();
+    }
+
+    var lastMove = 0;
+    host.addEventListener("pointerdown", function (e) {
+      if (e.target.closest && e.target.closest(".ne-lab")) return;
+      if (!scene.ready || reduced()) return;
+      var p = pointerToImage(scene, e);
+      addRipple(scene, p.x, p.y);
+      host.classList.add("is-touched");
+      window.setTimeout(function () { host.classList.remove("is-touched"); }, 700);
+    });
+    host.addEventListener("pointermove", function (e) {
+      if (!scene.ready || reduced()) return;
+      var now = performance.now();
+      if (now - lastMove < 90) return;
+      lastMove = now;
+      var p = pointerToImage(scene, e);
+      addRipple(scene, p.x, p.y, now);
+    });
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) flowStart();
+  });
+  if (reduce && reduce.addEventListener) reduce.addEventListener("change", function () {
+    if (reduced()) {
+      flowRunning = false;
+      flowScenes.forEach(function (s) {
+        s.host.classList.remove("is-flowing");
+        if (s.hero) s.host.classList.remove("is-living");
+      });
+    } else flowStart();
+  });
+
   Array.prototype.forEach.call(document.querySelectorAll("[data-living]"), function (host) {
     bindLabels(host);
-    if (host.getAttribute("data-living") === "hero") setupHero(host);
-    else setupVideo(host);
+    setupFlow(host);
     var media = host.querySelector("img");
     if (media && !media.complete) media.addEventListener("load", function () { drawLeaders(host); });
   });
