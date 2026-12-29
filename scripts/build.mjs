@@ -86,6 +86,7 @@ function head({ title, description, path, jsonld = [], extraScripts = "" }) {
   <script src="/assets/dali-infinity-fx.js?v=1" defer></script>
   <script src="/assets/site.js" defer></script>${extraScripts ? "\n  "+extraScripts : ""}
   ${ld}
+<link rel="stylesheet" href="/assets/products-community-20261229.css?v=1">
 </head>`;
 }
 
@@ -117,7 +118,11 @@ function header(current) {
 }
 
 function footer() {
-  const live = products.map((p) => `<li><a href="${productUrl(p)}">${esc(p.name)}</a> ${statusChip(p.status)}</li>`).join("");
+  const live = products.map((p) => {
+    if (p.slug === "dali-digital") return '<li class="footer-product-described"><a href="https://two.dali-ai.co.uk" rel="noopener"><span class="footer-product-title"><span class="dali-mark">DALI</span> Two</span><span class="footer-product-note">Six AI engines in one</span></a> <span class="chip chip-in-development badge-dev badge-dev-neon"><svg class="dev-spanner" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>In Development</span></li>';
+    if (p.slug === "dali-enterprise") return '<li class="footer-product-described"><a href="https://three.dali-ai.co.uk" rel="noopener"><span class="footer-product-title"><span class="dali-mark">DALI</span> Three</span><span class="footer-product-note">Our best video and image AI</span></a> <span class="chip chip-in-development badge-dev badge-dev-neon"><svg class="dev-spanner" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>In Development</span></li>';
+    return `<li><a href="${productUrl(p)}">${esc(p.name)}</a> ${statusChip(p.status)}</li>`;
+  }).join("");
   const year = 2026;
   return `
   <footer class="site-footer">

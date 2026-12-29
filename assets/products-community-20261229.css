@@ -1,0 +1,152 @@
+
+/* Footer products: descriptions for DALI Two and DALI Three */
+body.dk-app .site-footer .footer-products li.footer-product-described,
+.site-footer .footer-products li.footer-product-described {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+body.dk-app .site-footer .footer-products li.footer-product-described > a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 2px;
+}
+.site-footer .footer-products .footer-product-title { white-space: nowrap; }
+.site-footer .footer-products .footer-product-note {
+  display: block;
+  font-size: .82rem;
+  line-height: 1.35;
+  font-weight: 400;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+}
+
+/* Community feature cards */
+body.dk-app main .ah-community-card {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--cc-edge) !important;
+  color: #120e29 !important;
+  background:
+    radial-gradient(90% 130% at 100% 0%, var(--cc-light), transparent 62%),
+    radial-gradient(80% 120% at 0% 100%, var(--cc-deep), transparent 75%),
+    linear-gradient(120deg, var(--cc-a), var(--cc-b)) !important;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.35) inset,
+    0 0 22px var(--cc-glow),
+    0 14px 36px -12px var(--cc-glow) !important;
+}
+body.dk-app main .ah-community-card::before,
+body.dk-app main .ah-community-card::after {
+  background: none !important;
+  box-shadow: none !important;
+}
+body.dk-app main .ah-community-card.ah-cc-1 {
+  --cc-a: #65dfff; --cc-b: #8caeff; --cc-light: rgba(151,255,240,.95);
+  --cc-deep: rgba(91,151,255,.75); --cc-edge: #00a8e8; --cc-glow: rgba(0,174,255,.42);
+  --cc-icon: #073d78;
+}
+body.dk-app main .ah-community-card.ah-cc-2 {
+  --cc-a: #c5a0ff; --cc-b: #f6a6df; --cc-light: rgba(255,190,239,.95);
+  --cc-deep: rgba(161,112,255,.75); --cc-edge: #9454f5; --cc-glow: rgba(153,69,255,.42);
+  --cc-icon: #47158c;
+}
+body.dk-app main .ah-community-card.ah-cc-3 {
+  --cc-a: #7cebc0; --cc-b: #d6ef82; --cc-light: rgba(190,255,218,.95);
+  --cc-deep: rgba(39,207,190,.75); --cc-edge: #08aa88; --cc-glow: rgba(0,190,145,.4);
+  --cc-icon: #064e45;
+}
+body.dk-app main .ah-community-card.ah-cc-4 {
+  --cc-a: #ffc078; --cc-b: #ffa6c7; --cc-light: rgba(255,230,153,.95);
+  --cc-deep: rgba(255,145,190,.75); --cc-edge: #ef719d; --cc-glow: rgba(255,100,160,.36);
+  --cc-icon: #84204e;
+}
+body.dk-app main .ah-community-card :is(h2,h3,p,.dds-eyebrow),
+body.dk-app main .ah-community-card p * {
+  color: #120e29 !important;
+  -webkit-text-fill-color: #120e29;
+  text-shadow: none !important;
+}
+body.dk-app main .ah-community-card :is(h2,h3,p) span.dali-mark {
+  background: none !important;
+  color: var(--cc-icon) !important;
+  -webkit-text-fill-color: var(--cc-icon) !important;
+}
+body.dk-app main .ah-community-card .w3-ico {
+  background: rgba(255,255,255,.65);
+  color: var(--cc-icon) !important;
+  box-shadow: 0 0 14px rgba(255,255,255,.55);
+}
+body.dk-app main .ah-community-card .w3-ico svg { color: var(--cc-icon) !important; }
+body.dk-app main .ah-community-card .w3-cta-glow { display: none; }
+body.dk-app main .ah-community-card p a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+/* Community connectors */
+body.dk-app .ah-vis .ch-stage .ch-prism-ring {
+  left: 50%; top: 54%; width: 112px; height: 112px; margin: -56px 0 0 -56px;
+}
+body.dk-app .ah-vis .ch-stage .ch-prism-ring-2 {
+  width: 126px; height: 126px; margin: -63px 0 0 -63px;
+}
+body.dk-app .ah-vis .ch-stage .ch-core {
+  left: 50%; top: 54%; width: 96px; height: 96px; margin: -48px 0 0 -48px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1px; animation: none; z-index: 2;
+}
+body.dk-app .ah-vis .ch-stage .ch-core img {
+  width: 76px; height: 52px; object-fit: contain; display: block;
+  filter: drop-shadow(0 2px 5px rgba(63,107,255,.25));
+}
+body.dk-app .ah-vis .ch-stage .ch-core .ch-core-name {
+  position: static; transform: none; background: none; padding: 0;
+  font-size: .6rem; line-height: 1.2; color: #17245d;
+}
+body.dk-app .ah-vis .ch-stage .ch-node {
+  animation: none;
+  max-width: 47%;
+  box-sizing: border-box;
+  white-space: nowrap;
+  font-size: .68rem;
+  padding: 6px 9px;
+  background: rgba(255,255,255,.96);
+  color: #12182b;
+  box-shadow: 0 0 12px var(--ch-glow,rgba(31,75,255,.2)), inset 0 0 0 1px var(--ch-color,#1f4bff);
+  z-index: 3;
+}
+body.dk-app .ah-vis .ch-stage .ch-node i { background: var(--ch-color); box-shadow: 0 0 7px var(--ch-color); }
+body.dk-app .ah-vis .ch-stage .ch-n1 { left: 3%; right: auto; top: 32%; bottom: auto; transform: translateY(-50%); --ch-color:#3155f5; --ch-glow:rgba(49,85,245,.3); }
+body.dk-app .ah-vis .ch-stage .ch-n2 { right: 3%; left: auto; top: 32%; bottom: auto; transform: translateY(-50%); --ch-color:#008fa8; --ch-glow:rgba(0,190,215,.3); }
+body.dk-app .ah-vis .ch-stage .ch-n3 { left: 3%; right: auto; top: 76%; bottom: auto; transform: translateY(-50%); --ch-color:#8b3dff; --ch-glow:rgba(139,61,255,.3); }
+body.dk-app .ah-vis .ch-stage .ch-n4 { right: 3%; left: auto; top: 76%; bottom: auto; transform: translateY(-50%); --ch-color:#db2777; --ch-glow:rgba(219,39,119,.3); }
+body.dk-app .ah-vis .ch-stage .ch-n5 { left: 50%; right: auto; top: 15%; bottom: auto; transform: translateX(-50%); --ch-color:#b45309; --ch-glow:rgba(245,166,35,.3); }
+body.dk-app .ah-vis .ch-stage .ch-n6 { left: 50%; right: auto; top: auto; bottom: 4%; transform: translateX(-50%); --ch-color:#059669; --ch-glow:rgba(5,150,105,.3); }
+
+body.dk-app .ah-vis .ch-stage .ch-paths { z-index: 1; overflow: visible; }
+body.dk-app .ah-vis .ch-stage .ch-curve {
+  fill: none; stroke-width: 2.2; stroke-linecap: round;
+  stroke-dasharray: none; animation: none;
+}
+.ch-halo { fill: none; stroke-width: 7; stroke-linecap: round; opacity: .17; }
+.ch-joint { stroke: #fff; stroke-width: 1.5; }
+.ch-spark { fill: #fff; stroke-width: 2; }
+body.dk-app .ah-vis .ch-stage .ch-packet { display: none; }
+
+@media (max-width: 600px) {
+  body.dk-app .ah-vis:has(> .ch-stage) { aspect-ratio: 1 / 1.08; }
+}
+@media (max-width: 350px) {
+  body.dk-app .ah-vis .ch-stage .ch-node { font-size: .58rem; padding: 5px 6px; gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ch-traveller { display: none; }
+}
