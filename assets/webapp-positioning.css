@@ -140,3 +140,17 @@
   .rx-see li { padding: 11px 14px; }
   .rx-see-v { max-width: none; justify-self: end; white-space: nowrap; font-size: .76rem; }
 }
+
+/* Keep the mobile illustration labels readable on its dark and coloured surfaces. */
+html body.dk-app .na-visual .na-tile {
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
+}
+html body.dk-app .na-visual .na-idbar,
+html body.dk-app .na-visual .na-chip {
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
+}
+html body.dk-app .na-visual .na-tile.na-t2 { background: linear-gradient(150deg, #0e7490, #1d4ed8); }
+html body.dk-app .na-visual .na-tile.na-t3 { background: linear-gradient(150deg, #047857, #0e7490); }
+html body.dk-app .na-visual .na-tile.na-t4 { background: linear-gradient(150deg, #be185d, #7c3aed); }
