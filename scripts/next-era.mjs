@@ -177,6 +177,7 @@ const ART_D = {
   three: ["84%", "80%"]
 };
 function visual(g) {
+  if (g.id === "one") return "<div class=\"ne-visual ne-visual-one ne-art ne-prism-art\" data-living=\"one-prism\" role=\"img\" aria-label=\"Three streams of cobalt, magenta and gold light flowing into a radiant crystal core holding the official DALI D emblem\">\n  <img class=\"ne-art-img\" src=\"/assets/art/one-prism-1100.webp\" srcset=\"/assets/art/one-prism-640.webp 640w, /assets/art/one-prism-1100.webp 1100w\" sizes=\"(max-width: 899px) 92vw, 600px\" width=\"1100\" height=\"825\" alt=\"\" loading=\"lazy\" decoding=\"async\">\n  <span class=\"ne-art-d ne-art-d-prism\" aria-hidden=\"true\"><img src=\"/assets/dali-symbol.svg?v=2026-12-06\" width=\"64\" height=\"43\" alt=\"\" loading=\"lazy\" decoding=\"async\"></span>\n</div>";
   const pos = ART_D[g.id] || ["50%", "50%"];
   return '<div class="ne-visual ne-visual-' + g.id + ' ne-art" data-living="' + g.id + '">' +
     '<img class="ne-art-img" src="/assets/art/' + g.id + '-1100.webp" srcset="/assets/art/' + g.id + '-640.webp 640w, /assets/art/' + g.id + '-1100.webp 1100w" sizes="(max-width: 899px) 92vw, 600px" width="1100" height="825" alt="" loading="lazy" decoding="async">' +
@@ -197,7 +198,7 @@ function flagCard(g, i) {
     '<p class="ne-role">' + esc(g.role) + "</p>" +
     '<p class="ne-flag-sum">' + esc(copy) + "</p>" +
     '<ul class="ne-engines" aria-label="AI engines">' + g.engines.map((e) => "<li>" + esc(e) + "</li>").join("") + "</ul>" +
-    '<div class="ne-flag-actions"><a class="ne-btn ' + btn + '" href="' + g.app + '" rel="noopener"><span>' + esc(g.ctaLabel) + "</span>" + ARROW + '</a><a class="ne-link" href="' + g.page + '">About ' + D(g.number) + ARROW + "</a></div>" +
+    '<div class="ne-flag-actions">' + (g.app ? ["<a class=\"ne-btn ", btn, "\" href=\"", g.app, "\" rel=\"noopener\"><span>", esc(g.ctaLabel), "</span>", ARROW, "</a>"].join('') : '') + '<a class="ne-link" href="' + g.page + '">About ' + D(g.number) + ARROW + "</a></div>" +
     "</div>" +
     '<div class="ne-show-art">' + visual(g) + "</div>" +
     "</article>";
@@ -301,15 +302,7 @@ function homepage(oldHome) {
     "    </section>\n\n" +
     "    " + plansSection(oldHome, D("One") + " plans and top-up packs") + "\n\n" +
     '    <div id="try-dali-one" class="ne-try">\n' + trial + "    </div>\n\n" +
-    '    <section class="ne-section" id="business-tools" aria-labelledby="ne-biz-h">\n' +
-    '      <span class="ne-anchor" id="ecosystem"></span><span class="ne-anchor" id="native-apps"></span>\n' +
-    '      <div class="wrap">\n' +
-    '        <div class="ne-biz">\n' +
-    '          <div><p class="ne-eyebrow">' + D("Business Tools") + '</p><h2 class="ne-h2" id="ne-biz-h">Practical apps, powered by ' + D("AI Systems") + '</h2><p class="ne-lead">AI-assisted applications for payments, bookings, invoices and market intelligence, built around our wider AI ecosystem.</p><div class="ne-hero-actions ne-biz-actions"><a class="ne-btn ne-btn-ghost" href="/business-tools/"><span>Explore Business Tools</span>' + ARROW + "</a></div></div>\n" +
-    '          <ul class="ne-biz-list">' + bizLis + "</ul>\n" +
-    "        </div>\n" +
-    "      </div>\n" +
-    "    </section>\n\n" +
+    "    <section class=\"ne-section\" id=\"business-tools\" aria-labelledby=\"ne-biz-h\">\n      <span class=\"ne-anchor\" id=\"ecosystem\"></span><span class=\"ne-anchor\" id=\"native-apps\"></span>\n      <div class=\"wrap\">\n        <div class=\"ne-suite-strip\">\n          <div class=\"ne-suite-copy\"><h2 id=\"ne-biz-h\"><span class=\"dali-mark\">DALI</span> Business Suite</h2><p>Find extra services for your business in one place.</p></div>\n          <a class=\"ne-link\" href=\"/business-tools/\">Explore Business Suite<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M5 12h13M13 6l6 6-6 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n        </div>\n      </div>\n    </section>\n" +
     '    <section class="ne-section" id="community" aria-labelledby="ne-comm-h">\n' +
     '      <div class="wrap">\n' +
     '        <div class="ne-community">\n' +
@@ -373,8 +366,8 @@ function generationPage(g) {
     '        <p class="ne-status-row">' + statusPill(g) + "</p>\n" +
     '        <h1 class="ne-h1" id="gen-h">' + D(g.number) + '. <span class="ne-h1-accent">' + esc(g.role) + "</span></h1>\n" +
     '        <p class="ne-hero-lead">' + esc(g.summary) + "</p>\n" +
-    '        <div class="ne-hero-actions"><a class="ne-btn ' + btn + '" href="' + g.app + '" rel="noopener"><span>' + esc(g.ctaLabel) + "</span>" + ARROW + '</a><a class="ne-btn ne-btn-ghost" href="/#compare"><span>Compare the generations</span></a></div>\n' +
-    (g.status !== "live" ? '        <p class="ne-origin">You can look around the preview.</p>\n' : '        <p class="ne-origin">Try ' + esc(g.name) + " free, with no sign in needed.</p>\n");
+    '        <div class="ne-hero-actions">' + (g.app ? ["<a class=\"ne-btn ", btn, "\" href=\"", g.app, "\" rel=\"noopener\"><span>", esc(g.ctaLabel), "</span>", ARROW, "</a>"].join('') : '') + '<a class="ne-btn ne-btn-ghost" href="/#compare"><span>Compare the generations</span></a></div>\n' +
+    (g.id === "three" ? "<p class=\"ne-origin\">DALI Three is In Development.</p>\n" : g.status !== "live" ? '        <p class="ne-origin">You can look around the preview.</p>\n' : '        <p class="ne-origin">Try ' + esc(g.name) + " free, with no sign in needed.</p>\n");
   const hero = dark
     ? '    <section class="ne-gen-hero" aria-labelledby="gen-h"><div class="wrap"><div class="ne-dark ne-dark-' + g.id + '"><div class="ne-gen-hero-grid"><div>\n' + heroInner + '      </div><div>' + visual(g).replace('class="ne-visual ', 'class="ne-visual ne-gen-visual ') + "</div></div></div></div></section>\n"
     : '    <section class="ne-gen-hero" aria-labelledby="gen-h"><div class="wrap"><div class="ne-gen-hero-grid"><div>\n' + heroInner + '      </div><div>' + visual(g).replace('class="ne-visual ', 'class="ne-visual ne-gen-visual ') + "</div></div></div></section>\n";

@@ -779,6 +779,7 @@
     var tune = {
       hero: { strength: 0.062, wave: 0.016, glow: 0.16, period: 2.6 },
       one: { strength: 0.055, wave: 0.018, glow: 0.12, period: 2.4 },
+      "one-prism": { strength: 0.06, wave: 0.017, glow: 0.14, period: 2.4 },
       two: { strength: 0.07, wave: 0.014, glow: 0.28, period: 2.2 },
       three: { strength: 0.06, wave: 0.016, glow: 0.22, period: 2.5 }
     }[sceneId] || { strength: 0.055, wave: 0.016, glow: 0.16, period: 2.4 };

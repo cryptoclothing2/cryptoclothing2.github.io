@@ -528,7 +528,7 @@ body.dk-app :is(.ne-nav, .ne-menu-panel, main, .ne-footer .footer-cols) span.dal
   color: transparent;
   -webkit-text-fill-color: transparent;
 }
-body.dk-app .ne-btn-primary span.dali-mark, body.dk-app .btn-primary span.dali-mark { background: none; color: #fff; -webkit-text-fill-color: #fff; }
+body.dk-app .ne-btn-primary span.dali-mark, body.dk-app .btn-primary span.dali-mark, body.dk-app .dsa-btn-primary span.dali-mark { background: none; color: #fff; -webkit-text-fill-color: #fff; }
 body.dk-app .ne-flag-two span.dali-mark, body.dk-app .ne-dark-two span.dali-mark { background-image: linear-gradient(100deg, #7DF4FF 0%, #5CF2E0 40%, #A78BFA 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -564,7 +564,7 @@ body.dk-app .ne-flag-two span.dali-mark, body.dk-app .ne-dark-two span.dali-mark
   top: -18%;
   width: min(46%, 280px);
   aspect-ratio: 1;
-  background-image: url("/assets/art/one-640.webp");
+  background-image: radial-gradient(circle at 32% 32%, rgba(34, 211, 238, 0.62), rgba(31, 75, 255, 0.42) 38%, rgba(255, 79, 163, 0.36) 70%, rgba(255, 200, 87, 0.32) 100%);
   opacity: 0.22;
   border-radius: 40%;
   -webkit-mask-image: radial-gradient(circle, #000 42%, transparent 72%);
@@ -796,3 +796,268 @@ body.dk-app .ne-flag-two span.dali-mark, body.dk-app .ne-dark-two span.dali-mark
   .ne-flow-canvas { display: none !important; }
   .ne-stage-art.is-flowing .ne-stage-art-img { opacity: 1; }
 }
+
+
+/* ---------- DALI One Liquid Diamond & Prism Caustics visual (29 Dec 2026) ---------- */
+.ne-moved-hero {
+  border-top: 1px solid var(--ne-line);
+  padding-top: 56px;
+}
+.ne-visual.ne-prism-one {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(68% 72% at 14% 18%, rgba(34, 211, 238, 0.34), transparent 68%),
+    radial-gradient(62% 68% at 88% 20%, rgba(255, 79, 163, 0.28), transparent 66%),
+    radial-gradient(68% 74% at 74% 92%, rgba(255, 200, 87, 0.32), transparent 66%),
+    radial-gradient(64% 64% at 24% 88%, rgba(124, 92, 255, 0.22), transparent 66%),
+    linear-gradient(145deg, #F5F9FF 0%, #EEF4FF 48%, #FDF4FB 100%);
+  border: 1px solid rgba(31, 75, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -18px 40px -24px rgba(31, 75, 255, 0.16),
+    0 20px 44px -26px rgba(31, 75, 255, 0.35);
+}
+.ne-po-caustic {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
+.ne-po-caustic-a {
+  width: 58%;
+  aspect-ratio: 1;
+  left: -10%;
+  top: -16%;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.36) 0%, rgba(31, 75, 255, 0.16) 45%, transparent 72%);
+  animation: ne-po-float-a 11s ease-in-out infinite alternate;
+}
+.ne-po-caustic-b {
+  width: 56%;
+  aspect-ratio: 1;
+  right: -12%;
+  top: -8%;
+  background: radial-gradient(circle, rgba(255, 79, 163, 0.32) 0%, rgba(124, 92, 255, 0.14) 48%, transparent 72%);
+  animation: ne-po-float-b 13s ease-in-out infinite alternate;
+}
+.ne-po-caustic-c {
+  width: 54%;
+  aspect-ratio: 1;
+  right: 6%;
+  bottom: -22%;
+  background: radial-gradient(circle, rgba(255, 200, 87, 0.38) 0%, rgba(255, 79, 163, 0.14) 46%, transparent 72%);
+  animation: ne-po-float-a 12s ease-in-out infinite alternate-reverse;
+}
+.ne-po-sweep {
+  position: absolute;
+  inset: -40% -60%;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 38%, rgba(255, 255, 255, 0.52) 48%, rgba(34, 211, 238, 0.16) 51%, rgba(255, 79, 163, 0.14) 54%, transparent 62%);
+  transform: translate3d(-45%, 0, 0);
+  animation: ne-po-sweep 8.5s ease-in-out infinite;
+  will-change: transform;
+}
+.ne-po-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+.ne-po-pulse {
+  stroke-dasharray: 42 260;
+  stroke-dashoffset: 302;
+  animation: ne-po-flow 3.2s linear infinite;
+}
+.ne-po-pulse-2 { animation-delay: -1.05s; }
+.ne-po-pulse-3 { animation-delay: -2.1s; }
+.ne-po-orbit-a {
+  transform-origin: 465px 300px;
+  animation: ne-po-spin 24s linear infinite;
+}
+.ne-po-orbit-b {
+  transform-origin: 465px 300px;
+  animation: ne-po-spin 34s linear infinite reverse;
+}
+.ne-po-wave {
+  opacity: 0.25;
+  animation: ne-po-wave 3.4s ease-out infinite;
+}
+.ne-po-wave-2 { animation-delay: 0.55s; }
+.ne-po-wave-3 { animation-delay: 1.1s; }
+.ne-po-shard {
+  animation: ne-po-bob 5.5s ease-in-out infinite alternate;
+}
+.ne-po-shard-2 { animation-delay: -1.4s; }
+.ne-po-shard-3 { animation-delay: -2.8s; }
+.ne-po-shard-4 { animation-delay: -4.1s; }
+
+.ne-po-nodes {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.ne-po-node {
+  position: absolute;
+  left: 5%;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(31, 75, 255, 0.18);
+  box-shadow: 0 10px 22px -12px rgba(20, 36, 92, 0.42), inset 0 1px 0 #FFFFFF;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: "Inter Tight", Inter, system-ui, sans-serif;
+  font-size: clamp(0.7rem, 2.2vw, 0.88rem);
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: #0B1020;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+body.dk-app .ne-po-node,
+body.dk-app .ne-po-node span {
+  color: #0B1020 !important;
+  -webkit-text-fill-color: #0B1020 !important;
+}
+.ne-po-node-1 { top: 23.5%; }
+.ne-po-node-2 { top: 50%; }
+.ne-po-node-3 { top: 76.5%; }
+.ne-po-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.ne-po-dot-1 { background: linear-gradient(135deg, #22D3EE, #1F4BFF); box-shadow: 0 0 8px rgba(31, 75, 255, 0.55); }
+.ne-po-dot-2 { background: linear-gradient(135deg, #7C5CFF, #FF4FA3); box-shadow: 0 0 8px rgba(255, 79, 163, 0.55); }
+.ne-po-dot-3 { background: linear-gradient(135deg, #FF4FA3, #FFC857); box-shadow: 0 0 8px rgba(255, 200, 87, 0.65); }
+
+.ne-po-core {
+  position: absolute;
+  left: 58.1%;
+  top: 50%;
+  width: 24%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, rgba(246, 250, 255, 0.96) 62%, rgba(232, 240, 255, 0.92) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 0 0 6px rgba(255, 255, 255, 0.42),
+    0 0 36px 4px rgba(34, 211, 238, 0.34),
+    0 18px 38px -16px rgba(31, 75, 255, 0.48);
+  animation: ne-po-core-breathe 6s ease-in-out infinite alternate;
+}
+.ne-po-core img {
+  width: 68%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 6px 14px rgba(31, 75, 255, 0.28));
+}
+
+@keyframes ne-po-float-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(6%, 5%, 0) scale(1.08); }
+}
+@keyframes ne-po-float-b {
+  from { transform: translate3d(0, 0, 0) scale(1.04); }
+  to { transform: translate3d(-6%, 6%, 0) scale(0.96); }
+}
+@keyframes ne-po-sweep {
+  0% { transform: translate3d(-55%, 0, 0); }
+  55%, 100% { transform: translate3d(55%, 0, 0); }
+}
+@keyframes ne-po-flow {
+  from { stroke-dashoffset: 302; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes ne-po-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes ne-po-wave {
+  0% { opacity: 0.16; }
+  35% { opacity: 0.95; }
+  100% { opacity: 0.16; }
+}
+@keyframes ne-po-bob {
+  from { transform: translate3d(0, -4px, 0); }
+  to { transform: translate3d(0, 5px, 0); }
+}
+@keyframes ne-po-core-breathe {
+  from { transform: translate(-50%, -50%) scale(1); }
+  to { transform: translate(-50%, -50%) scale(1.045); }
+}
+
+@media (max-width: 480px) {
+  .ne-po-node { padding: 4px 9px; gap: 5px; font-size: 0.72rem; left: 3.5%; }
+  .ne-po-dot { width: 6px; height: 6px; }
+  .ne-po-core { width: 25%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ne-po-caustic,
+  .ne-po-sweep,
+  .ne-po-pulse,
+  .ne-po-orbit-a,
+  .ne-po-orbit-b,
+  .ne-po-wave,
+  .ne-po-shard,
+  .ne-po-core {
+    animation: none !important;
+  }
+  .ne-po-wave { opacity: 0.7; }
+}
+
+body.dk-app main .dsa-btn-primary span.dali-mark { background: none !important; color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; }
+
+
+/* DALI One prism confluence artwork: liquid glass streams into a crystal core with the official DALI D, 29 Dec 2026 */
+.ne-visual.ne-prism-art { background: #F4EEF6; }
+.ne-art-d.ne-art-d-prism {
+  left: 63.8%;
+  top: 46.9%;
+  width: 22%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #FFFFFF 60%, #F3F1FF 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.95), 0 0 0 7px rgba(255, 255, 255, 0.42), 0 0 36px 10px rgba(255, 255, 255, 0.7), 0 18px 44px -18px rgba(31, 75, 255, 0.45);
+}
+.ne-art-d-prism::before {
+  content: "";
+  position: absolute;
+  inset: -8%;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #22D3EE, #1F4BFF, #8A3DFF, #FF4FA3, #FFC857, #10B981, #22D3EE);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  animation: ne-spin 18s linear infinite;
+  opacity: 0.95;
+}
+.ne-art-d-prism img { width: 62%; position: relative; }
+@media (prefers-reduced-motion: reduce) {
+  .ne-art-d-prism::before { animation: none; }
+}
+
+/* Compact business suite mention on the homepage (30 Dec 2026) */
+#business-tools { padding: 16px 0 32px; }
+.ne-suite-strip { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 24px; border: 1px solid var(--ne-line); border-radius: 20px; background: linear-gradient(150deg, rgba(255,255,255,.94), rgba(244,247,255,.94)); }
+body.dk-app .ne-suite-strip h2 { margin: 0 0 4px; font-family: "Inter Tight", Inter, system-ui, sans-serif; font-size: 1.15rem; line-height: 1.3; letter-spacing: -0.01em; color: #0B1020; background: none; -webkit-text-fill-color: #0B1020; }
+body.dk-app .ne-suite-strip h2 .dali-mark { background: none !important; color: #1739D6 !important; -webkit-text-fill-color: #1739D6 !important; animation: none; }
+body.dk-app .ne-suite-strip p { margin: 0; font-size: .94rem; line-height: 1.45; color: #2A3350; }
+body.dk-app .ne-suite-strip .ne-link { color: #1739D6; min-height: 44px; flex: none; }
+@media (max-width: 699px) {
+  .ne-suite-strip { flex-direction: column; align-items: flex-start; gap: 4px; padding: 18px 20px 10px; }
+}
+body.dk-app main #dali-super-ai-showcase .dsa-title h2#dsa-h { font-size: clamp(2.3rem, 5.4vw, 4.1rem); line-height: 1.12; letter-spacing: -0.03em; white-space: normal; }

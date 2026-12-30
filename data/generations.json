@@ -111,9 +111,6 @@
       "statusLabel": "In Development",
       "theme": "platinum",
       "page": "/products/dali-three/",
-      "app": "https://three.dali-ai.co.uk/",
-      "ctaLabel": "Preview DALI Three",
-      "ctaKind": "preview",
       "tagline": "A studio for AI images and video.",
       "summary": "Our creative flagship. DALI Three is a studio for making images and video with AI, with a prompt enhancer, a creative director and side by side creative comparisons.",
       "engines": [

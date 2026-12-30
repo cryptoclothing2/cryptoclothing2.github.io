@@ -107,7 +107,7 @@
   var WEBSITE_MAP = [
     { label: "DALI One", words: ["dali one", "one", "chat", "ask", "question", "image", "tools", "tutorials"], run: goTo("https://one.dali-ai.co.uk/") },
     { label: "DALI Two", words: ["dali two", "two", "consensus", "multi ai", "compare"], run: goTo("https://two.dali-ai.co.uk/") },
-    { label: "DALI Three", words: ["dali three", "three", "video", "studio", "creative"], run: goTo("https://three.dali-ai.co.uk/") },
+    { label: "DALI Three", words: ["dali three", "three", "video", "studio", "creative"], run: goTo("/products/dali-three/") },
     { label: "DALI Pay", words: ["dali pay", "pay", "payment", "payments", "invoice", "invoices"], run: goTo("/products/dali-pay/") },
     { label: "DALI Intel", words: ["dali intel", "intel", "research", "insights"], run: goTo("/products/dali-intel/") },
     { label: "Products", words: ["product", "products", "apps", "ecosystem"], run: goTo("/products/") },
