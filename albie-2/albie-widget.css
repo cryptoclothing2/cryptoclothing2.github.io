@@ -199,6 +199,7 @@ html:has(details.menu[open]) #albie2-root:not(:has(.albie2-panel.albie2-open)){v
 #albie2-root .albie2-shell .albie2-shell-line{stroke:#7DF9FF;stroke-width:2.5px;opacity:1}
 #albie2-root .albie2-shell .albie2-shell-trace{stroke:#FFFFFF;stroke-width:3.5px;stroke-linecap:round;stroke-dasharray:14 86;opacity:0}
 #albie2-root .albie2-panel.albie2-intro,#albie2-root .albie2-panel.albie2-closing{pointer-events:auto}
+#albie2-root:not([data-albie-theme="storm"]) .albie2-panel.albie2-intro,#albie2-root:not([data-albie-theme="storm"]) .albie2-panel.albie2-closing{will-change:clip-path}
 #albie2-root .albie2-panel.albie2-closing{pointer-events:none}
 #albie2-root .albie2-avatar-btn.albie2-pressed{animation:albie2-press .4s cubic-bezier(.3,.9,.4,1)}
 @keyframes albie2-press{0%{transform:scale(1)}35%{transform:scale(.86)}70%{transform:scale(1.07)}100%{transform:scale(1)}}
@@ -457,3 +458,95 @@ html:has(details.menu[open]) #albie2-root:not(:has(.albie2-panel.albie2-open)){v
 #albie2-root .albie2-intro-close:focus-visible{outline:3px solid #FFE45C;outline-offset:3px}
 #albie2-root[data-albie-theme="storm"] .albie2-intro-close{border-color:#FFFFFF;box-shadow:0 6px 18px rgba(4,10,34,.45),0 0 0 2px rgba(255,255,255,.85)}
 #albie2-root[data-albie-theme="storm"] .albie2-intro-close:focus-visible{outline:3px solid #1B1650;outline-offset:3px}
+
+/* DALI Two only: vivid controls and a temporary storm backdrop. */
+#albie2-root[data-albie-theme="storm"] .albie2-panel :is(.albie2-next,.albie2-chip,.albie2-search button,.albie2-send,.albie2-speak,.albie2-result,.albie2-head-btn,.albie2-replay){
+ background:linear-gradient(180deg,var(--ab-top) 0%,var(--ab-top) 18%,var(--ab-bot) 100%);
+ color:var(--ab-ink);-webkit-text-fill-color:var(--ab-ink);
+ border:1px solid rgba(var(--ab-glow),.72);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(20,10,60,.16),0 2px 4px rgba(30,20,80,.12),0 3px 12px rgba(var(--ab-glow),.32);
+ font-weight:800;text-shadow:none;
+ transition:translate .18s ease,scale .16s ease,box-shadow .18s ease;
+}
+#albie2-root[data-albie-theme="storm"] .albie2-panel :is(.albie2-next,.albie2-chip,.albie2-search button,.albie2-send,.albie2-speak,.albie2-result,.albie2-head-btn,.albie2-replay) :is(span,small,strong){
+ color:var(--ab-ink);-webkit-text-fill-color:var(--ab-ink);
+}
+#albie2-root[data-albie-theme="storm"] .albie2-panel :is(.albie2-next,.albie2-chip,.albie2-search button,.albie2-send,.albie2-speak,.albie2-result,.albie2-head-btn,.albie2-replay)::selection{background:var(--ab-ink);color:var(--ab-bot);-webkit-text-fill-color:var(--ab-bot)}
+#albie2-root[data-albie-theme="storm"] .albie2-panel :is(.albie2-next,.albie2-chip,.albie2-search button,.albie2-send,.albie2-speak,.albie2-result,.albie2-head-btn,.albie2-replay) svg{stroke:var(--ab-ink)}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-next{--ab-top:#7C3AED;--ab-bot:#6D28D9;--ab-glow:124,58,237;--ab-ink:#FFFFFF;height:30px}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-chip:nth-child(4n+1){--ab-top:#10D69A;--ab-bot:#10C98E;--ab-glow:16,185,129;--ab-ink:#0B1020}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-chip:nth-child(4n+2){--ab-top:#FF8A33;--ab-bot:#F97316;--ab-glow:249,115,22;--ab-ink:#0B1020}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-chip:nth-child(4n+3){--ab-top:#F472B6;--ab-bot:#F05DAD;--ab-glow:236,72,153;--ab-ink:#0B1020}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-chip:nth-child(4n){--ab-top:#2563EB;--ab-bot:#1D4ED8;--ab-glow:37,99,235;--ab-ink:#FFFFFF}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-search button{--ab-top:#22D3EE;--ab-bot:#06C5E0;--ab-glow:6,182,212;--ab-ink:#0B1020}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-send{--ab-top:#B923CC;--ab-bot:#A21CAF;--ab-glow:192,38,211;--ab-ink:#FFFFFF}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-speak{--ab-top:#4F46E5;--ab-bot:#4338CA;--ab-glow:79,70,229;--ab-ink:#FFFFFF}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-speak[aria-pressed="true"],
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-speak[data-state="loading"]{--ab-top:#22D3EE;--ab-bot:#06C5E0;--ab-glow:6,182,212;--ab-ink:#0B1020;animation:none}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-speak[data-state="error"]{--ab-top:#FF8A8A;--ab-bot:#FB7185;--ab-glow:225,29,72;--ab-ink:#0B1020}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-result:nth-child(4n+1){--ab-top:#7C3AED;--ab-bot:#6D28D9;--ab-glow:124,58,237;--ab-ink:#FFFFFF}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-result:nth-child(4n+2){--ab-top:#10D69A;--ab-bot:#10C98E;--ab-glow:16,185,129;--ab-ink:#0B1020}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-result:nth-child(4n+3){--ab-top:#FF8A33;--ab-bot:#F97316;--ab-glow:249,115,22;--ab-ink:#0B1020}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-result:nth-child(4n){--ab-top:#F472B6;--ab-bot:#F05DAD;--ab-glow:236,72,153;--ab-ink:#0B1020}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-head .albie2-min{--ab-top:#FACC15;--ab-bot:#F5BE00;--ab-glow:234,179,8;--ab-ink:#0B1020}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-head .albie2-close{--ab-top:#CE2370;--ab-bot:#BE185D;--ab-glow:236,72,153;--ab-ink:#FFFFFF}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-replay{
+ --ab-top:#4F46E5;--ab-bot:#4338CA;--ab-glow:79,70,229;--ab-ink:#FFFFFF;
+ display:inline-flex;align-items:center;justify-content:center;
+ min-width:44px;min-height:44px;height:44px;padding:4px 12px;margin:0;
+ border-radius:12px;font-size:12px;text-decoration:none;white-space:nowrap;
+}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-replay[hidden]{display:none}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-banner.albie2-banner-replay{
+ height:auto;min-height:82px;flex-wrap:wrap;padding:4px;gap:4px;
+}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-banner.albie2-banner-replay .albie2-scene-group{width:100%;justify-content:flex-start}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-banner.albie2-banner-replay .albie2-toolbar{width:100%;display:flex;justify-content:space-between;gap:8px;margin:0}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-auto{
+ color:#0B1020;-webkit-text-fill-color:#0B1020;font-weight:800;
+ background:rgba(255,255,255,.92);border-radius:8px;padding:3px 5px;
+}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-banner.albie2-banner-replay .albie2-auto{min-height:44px;padding:3px 8px}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-auto input{border:1.5px solid #4F46E5}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-auto input:checked{background:#6D28D9;border-color:#6D28D9}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-auto input:checked::after{border-color:#FFFFFF}
+@media(hover:hover){
+ #albie2-root[data-albie-theme="storm"] .albie2-panel :is(.albie2-next,.albie2-chip,.albie2-search button,.albie2-send,.albie2-speak,.albie2-result,.albie2-head .albie2-head-btn,.albie2-replay):hover{
+   background:linear-gradient(180deg,var(--ab-top) 0%,var(--ab-top) 18%,var(--ab-bot) 100%);
+   color:var(--ab-ink);-webkit-text-fill-color:var(--ab-ink);
+   border-color:rgba(var(--ab-glow),1);
+   translate:0 -1px;
+   box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 0 2px rgba(var(--ab-glow),.24),0 5px 16px rgba(var(--ab-glow),.5);
+ }
+}
+#albie2-root[data-albie-theme="storm"] .albie2-panel :is(.albie2-next,.albie2-chip,.albie2-search button,.albie2-send,.albie2-speak,.albie2-result,.albie2-head .albie2-head-btn,.albie2-replay):active{
+ translate:0 0;scale:.97;
+ box-shadow:inset 0 2px 4px rgba(10,8,35,.22),0 1px 4px rgba(var(--ab-glow),.3);
+}
+#albie2-root[data-albie-theme="storm"] .albie2-panel :is(.albie2-next,.albie2-chip,.albie2-search button,.albie2-send,.albie2-speak,.albie2-result,.albie2-head .albie2-head-btn,.albie2-replay):focus-visible{
+ outline:2px solid #0B1020;outline-offset:1px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 0 0 4px rgba(var(--ab-glow),.55);
+}
+#albie2-root[data-albie-theme="storm"] .albie2-panel.albie2-intro :is(.albie2-next,.albie2-chip,.albie2-search button,.albie2-send,.albie2-speak,.albie2-result,.albie2-head .albie2-head-btn,.albie2-replay){transition:none;translate:none;scale:none}
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-search input:focus,
+#albie2-root[data-albie-theme="storm"] .albie2-panel .albie2-foot textarea:focus{
+ background:#FFFFFF;border-color:#7C3AED;
+ outline:2px solid #7C3AED;outline-offset:0;
+ box-shadow:0 0 0 4px rgba(236,72,153,.42),0 0 14px rgba(124,58,237,.38);
+}
+#albie2-root[data-albie-theme="storm"] .albie2-storm-live.albie2-storm-fading{animation:albie2-storm-out 700ms cubic-bezier(.4,0,.2,1) both}
+@keyframes albie2-storm-out{from{opacity:1}to{opacity:0}}
+#albie2-root[data-albie-theme="storm"].albie2-storm-clear .albie2-panel:not(.albie2-closing){
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 8px 24px rgba(4,10,34,.22);
+}
+#albie2-root[data-albie-theme="storm"] .albie2-panel.albie2-open:not(.albie2-intro):not(.albie2-closing){transition:box-shadow 700ms cubic-bezier(.4,0,.2,1)}
+@media(prefers-reduced-motion:reduce){
+ #albie2-root[data-albie-theme="storm"] .albie2-storm-live,
+ #albie2-root[data-albie-theme="storm"] .albie2-storm-live.albie2-storm-live-on,
+ #albie2-root[data-albie-theme="storm"].albie2-is-open .albie2-calm-storm,
+ #albie2-root[data-albie-theme="storm"] .albie2-calm-storm{display:none!important;animation:none!important}
+ #albie2-root[data-albie-theme="storm"] .albie2-panel,
+ #albie2-root[data-albie-theme="storm"] .albie2-panel :is(.albie2-next,.albie2-chip,.albie2-search button,.albie2-send,.albie2-speak,.albie2-result,.albie2-head .albie2-head-btn,.albie2-replay),
+ #albie2-root[data-albie-theme="storm"] .albie2-panel.albie2-open:not(.albie2-intro):not(.albie2-closing){transition:none!important}
+ #albie2-root[data-albie-theme="storm"] .albie2-panel :is(.albie2-next,.albie2-chip,.albie2-search button,.albie2-send,.albie2-speak,.albie2-result,.albie2-head .albie2-head-btn,.albie2-replay):is(:hover,:active){translate:none;scale:none}
+}

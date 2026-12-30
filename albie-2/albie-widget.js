@@ -306,7 +306,10 @@
   autoLabel.appendChild(autoBox);
   autoLabel.appendChild(document.createTextNode("Read replies aloud"));
   toolbar.appendChild(autoLabel);
-  function syncReplay() { replayBtn.hidden = !introSkipped(); }
+  function syncReplay() {
+    replayBtn.hidden = !introSkipped();
+    if (stormTheme) banner.classList.toggle("albie2-banner-replay", !replayBtn.hidden);
+  }
 
   var msgs = el("div", "albie2-msgs");
   msgs.setAttribute("aria-live", "polite");
@@ -504,8 +507,14 @@
     return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
   function canAnimate() { return typeof panel.animate === "function" && !reducedMotion(); }
+  var releaseDarkLayers = null;
   function stopMotionAnims() {
     stopShapeLoop();
+    if (releaseDarkLayers) {
+      var release = releaseDarkLayers;
+      releaseDarkLayers = null;
+      release();
+    }
     for (var i = 0; i < motionAnims.length; i++) { try { motionAnims[i].cancel(); } catch (e) {} }
     motionAnims = [];
   }
@@ -801,7 +810,13 @@
     S.rain = [];
     for (var rgi = 0; rgi < RAIN_N; rgi++) {
       var hh = (rgi * 360 / RAIN_N).toFixed(1);
-      S.rain.push(radialSprite(128, [[0, "hsla(" + hh + ",100%,62%,0.95)"], [0.25, "hsla(" + hh + ",100%,55%,0.6)"], [0.55, "hsla(" + hh + ",100%,50%,0.22)"], [1, "hsla(" + hh + ",100%,50%,0)"]]));
+      var rStops = [[0, "hsla(" + hh + ",100%,62%,0.95)"], [0.25, "hsla(" + hh + ",100%,55%,0.6)"], [0.55, "hsla(" + hh + ",100%,50%,0.22)"], [1, "hsla(" + hh + ",100%,50%,0)"]];
+      var big = radialSprite(128, rStops);
+      if (!stormTheme) {
+        big._sm = radialSprite(48, rStops);
+        big._xs = radialSprite(24, rStops);
+      }
+      S.rain.push(big);
     }
     S.sun = radialSprite(128, [[0, "rgba(255,252,235,0.55)"], [0.35, "rgba(255,246,214,0.22)"], [1, "rgba(255,246,214,0)"]]);
     S.boltGlows = {};
@@ -810,8 +825,9 @@
   }
   function stamp(ctx, spr, x, y, radius, alpha) {
     if (alpha <= 0.004 || radius <= 0.2) return;
+    var src = (radius <= 11 && spr._xs) ? spr._xs : ((radius <= 24 && spr._sm) ? spr._sm : spr);
     ctx.globalAlpha = alpha > 1 ? 1 : alpha;
-    ctx.drawImage(spr, x - radius, y - radius, radius * 2, radius * 2);
+    ctx.drawImage(src, x - radius, y - radius, radius * 2, radius * 2);
   }
 
   // v7 rainbow: vivid spectral colour. Colours are precomputed strings (no per-frame allocation).
@@ -961,9 +977,8 @@
     var qSamples = [];
     var qLastNow = 0;
     var qSlowStreak = 0;
+    var darkVeilCanvas = null, darkVeilCutCanvas = null;
     function applyQualityTier(nextTier) {
-      // The adaptive tier is part of the DALI Two storm theme only; the dark theme keeps its approved drawing.
-      if (!stormTheme) return;
       if (nextTier <= qTier) return;
       qTier = nextTier;
       var targetDpr = qTier >= 2 ? 1 : Math.min(dpr, 1.5);
@@ -1356,6 +1371,68 @@
       withPlatinum(function () { drawEmbersAndRipples(t, fade); });
     }
 
+    var darkIconR = Math.max(g.icon.r - g.icon.l, g.icon.b - g.icon.t) / 2 + 4;
+    if (!stormTheme) {
+      var iconInnerSq = (darkIconR * 0.7) * (darkIconR * 0.7);
+      var iconOuterSq = (darkIconR * 1.35 + 2) * (darkIconR * 1.35 + 2);
+      for (var sfi = 0; sfi < stars.length; sfi++) {
+        var st = stars[sfi];
+        var sdx = st.x - g.iconCx, sdy = st.y - g.iconCy;
+        var sd2 = sdx * sdx + sdy * sdy;
+        st.inIcon = sd2 < iconInnerSq;
+        st.nearIcon = !st.inIcon && sd2 < iconOuterSq;
+        st.inPanel = (st.x >= f.l + rad && st.x <= f.r - rad && st.y >= f.t && st.y <= f.b) ||
+          (st.x >= f.l && st.x <= f.r && st.y >= f.t + rad && st.y <= f.b - rad);
+      }
+    }
+    var darkVeilDpr = 1;
+    function buildDarkVeil(cutPanel) {
+      var vd = darkVeilDpr;
+      var c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(g.vw * vd));
+      c.height = Math.max(1, Math.round(g.vh * vd));
+      var vc = c.getContext("2d");
+      vc.setTransform(vd, 0, 0, vd, 0, 0);
+      if (cutPanel && darkVeilCanvas) {
+        vc.globalCompositeOperation = "source-over";
+        vc.globalAlpha = 1;
+        vc.drawImage(darkVeilCanvas, 0, 0, g.vw, g.vh);
+        vc.globalCompositeOperation = "destination-out";
+        vc.save();
+        roundedRectPath(vc, f.l, f.t, panelW, panelH, rad);
+        vc.clip();
+        vc.fillStyle = "rgba(0,0,0,1)";
+        vc.fillRect(f.l - 2, f.t - 2, panelW + 4, panelH + 4);
+        vc.restore();
+        return c;
+      }
+      vc.globalCompositeOperation = "source-over";
+      vc.globalAlpha = 0.9;
+      vc.fillStyle = "#03061a";
+      vc.fillRect(0, 0, g.vw, g.vh);
+      vc.globalCompositeOperation = "lighter";
+      var maxDim = Math.max(panelW, panelH);
+      stamp(vc, SPR.violet, panelCx - panelW * 0.2, panelCy - panelH * 0.25, maxDim * 0.75, 0.22);
+      stamp(vc, SPR.magenta, f.r, f.b, maxDim * 0.55, 0.12);
+      stamp(vc, SPR.cyan, f.l, f.t, maxDim * 0.5, 0.12);
+      vc.globalCompositeOperation = "destination-out";
+      vc.globalAlpha = 1;
+      var ig = vc.createRadialGradient(g.iconCx, g.iconCy, darkIconR * 0.7, g.iconCx, g.iconCy, darkIconR * 1.35);
+      ig.addColorStop(0, "rgba(0,0,0,1)");
+      ig.addColorStop(1, "rgba(0,0,0,0)");
+      vc.fillStyle = ig;
+      vc.beginPath(); vc.arc(g.iconCx, g.iconCy, darkIconR * 1.35, 0, Math.PI * 2); vc.fill();
+      if (cutPanel) {
+        vc.save();
+        roundedRectPath(vc, f.l, f.t, panelW, panelH, rad);
+        vc.clip();
+        vc.fillStyle = "rgba(0,0,0,1)";
+        vc.fillRect(f.l - 2, f.t - 2, panelW + 4, panelH + 4);
+        vc.restore();
+      }
+      return c;
+    }
+
     // Veil: deep space behind the show, with the panel interior and Albie kept clear.
     function drawVeil(t, revealTop) {
       // After the prelude the storm is already on screen, so it does not fade in again.
@@ -1369,35 +1446,57 @@
         drawStorm(t, va, revealTop);
         ctx.restore();
         return va;
+      }
+      var fullyRevealed = revealTop >= f.b + 26;
+      var straightScan = !fullyRevealed && revealTop > f.t + rad + 26 && revealTop < f.b - rad;
+      if (fullyRevealed) {
+        if (!darkVeilCutCanvas) darkVeilCutCanvas = buildDarkVeil(true);
+        ctx.globalAlpha = va;
+        ctx.drawImage(darkVeilCutCanvas, 0, 0, g.vw, g.vh);
+      } else if (straightScan) {
+        if (!darkVeilCanvas) darkVeilCanvas = buildDarkVeil(false);
+        if (!darkVeilCutCanvas) darkVeilCutCanvas = buildDarkVeil(true);
+        var splitY = Math.floor((revealTop - 26) * darkVeilDpr);
+        var splitCss = splitY / darkVeilDpr;
+        ctx.globalAlpha = va;
+        if (splitY > 0) ctx.drawImage(darkVeilCutCanvas, 0, 0, darkVeilCutCanvas.width, splitY, 0, 0, g.vw, splitCss);
+        if (splitY < darkVeilCanvas.height) ctx.drawImage(darkVeilCanvas, 0, splitY, darkVeilCanvas.width, darkVeilCanvas.height - splitY, 0, splitCss, g.vw, g.vh - splitCss);
       } else {
-      ctx.globalAlpha = va * 0.9;
-      ctx.fillStyle = "#03061a";
-      ctx.fillRect(0, 0, g.vw, g.vh);
-      // Nebula tints around the panel.
+        if (!darkVeilCanvas) darkVeilCanvas = buildDarkVeil(false);
+        ctx.globalAlpha = va;
+        ctx.drawImage(darkVeilCanvas, 0, 0, g.vw, g.vh);
+      }
       ctx.globalCompositeOperation = "lighter";
-      ctx.globalAlpha = va * 0.55;
-      stamp(ctx, SPR.violet, panelCx - panelW * 0.2, panelCy - panelH * 0.25, Math.max(panelW, panelH) * 0.75, va * 0.22);
-      stamp(ctx, SPR.magenta, f.r, f.b, Math.max(panelW, panelH) * 0.55, va * 0.12);
-      stamp(ctx, SPR.cyan, f.l, f.t, Math.max(panelW, panelH) * 0.5, va * 0.12);
-      for (var i = 0; i < stars.length; i++) {
+      var starStep = qTier >= 2 ? 2 : 1;
+      for (var i = 0; i < stars.length; i += starStep) {
         var s = stars[i];
+        if (s.inIcon) continue;
+        if (fullyRevealed && s.inPanel) continue;
+        if (!fullyRevealed && revealTop > f.t + 28 && s.inPanel && s.y < revealTop - 26) continue;
         var tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(s.ph + t * s.sp));
-        ctx.globalAlpha = va * tw * 0.85;
+        var stAlpha = va * tw * 0.85;
+        if (s.nearIcon) {
+          var sdist = Math.hypot(s.x - g.iconCx, s.y - g.iconCy);
+          var fadeK = clamp01((sdist - darkIconR * 0.7) / (darkIconR * 0.65));
+          stAlpha *= fadeK;
+          if (stAlpha <= 0.004) continue;
+        }
+        ctx.globalAlpha = stAlpha;
         ctx.fillStyle = s.c;
         ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
       }
-      }
-      // Keep Albie bright: clear the veil over his icon.
-      ctx.globalCompositeOperation = "destination-out";
-      ctx.globalAlpha = 1;
-      var ir = Math.max(g.icon.r - g.icon.l, g.icon.b - g.icon.t) / 2 + 4;
-      var ig = ctx.createRadialGradient(g.iconCx, g.iconCy, ir * 0.7, g.iconCx, g.iconCy, ir * 1.35);
-      ig.addColorStop(0, "rgba(0,0,0,1)");
-      ig.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = ig;
-      ctx.beginPath(); ctx.arc(g.iconCx, g.iconCy, ir * 1.35, 0, Math.PI * 2); ctx.fill();
-      // Keep the revealed chat crisp: clear the veil inside the revealed part of the panel.
-      if (revealTop > f.t + 1) {
+      // Keep the revealed chat crisp during the scan sweep.
+      if (straightScan) {
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.globalAlpha = 1;
+        var rg0 = ctx.createLinearGradient(0, revealTop - 26, 0, revealTop);
+        rg0.addColorStop(0, "rgba(0,0,0,1)");
+        rg0.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = rg0;
+        ctx.fillRect(f.l, revealTop - 26, panelW, 26);
+      } else if (!fullyRevealed && revealTop > f.t + 1) {
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.globalAlpha = 1;
         ctx.save();
         roundedRectPath(ctx, f.l, f.t, panelW, panelH, rad);
         ctx.clip();
@@ -1440,7 +1539,8 @@
         var pOff = planets[pl].off;
         var hueShift = t * 0.16 + planets[pl].hueOff + phaseHue;
         // Glow halo stamps along the helix.
-        for (var k = 0; k <= maxIdx; k += 2) {
+        var hkStep = (!stormTheme && qTier >= 2) ? 4 : 2;
+        for (var k = 0; k <= maxIdx; k += hkStep) {
           var q = pts[k];
           var ageK = (headDist - q.s) / tailSpan;
           if (ageK > 1 && !beamDone) continue;
@@ -1478,7 +1578,17 @@
           ctx.strokeStyle = RAIN[bs2];
           ctx.globalAlpha = orbitFade * trailAlpha * depthAvg;
           ctx.beginPath();
-          for (var q2 = 0; q2 < sg.length; q2 += 4) { ctx.moveTo(sg[q2], sg[q2 + 1]); ctx.lineTo(sg[q2 + 2], sg[q2 + 3]); }
+          if (stormTheme) {
+            for (var q2 = 0; q2 < sg.length; q2 += 4) { ctx.moveTo(sg[q2], sg[q2 + 1]); ctx.lineTo(sg[q2 + 2], sg[q2 + 3]); }
+          } else {
+            var hlx = -1e9, hly = -1e9;
+            for (var q2 = 0; q2 < sg.length; q2 += 4) {
+              var hx0 = sg[q2], hy0 = sg[q2 + 1], hx1 = sg[q2 + 2], hy1 = sg[q2 + 3];
+              if (hx0 !== hlx || hy0 !== hly) ctx.moveTo(hx0, hy0);
+              ctx.lineTo(hx1, hy1);
+              hlx = hx1; hly = hy1;
+            }
+          }
           ctx.stroke();
         }
         ctx.globalAlpha = 1;
@@ -1522,17 +1632,51 @@
         var pb = i <= maxIdx ? pts[i] : tip;
         buckets[rainIdx(pb.s * 0.5 - flow)].push(pa.x, pa.y, pb.x, pb.y);
       }
+      var beamPaths = null;
+      if (!stormTheme && typeof Path2D !== "undefined") {
+        beamPaths = [];
+        for (var bbp = 0; bbp < RAIN_N; bbp++) {
+          var sgp = buckets[bbp];
+          if (!sgp.length) { beamPaths.push(null); continue; }
+          var bp2 = new Path2D();
+          var qn = sgp.length, qi2 = 0;
+          while (qi2 < qn) {
+            var sx0 = sgp[qi2], sy0 = sgp[qi2 + 1], sx1 = sgp[qi2 + 2], sy1 = sgp[qi2 + 3];
+            qi2 += 4;
+            bp2.moveTo(sx0, sy0);
+            while (qi2 < qn && sgp[qi2] === sx1 && sgp[qi2 + 1] === sy1) {
+              var nx1 = sgp[qi2 + 2], ny1 = sgp[qi2 + 3];
+              if ((sx0 === sx1 && sx1 === nx1) || (sy0 === sy1 && sy1 === ny1)) {
+                sx1 = nx1; sy1 = ny1;
+              } else {
+                bp2.lineTo(sx1, sy1);
+                sx0 = sx1; sy0 = sy1; sx1 = nx1; sy1 = ny1;
+              }
+              qi2 += 4;
+            }
+            bp2.lineTo(sx1, sy1);
+          }
+          beamPaths.push(bp2);
+        }
+      }
       function strokeBuckets(lw, alpha, soft) {
         if (alpha <= 0.004) return;
         ctx.lineWidth = lw;
         ctx.globalAlpha = alpha > 1 ? 1 : alpha;
         for (var bb = 0; bb < RAIN_N; bb++) {
-          var sg2 = buckets[bb];
-          if (!sg2.length) continue;
-          ctx.strokeStyle = soft ? RAIN_SOFT[bb] : RAIN[bb];
-          ctx.beginPath();
-          for (var q3 = 0; q3 < sg2.length; q3 += 4) { ctx.moveTo(sg2[q3], sg2[q3 + 1]); ctx.lineTo(sg2[q3 + 2], sg2[q3 + 3]); }
-          ctx.stroke();
+          if (beamPaths) {
+            var pObj = beamPaths[bb];
+            if (!pObj) continue;
+            ctx.strokeStyle = soft ? RAIN_SOFT[bb] : RAIN[bb];
+            ctx.stroke(pObj);
+          } else {
+            var sg2 = buckets[bb];
+            if (!sg2.length) continue;
+            ctx.strokeStyle = soft ? RAIN_SOFT[bb] : RAIN[bb];
+            ctx.beginPath();
+            for (var q3 = 0; q3 < sg2.length; q3 += 4) { ctx.moveTo(sg2[q3], sg2[q3 + 1]); ctx.lineTo(sg2[q3 + 2], sg2[q3 + 3]); }
+            ctx.stroke();
+          }
         }
         ctx.globalAlpha = 1;
       }
@@ -1546,20 +1690,49 @@
       if (!beamDone) {
         var tailStart = Math.max(0, Math.floor((bp - cometSpan / path.total) * (pts.length - 1)));
         var cStep = stormTheme ? 2 : 1;
-        for (var c = tailStart + cStep; c <= maxIdx + cStep; c += cStep) {
-          var a = pts[Math.max(0, c - cStep)];
-          var b = c <= maxIdx ? pts[c] : tip;
-          var u = clamp01(1 - (headDist - b.s) / cometSpan);
-          if (u <= 0.01) continue;
-          var hi = rainIdx(b.s * 0.5 - flow);
-          ctx.strokeStyle = RAIN[hi];
-          ctx.globalAlpha = (0.35 + 0.6 * u) * trailAlpha;
-          ctx.lineWidth = 5 + 6 * u;
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-          ctx.strokeStyle = RAIN_SOFT[hi];
-          ctx.globalAlpha = (0.3 + 0.7 * u) * trailAlpha;
-          ctx.lineWidth = 1.6 + 2.2 * u;
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        if (stormTheme) {
+          for (var c = tailStart + cStep; c <= maxIdx + cStep; c += cStep) {
+            var a = pts[Math.max(0, c - cStep)];
+            var b = c <= maxIdx ? pts[c] : tip;
+            var u = clamp01(1 - (headDist - b.s) / cometSpan);
+            if (u <= 0.01) continue;
+            var hi = rainIdx(b.s * 0.5 - flow);
+            ctx.strokeStyle = RAIN[hi];
+            ctx.globalAlpha = (0.35 + 0.6 * u) * trailAlpha;
+            ctx.lineWidth = 5 + 6 * u;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            ctx.strokeStyle = RAIN_SOFT[hi];
+            ctx.globalAlpha = (0.3 + 0.7 * u) * trailAlpha;
+            ctx.lineWidth = 1.6 + 2.2 * u;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        } else {
+          for (var cPass = 0; cPass < 2; cPass++) {
+            if (cPass === 0 && qTier >= 2) continue;
+            var runHi = -1, runUq = -1, runOpen = false;
+            for (var c = tailStart + cStep; c <= maxIdx + cStep; c += cStep) {
+              var a = pts[Math.max(0, c - cStep)];
+              var b = c <= maxIdx ? pts[c] : tip;
+              var u = clamp01(1 - (headDist - b.s) / cometSpan);
+              if (u <= 0.01) continue;
+              var hi = rainIdx(b.s * 0.5 - flow);
+              var uq = Math.round(u * 20);
+              if (hi !== runHi || uq !== runUq) {
+                if (runOpen) ctx.stroke();
+                var uMid = uq / 20;
+                ctx.strokeStyle = cPass === 0 ? RAIN[hi] : RAIN_SOFT[hi];
+                ctx.globalAlpha = (cPass === 0 ? (0.35 + 0.6 * uMid) : (0.3 + 0.7 * uMid)) * trailAlpha;
+                ctx.lineWidth = cPass === 0 ? (5 + 6 * uMid) : (1.6 + 2.2 * uMid);
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                runHi = hi; runUq = uq; runOpen = true;
+              } else {
+                ctx.lineTo(b.x, b.y);
+              }
+            }
+            if (runOpen) ctx.stroke();
+          }
         }
         ctx.globalAlpha = 1;
       }
@@ -1746,100 +1919,137 @@
       return c;
     }
 
+    var darkHexR = 24, darkHexDx = darkHexR * 1.5, darkHexDy = darkHexR * Math.sqrt(3);
+    var darkHexOffX = [darkHexR, darkHexR * 0.5, -darkHexR * 0.5, -darkHexR, -darkHexR * 0.5, darkHexR * 0.5];
+    var darkHexOffY = [0, darkHexR * 0.8660254, darkHexR * 0.8660254, 0, -darkHexR * 0.8660254, -darkHexR * 0.8660254];
+    var darkHexCells = null, darkHexNodes = null, darkHexBuckets = null;
+    function ensureDarkHexGeom() {
+      if (darkHexCells) return;
+      darkHexCells = [];
+      darkHexBuckets = [];
+      for (var bi = 0; bi < RAIN_N; bi++) darkHexBuckets.push([]);
+      for (var colI = -1; colI * darkHexDx <= panelW + darkHexR * 2; colI++) {
+        var hcx = colI * darkHexDx;
+        var yOff = (colI & 1) ? darkHexDy * 0.5 : 0;
+        for (var rowI = -1; rowI * darkHexDy <= panelH + darkHexDy; rowI++) {
+          var hcy = rowI * darkHexDy + yOff;
+          darkHexCells.push({ x: hcx, y: hcy, baseHue: (colI * darkHexDx + rowI * darkHexDy) * 0.75 });
+        }
+      }
+      darkHexCells.sort(function (a, b) { return a.y - b.y; });
+      darkHexNodes = [];
+      var nIdx = 0;
+      for (var colJ = 0; colJ * darkHexDx <= panelW + darkHexR; colJ++) {
+        for (var rowJ = 0; rowJ * darkHexDy <= panelH + darkHexDy; rowJ++) {
+          nIdx++;
+          if (nIdx % 3 !== 0) continue;
+          var nx = colJ * darkHexDx + darkHexR;
+          var ny = rowJ * darkHexDy + ((colJ & 1) ? darkHexDy * 0.5 : 0);
+          darkHexNodes.push({ x: nx, y: ny, nIdx: nIdx, baseHue: (nx + ny) * 0.75 });
+        }
+      }
+      darkHexNodes.sort(function (a, b) { return a.y - b.y; });
+    }
     function drawHexHoloDark(t, scanY) {
       var holoIn = smoother(clamp01((t - SCAN_START) / 160));
       var holoOut = 1 - smoother(clamp01((t - SCAN_END + 60) / 520));
       var holoA = holoIn * holoOut;
       if (holoA <= 0.005) return;
+      var clipH = Math.min(panelH, Math.max(0, scanY - f.t));
+      if (clipH <= 0.5) return;
+      if (qTier >= 2) {
+        var hc = buildHexCanvas();
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = holoA;
+        var sh = Math.min(hc.height, Math.max(1, Math.round(clipH * hexDpr)));
+        ctx.drawImage(hc, 0, 0, hc.width, sh, f.l, f.t, panelW, sh / hexDpr);
+        ctx.restore();
+        return;
+      }
+      ensureDarkHexGeom();
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      roundedRectPath(ctx, f.l, f.t, panelW, panelH, rad);
-      ctx.clip();
       ctx.beginPath();
-      ctx.rect(f.l, f.t, panelW, Math.max(0, scanY - f.t));
+      ctx.rect(f.l, f.t, panelW, clipH);
       ctx.clip();
 
-      var hexR = 24;
-      var dx = hexR * 1.5;
-      var dy = hexR * Math.sqrt(3);
-      function strokeHexGrid(ox, col, al, lw) {
-        ctx.strokeStyle = col;
-        ctx.globalAlpha = al;
-        ctx.lineWidth = lw;
-        ctx.beginPath();
-        for (var colI = -1; colI * dx <= panelW + hexR * 2; colI++) {
-          var cx = f.l + colI * dx + ox;
-          var yOff = (colI & 1) ? dy * 0.5 : 0;
-          for (var rowI = -1; rowI * dy <= panelH + dy; rowI++) {
-            var cy = f.t + rowI * dy + yOff;
-            if (cy - hexR > scanY + 6) continue;
-            for (var v = 0; v < 6; v++) {
-              var a = (v * Math.PI) / 3;
-              var vx = cx + Math.cos(a) * hexR;
-              var vy = cy + Math.sin(a) * hexR;
-              if (v === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
-            }
-            ctx.closePath();
-          }
-        }
-        ctx.stroke();
+      var hueShift = t * 0.12;
+      for (var bz = 0; bz < RAIN_N; bz++) darkHexBuckets[bz].length = 0;
+      var limY = clipH + darkHexR + 6;
+      for (var ci = 0; ci < darkHexCells.length; ci++) {
+        var cell = darkHexCells[ci];
+        if (cell.y > limY) break;
+        darkHexBuckets[rainIdx(cell.baseHue - hueShift)].push(f.l + cell.x, f.t + cell.y);
       }
-      // Rainbow holographic lattice: each hexagon takes a spectral hue from its diagonal
-      // position, flowing slowly, so the formation shimmers through the full spectrum.
-      var hb = [];
-      for (var hbi = 0; hbi < RAIN_N; hbi++) hb.push([]);
-      for (var colI = -1; colI * dx <= panelW + hexR * 2; colI++) {
-        var hcx = f.l + colI * dx;
-        var yOff = (colI & 1) ? dy * 0.5 : 0;
-        for (var rowI = -1; rowI * dy <= panelH + dy; rowI++) {
-          var hcy = f.t + rowI * dy + yOff;
-          if (hcy - hexR > scanY + 6) continue;
-          hb[rainIdx((colI * dx + rowI * dy) * 0.75 - t * 0.12)].push(hcx, hcy);
-        }
-      }
-      for (var pass = 0; pass < 2; pass++) {
-        ctx.lineWidth = pass === 0 ? 5 : 1.6;
+      var hasP2D = typeof Path2D !== "undefined";
+      if (hasP2D) {
+        var paths = [];
         for (var hbj = 0; hbj < RAIN_N; hbj++) {
-          var cells = hb[hbj];
-          if (!cells.length) continue;
-          ctx.strokeStyle = pass === 0 ? RAIN[hbj] : RAIN_SOFT[hbj];
-          ctx.globalAlpha = holoA * (pass === 0 ? 0.3 : 1);
-          ctx.beginPath();
+          var cells = darkHexBuckets[hbj];
+          if (!cells.length) { paths.push(null); continue; }
+          var p2 = new Path2D();
           for (var cc2 = 0; cc2 < cells.length; cc2 += 2) {
-            for (var v = 0; v < 6; v++) {
-              var va2 = (v * Math.PI) / 3;
-              var vx = cells[cc2] + Math.cos(va2) * hexR;
-              var vy = cells[cc2 + 1] + Math.sin(va2) * hexR;
-              if (v === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
-            }
-            ctx.closePath();
+            var cx0 = cells[cc2], cy0 = cells[cc2 + 1];
+            p2.moveTo(cx0 + darkHexOffX[0], cy0 + darkHexOffY[0]);
+            p2.lineTo(cx0 + darkHexOffX[1], cy0 + darkHexOffY[1]);
+            p2.lineTo(cx0 + darkHexOffX[2], cy0 + darkHexOffY[2]);
+            p2.lineTo(cx0 + darkHexOffX[3], cy0 + darkHexOffY[3]);
+            p2.lineTo(cx0 + darkHexOffX[4], cy0 + darkHexOffY[4]);
+            p2.lineTo(cx0 + darkHexOffX[5], cy0 + darkHexOffY[5]);
+            p2.closePath();
           }
-          ctx.stroke();
+          paths.push(p2);
+        }
+        ctx.lineWidth = 5;
+        ctx.globalAlpha = holoA * 0.3;
+        for (var p0 = 0; p0 < RAIN_N; p0++) {
+          if (!paths[p0]) continue;
+          ctx.strokeStyle = RAIN[p0];
+          ctx.stroke(paths[p0]);
+        }
+        ctx.lineWidth = 1.6;
+        ctx.globalAlpha = holoA;
+        for (var p1 = 0; p1 < RAIN_N; p1++) {
+          if (!paths[p1]) continue;
+          ctx.strokeStyle = RAIN_SOFT[p1];
+          ctx.stroke(paths[p1]);
+        }
+      } else {
+        for (var pass = 0; pass < 2; pass++) {
+          ctx.lineWidth = pass === 0 ? 5 : 1.6;
+          ctx.globalAlpha = holoA * (pass === 0 ? 0.3 : 1);
+          for (var hbj2 = 0; hbj2 < RAIN_N; hbj2++) {
+            var cells2 = darkHexBuckets[hbj2];
+            if (!cells2.length) continue;
+            ctx.strokeStyle = pass === 0 ? RAIN[hbj2] : RAIN_SOFT[hbj2];
+            ctx.beginPath();
+            for (var cc3 = 0; cc3 < cells2.length; cc3 += 2) {
+              var cx1 = cells2[cc3], cy1 = cells2[cc3 + 1];
+              ctx.moveTo(cx1 + darkHexOffX[0], cy1 + darkHexOffY[0]);
+              for (var v = 1; v < 6; v++) ctx.lineTo(cx1 + darkHexOffX[v], cy1 + darkHexOffY[v]);
+              ctx.closePath();
+            }
+            ctx.stroke();
+          }
         }
       }
 
       // Glowing nodes where hexes meet, twinkling gently.
-      ctx.fillStyle = "#FFFFFF";
-      var nIdx = 0;
-      for (var colJ = 0; colJ * dx <= panelW + hexR; colJ++) {
-        for (var rowJ = 0; rowJ * dy <= panelH + dy; rowJ++) {
-          nIdx++;
-          if (nIdx % 3 !== 0) continue;
-          var nx = f.l + colJ * dx + hexR;
-          var ny = f.t + rowJ * dy + ((colJ & 1) ? dy * 0.5 : 0);
-          if (ny > scanY) continue;
-          var twk = 0.5 + 0.5 * Math.sin(t * 0.012 + nIdx);
-          stamp(ctx, SPR.rain[rainIdx((nx - f.l + ny - f.t) * 0.75 - t * 0.12)], nx, ny, 8, holoA * (0.5 + 0.5 * twk));
-        }
+      for (var ni = 0; ni < darkHexNodes.length; ni++) {
+        var nd = darkHexNodes[ni];
+        if (nd.y > clipH) break;
+        var twk = 0.5 + 0.5 * Math.sin(t * 0.012 + nd.nIdx);
+        stamp(ctx, SPR.rain[rainIdx(nd.baseHue - hueShift)], f.l + nd.x, f.t + nd.y, 8, holoA * (0.5 + 0.5 * twk));
       }
 
       // Circuit traces running across the hologram.
       ctx.lineCap = "round";
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = holoA * 0.95;
       for (var c = 0; c < circuits.length; c++) {
         var cc = circuits[c];
         ctx.strokeStyle = RAIN_SOFT[rainIdx(cc.hue + t * 0.15)];
-        ctx.globalAlpha = holoA * 0.95;
-        ctx.lineWidth = 2;
         ctx.beginPath();
         if (cc.horiz) {
           var y = f.t + cc.a * panelH;
@@ -1858,13 +2068,14 @@
 
       // Energy wash trailing the scanline.
       if (scanY < f.b + 40) {
-        var wash = ctx.createLinearGradient(0, Math.max(f.t, scanY - 120), 0, scanY);
+        var wTop = Math.max(f.t, scanY - 120);
+        var wash = ctx.createLinearGradient(0, wTop, 0, scanY);
         wash.addColorStop(0, "rgba(90,40,255,0)");
         wash.addColorStop(0.55, "hsla(" + ((t * 0.2) % 360).toFixed(0) + ",100%,55%," + (0.2 * holoA).toFixed(3) + ")");
         wash.addColorStop(1, "hsla(" + ((t * 0.2 + 120) % 360).toFixed(0) + ",100%,58%," + (0.45 * holoA).toFixed(3) + ")");
         ctx.globalAlpha = 1;
         ctx.fillStyle = wash;
-        ctx.fillRect(f.l, Math.max(f.t, scanY - 120), panelW, 120);
+        ctx.fillRect(f.l, wTop, panelW, Math.max(0, scanY - wTop));
       }
       ctx.restore();
     }
@@ -1880,7 +2091,7 @@
       if (clipH <= 0.5) return;
       ctx.save();
       ctx.globalCompositeOperation = platinumBlend();
-      ctx.globalAlpha = holoA;
+      ctx.globalAlpha = holoA * 0.22;
       var sh = Math.min(hc.height, Math.max(1, Math.round(clipH * hexDpr)));
       ctx.drawImage(hc, 0, 0, hc.width, sh, f.l, f.t, panelW, clipH);
       if (scanY < f.b + 40) {
@@ -1889,8 +2100,8 @@
         var topY = Math.max(f.t, scanY - 120);
         var wash = ctx.createLinearGradient(0, topY, 0, scanY);
         wash.addColorStop(0, "rgba(90,40,255,0)");
-        wash.addColorStop(0.55, "hsla(" + ((t * 0.2) % 360).toFixed(0) + ",100%,55%," + (0.2 * holoA).toFixed(3) + ")");
-        wash.addColorStop(1, "hsla(" + ((t * 0.2 + 120) % 360).toFixed(0) + ",100%,58%," + (0.45 * holoA).toFixed(3) + ")");
+        wash.addColorStop(0.55, "hsla(" + ((t * 0.2) % 360).toFixed(0) + ",100%,55%," + (0.05 * holoA).toFixed(3) + ")");
+        wash.addColorStop(1, "hsla(" + ((t * 0.2 + 120) % 360).toFixed(0) + ",100%,58%," + (0.10 * holoA).toFixed(3) + ")");
         ctx.globalAlpha = 1;
         ctx.fillStyle = wash;
         ctx.fillRect(f.l, topY, panelW, Math.max(0, scanY - topY));
@@ -1967,7 +2178,7 @@
       bursts.push({ x: x, y: y, t0: tLand, hue: hue });
       ripples.push({ t0: tLand, hue: hue });
       var fw = Math.max(0.78, Math.min(1.3, panelW / 370));
-      var emberN = qTier >= 2 ? 14 : (qTier === 1 ? 22 : 36);
+      var emberN = qTier >= 2 ? 14 : ((stormTheme && qTier === 1) ? 22 : 36);
       for (var i = 0; i < emberN; i++) {
         var ang = (i / emberN) * Math.PI * 2 + rnd() * 0.16;
         var spd = (130 + rnd() * 210) * fw;
@@ -2015,6 +2226,7 @@
       ctx.save();
       ctx.globalCompositeOperation = platinumBlend();
       // Perimeter ripples: rainbow lines resonating around the chat box edge.
+      var ripStep = qTier >= 2 ? 2 : 1;
       for (var r = 0; r < ripples.length; r++) {
         var rp = ripples[r];
         var age = t - rp.t0;
@@ -2022,20 +2234,50 @@
         var env = Math.min(1, age / 120) * (1 - smoother(clamp01((age - 1500) / 800)));
         if (env <= 0.01) continue;
         var phase = age * 0.006;
-        for (var pass = 0; pass < 2; pass++) {
-          ctx.lineWidth = pass === 0 ? 7 : 2.4;
-          var prev = null;
-          for (var i = 0; i <= perim.length; i++) {
-            var p = perim[i % perim.length];
-            var wave = Math.sin(p.u * Math.PI * 2 * 5 - phase * 2 + r);
-            var hue = rainIdx(p.u * 360 * 2 + rp.hue + age * 0.25);
-            var amp = (pass === 0 ? 0.35 : 0.95) * env * fade * (0.55 + 0.45 * wave);
-            ctx.strokeStyle = pass === 0 ? RAIN[hue] : RAIN_SOFT[hue];
-            ctx.globalAlpha = Math.max(0, amp);
-            if (prev) {
-              ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+        var startPass = qTier >= 2 ? 1 : 0;
+        if (stormTheme) {
+          for (var pass = 0; pass < 2; pass++) {
+            ctx.lineWidth = pass === 0 ? 7 : 2.4;
+            var prev = null;
+            for (var i = 0; i <= perim.length; i++) {
+              var p = perim[i % perim.length];
+              var wave = Math.sin(p.u * Math.PI * 2 * 5 - phase * 2 + r);
+              var hue = rainIdx(p.u * 360 * 2 + rp.hue + age * 0.25);
+              var amp = (pass === 0 ? 0.35 : 0.95) * env * fade * (0.55 + 0.45 * wave);
+              ctx.strokeStyle = pass === 0 ? RAIN[hue] : RAIN_SOFT[hue];
+              ctx.globalAlpha = Math.max(0, amp);
+              if (prev) {
+                ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+              }
+              prev = p;
             }
-            prev = p;
+          }
+        } else {
+          for (var pass = startPass; pass < 2; pass++) {
+            ctx.lineWidth = pass === 0 ? 7 : 2.4;
+            var baseAmp = (pass === 0 ? 0.35 : 0.95) * env * fade;
+            var prev = perim[0];
+            var runHue = -1, runAq = -1, runOpen = false;
+            for (var i = ripStep; i <= perim.length; i += ripStep) {
+              var p = perim[i % perim.length];
+              var wave = Math.sin(p.u * Math.PI * 2 * 5 - phase * 2 + r);
+              var hue = rainIdx(p.u * 360 * 2 + rp.hue + age * 0.25);
+              var amp = Math.max(0, baseAmp * (0.55 + 0.45 * wave));
+              var aq = Math.round(amp * 24);
+              if (hue !== runHue || aq !== runAq) {
+                if (runOpen) ctx.stroke();
+                ctx.strokeStyle = pass === 0 ? RAIN[hue] : RAIN_SOFT[hue];
+                ctx.globalAlpha = aq / 24;
+                ctx.beginPath();
+                ctx.moveTo(prev.x, prev.y);
+                ctx.lineTo(p.x, p.y);
+                runHue = hue; runAq = aq; runOpen = true;
+              } else {
+                ctx.lineTo(p.x, p.y);
+              }
+              prev = p;
+            }
+            if (runOpen) ctx.stroke();
           }
         }
       }
@@ -2075,62 +2317,145 @@
           var expand = 1 - Math.exp(-5.2 * lp);
           var tailP = Math.max(0, lp - 0.25);
           var expandTail = 1 - Math.exp(-5.2 * tailP);
-          for (var rs = 0; rs < count; rs++) {
-            var rang = (rs / count) * Math.PI * 2 + bu.hue * 0.01 + layer * 0.19;
-            var reachMax = (layer === 0 ? (rs % 2 ? 96 : 120) : 61) * fwScale;
-            var r1 = 6 + reachMax * expand;
-            var r0 = 6 + reachMax * expandTail;
+          if (stormTheme) {
+            for (var rs = 0; rs < count; rs++) {
+              var rang = (rs / count) * Math.PI * 2 + bu.hue * 0.01 + layer * 0.19;
+              var reachMax = (layer === 0 ? (rs % 2 ? 96 : 120) : 61) * fwScale;
+              var r1 = 6 + reachMax * expand;
+              var r0 = 6 + reachMax * expandTail;
+              var drop1 = 34 * fwScale * lp * lp;
+              var drop0 = 34 * fwScale * tailP * tailP;
+              var cx = Math.cos(rang), cy = Math.sin(rang);
+              var x0 = bu.x + cx * r0, y0 = bu.y + cy * r0 + drop0;
+              var x1 = bu.x + cx * r1, y1 = bu.y + cy * r1 + drop1;
+              var xm = bu.x + cx * (r0 + r1) * 0.5, ym = bu.y + cy * (r0 + r1) * 0.5 + (drop0 + drop1) * 0.35;
+              var rh = rainIdx(bu.hue + rs * (360 / count) + layer * 150 + ba * 0.08);
+              if (qTier === 0) {
+                ctx.strokeStyle = RAIN[rh];
+                ctx.globalAlpha = bfade * 0.32;
+                ctx.lineWidth = (layer === 0 ? 6.5 : 4.5) * (1 - lp) + 1;
+                ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(xm, ym, x1, y1); ctx.stroke();
+              }
+              ctx.strokeStyle = RAIN_SOFT[rh];
+              ctx.globalAlpha = bfade * 0.95;
+              ctx.lineWidth = (layer === 0 ? 2.5 : 1.8) * (1 - lp) + 0.6;
+              ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(xm, ym, x1, y1); ctx.stroke();
+              if (rs % 2 === 0) {
+                var twinkle = 0.65 + 0.35 * Math.sin(ba * 0.025 + rs * 2.1);
+                stamp(ctx, SPR.rain[rh], x1, y1, (layer === 0 ? 8 : 6) * (1 - lp * 0.5), bfade * twinkle);
+              }
+            }
+          } else {
             var drop1 = 34 * fwScale * lp * lp;
             var drop0 = 34 * fwScale * tailP * tailP;
-            var cx = Math.cos(rang), cy = Math.sin(rang);
-            var x0 = bu.x + cx * r0, y0 = bu.y + cy * r0 + drop0;
-            var x1 = bu.x + cx * r1, y1 = bu.y + cy * r1 + drop1;
-            var xm = bu.x + cx * (r0 + r1) * 0.5, ym = bu.y + cy * (r0 + r1) * 0.5 + (drop0 + drop1) * 0.35;
-            var rh = rainIdx(bu.hue + rs * (360 / count) + layer * 150 + ba * 0.08);
-            if (qTier === 0) {
-              ctx.strokeStyle = RAIN[rh];
+            var dropM = (drop0 + drop1) * 0.35;
+            var rayPts = [];
+            for (var rs = 0; rs < count; rs++) {
+              var rang = (rs / count) * Math.PI * 2 + bu.hue * 0.01 + layer * 0.19;
+              var reachMax = (layer === 0 ? (rs % 2 ? 96 : 120) : 61) * fwScale;
+              var r1 = 6 + reachMax * expand;
+              var r0 = 6 + reachMax * expandTail;
+              var rM = (r0 + r1) * 0.5;
+              var cx = Math.cos(rang), cy = Math.sin(rang);
+              rayPts.push(
+                bu.x + cx * r0, bu.y + cy * r0 + drop0,
+                bu.x + cx * rM, bu.y + cy * rM + dropM,
+                bu.x + cx * r1, bu.y + cy * r1 + drop1,
+                rainIdx(bu.hue + rs * (360 / count) + layer * 150 + ba * 0.08)
+              );
+            }
+            if (qTier === 0 || (!stormTheme && qTier === 1)) {
               ctx.globalAlpha = bfade * 0.32;
               ctx.lineWidth = (layer === 0 ? 6.5 : 4.5) * (1 - lp) + 1;
-              ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(xm, ym, x1, y1); ctx.stroke();
+              for (var ri0 = 0; ri0 < rayPts.length; ri0 += 7) {
+                ctx.strokeStyle = RAIN[rayPts[ri0 + 6]];
+                ctx.beginPath(); ctx.moveTo(rayPts[ri0], rayPts[ri0 + 1]); ctx.quadraticCurveTo(rayPts[ri0 + 2], rayPts[ri0 + 3], rayPts[ri0 + 4], rayPts[ri0 + 5]); ctx.stroke();
+              }
             }
-            ctx.strokeStyle = RAIN_SOFT[rh];
             ctx.globalAlpha = bfade * 0.95;
             ctx.lineWidth = (layer === 0 ? 2.5 : 1.8) * (1 - lp) + 0.6;
-            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(xm, ym, x1, y1); ctx.stroke();
-            if (rs % 2 === 0) {
-              var twinkle = 0.65 + 0.35 * Math.sin(ba * 0.025 + rs * 2.1);
-              stamp(ctx, SPR.rain[rh], x1, y1, (layer === 0 ? 8 : 6) * (1 - lp * 0.5), bfade * twinkle);
+            for (var ri1 = 0; ri1 < rayPts.length; ri1 += 7) {
+              ctx.strokeStyle = RAIN_SOFT[rayPts[ri1 + 6]];
+              ctx.beginPath(); ctx.moveTo(rayPts[ri1], rayPts[ri1 + 1]); ctx.quadraticCurveTo(rayPts[ri1 + 2], rayPts[ri1 + 3], rayPts[ri1 + 4], rayPts[ri1 + 5]); ctx.stroke();
+            }
+            var tipRad = (layer === 0 ? 8 : 6) * (1 - lp * 0.5);
+            for (var rs2 = 0; rs2 < count; rs2 += 2) {
+              var rOff = rs2 * 7;
+              var twinkle = 0.65 + 0.35 * Math.sin(ba * 0.025 + rs2 * 2.1);
+              stamp(ctx, SPR.rain[rayPts[rOff + 6]], rayPts[rOff + 4], rayPts[rOff + 5], tipRad, bfade * twinkle);
             }
           }
         }
         ctx.globalAlpha = 1;
       }
       // Embers: drift out, droop under gravity and twinkle as they fade.
-      for (var e = 0; e < embers.length; e++) {
-        var em = embers[e];
-        var ea = t - em.t0;
-        if (ea < 0 || ea > em.life) continue;
-        var s = ea / 1000;
-        var drag = (1 - Math.exp(-2.2 * s)) / 2.2;
-        var ex = em.x + em.vx * drag;
-        var ey = em.y + em.vy * drag + 0.5 * 70 * s * s; // droop
-        var u = ea / em.life;
-        var tw = 0.65 + 0.35 * Math.sin(em.tw + ea * 0.03);
-        var al = (1 - smoother(u)) * tw * fade;
-        var hi = rainIdx(em.hue);
-        var sPrev = Math.max(0, s - 0.11);
-        var dragP = (1 - Math.exp(-2.2 * sPrev)) / 2.2;
-        var px2 = em.x + em.vx * dragP, py2 = em.y + em.vy * dragP + 0.5 * 70 * sPrev * sPrev;
-        ctx.globalAlpha = al * 0.8;
-        ctx.strokeStyle = RAIN[hi];
-        ctx.lineWidth = em.r * 1.1;
-        ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(px2, py2); ctx.lineTo(ex, ey); ctx.stroke();
-        stamp(ctx, SPR.rain[hi], ex, ey, em.r * 3.6, al);
-        if (!stormTheme) {
-          ctx.globalAlpha = al;
-          ctx.fillStyle = RAIN_SOFT[hi];
-          ctx.beginPath(); ctx.arc(ex, ey, em.r * 0.7, 0, Math.PI * 2); ctx.fill();
+      if (stormTheme) {
+        for (var e = 0; e < embers.length; e++) {
+          var em = embers[e];
+          var ea = t - em.t0;
+          if (ea < 0 || ea > em.life) continue;
+          var s = ea / 1000;
+          var drag = (1 - Math.exp(-2.2 * s)) / 2.2;
+          var ex = em.x + em.vx * drag;
+          var ey = em.y + em.vy * drag + 0.5 * 70 * s * s; // droop
+          var u = ea / em.life;
+          var tw = 0.65 + 0.35 * Math.sin(em.tw + ea * 0.03);
+          var al = (1 - smoother(u)) * tw * fade;
+          var hi = rainIdx(em.hue);
+          var sPrev = Math.max(0, s - 0.11);
+          var dragP = (1 - Math.exp(-2.2 * sPrev)) / 2.2;
+          var px2 = em.x + em.vx * dragP, py2 = em.y + em.vy * dragP + 0.5 * 70 * sPrev * sPrev;
+          ctx.globalAlpha = al * 0.8;
+          ctx.strokeStyle = RAIN[hi];
+          ctx.lineWidth = em.r * 1.1;
+          ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(px2, py2); ctx.lineTo(ex, ey); ctx.stroke();
+          stamp(ctx, SPR.rain[hi], ex, ey, em.r * 3.6, al);
+          if (!stormTheme) {
+            ctx.globalAlpha = al;
+            ctx.fillStyle = RAIN_SOFT[hi];
+            ctx.beginPath(); ctx.arc(ex, ey, em.r * 0.7, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      } else {
+        if (embers.length) {
+          var liveEmbers = [];
+          for (var e = 0; e < embers.length; e++) {
+            var em = embers[e];
+            var ea = t - em.t0;
+            if (ea < 0 || ea > em.life) continue;
+            var s = ea / 1000;
+            var drag = (1 - Math.exp(-2.2 * s)) / 2.2;
+            var ex = em.x + em.vx * drag;
+            var ey = em.y + em.vy * drag + 35 * s * s; // droop
+            var u = ea / em.life;
+            var tw = 0.65 + 0.35 * Math.sin(em.tw + ea * 0.03);
+            var al = (1 - smoother(u)) * tw * fade;
+            if (al <= 0.004) continue;
+            var hi = rainIdx(em.hue);
+            var sPrev = Math.max(0, s - 0.11);
+            var dragP = (1 - Math.exp(-2.2 * sPrev)) / 2.2;
+            liveEmbers.push(ex, ey, em.x + em.vx * dragP, em.y + em.vy * dragP + 35 * sPrev * sPrev, al, hi, em.r);
+          }
+          if (liveEmbers.length) {
+            ctx.lineCap = "round";
+            for (var e1 = 0; e1 < liveEmbers.length; e1 += 7) {
+              ctx.globalAlpha = liveEmbers[e1 + 4] * 0.8;
+              ctx.strokeStyle = RAIN[liveEmbers[e1 + 5]];
+              ctx.lineWidth = liveEmbers[e1 + 6] * 1.1;
+              ctx.beginPath(); ctx.moveTo(liveEmbers[e1 + 2], liveEmbers[e1 + 3]); ctx.lineTo(liveEmbers[e1], liveEmbers[e1 + 1]); ctx.stroke();
+            }
+            for (var e2 = 0; e2 < liveEmbers.length; e2 += 7) {
+              stamp(ctx, SPR.rain[liveEmbers[e2 + 5]], liveEmbers[e2], liveEmbers[e2 + 1], liveEmbers[e2 + 6] * 3.6, liveEmbers[e2 + 4]);
+            }
+            if (!stormTheme) {
+              for (var e3 = 0; e3 < liveEmbers.length; e3 += 7) {
+                ctx.globalAlpha = liveEmbers[e3 + 4];
+                ctx.fillStyle = RAIN_SOFT[liveEmbers[e3 + 5]];
+                ctx.beginPath(); ctx.arc(liveEmbers[e3], liveEmbers[e3 + 1], liveEmbers[e3 + 6] * 0.7, 0, Math.PI * 2); ctx.fill();
+              }
+            }
+          }
         }
       }
       ctx.restore();
@@ -2465,14 +2790,24 @@
       ctx.restore();
     }
 
+    function releaseLayer(c) {
+      if (c) { c.width = 0; c.height = 0; }
+    }
+    if (!stormTheme) {
+      releaseDarkLayers = function () {
+        releaseLayer(darkVeilCanvas); releaseLayer(darkVeilCutCanvas); releaseLayer(hexCanvas);
+        darkVeilCanvas = null; darkVeilCutCanvas = null; hexCanvas = null;
+        darkHexCells = null; darkHexNodes = null; darkHexBuckets = null;
+      };
+    }
+
     runShapeLoop(function (rawWall, now) {
       if (rawWall > 0 && qLastNow > 0) {
         var fdt = now - qLastNow;
         if (qSamples.length < 10) {
           qSamples.push(fdt);
-          if (qSamples.length === 3 && !hexCanvas) {
-            if (stormTheme) withPlatinum(function () { buildHexCanvas(); });
-            else buildHexCanvas();
+          if (qSamples.length === 3 && stormTheme && !hexCanvas) {
+            withPlatinum(function () { buildHexCanvas(); });
           }
           if (qSamples.length === 10) {
             var sorted = qSamples.slice().sort(function (a, b) { return a - b; });
@@ -2486,9 +2821,11 @@
             else if (med > 21 || slow28 >= 3) applyQualityTier(1);
           }
         } else if (qTier < 2) {
-          if (fdt > 28) {
+          var streakLim = (!stormTheme && qTier === 1) ? 38 : 28;
+          var streakNeed = (!stormTheme && qTier === 1) ? 4 : (qTier === 0 ? 2 : 3);
+          if (fdt > streakLim) {
             qSlowStreak++;
-            if (qSlowStreak >= (qTier === 0 ? 2 : 3)) { applyQualityTier(qTier + 1); qSlowStreak = 0; }
+            if (qSlowStreak >= streakNeed) { applyQualityTier(qTier + 1); qSlowStreak = 0; }
           } else {
             qSlowStreak = 0;
           }
@@ -2515,6 +2852,18 @@
         revealBottom = f.t + panelH * sp;
       }
       drawVeil(t, revealBottom);
+      if (!stormTheme) {
+        if (revealBottom >= f.b + 26 && darkVeilCanvas) {
+          releaseLayer(darkVeilCanvas); darkVeilCanvas = null;
+        }
+      }
+      if (!stormTheme && t >= 550 && t < 950) {
+        if (!darkVeilCutCanvas) {
+          darkVeilCutCanvas = buildDarkVeil(true);
+        } else if (!darkHexCells && qTier === 0) {
+          ensureDarkHexGeom();
+        }
+      }
 
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
@@ -2681,31 +3030,60 @@
         }
         stamp(ctx, SPR.rain[rainIdx(colP * 360)], mx, my, lerp(24, 80, easeOut(colP)), flash * 0.8);
         stamp(ctx, SPR.white, mx, my, lerp(8, 22, easeOut(colP)), flash * 0.6);
-        // Shockwave rings expanding inward across the panel.
-        ctx.save();
-        roundedRectPath(ctx, f.l - 40, f.t - 40, panelW + 80, panelH + 80, rad);
-        ctx.clip();
-        for (var w = 0; w < 3; w++) {
-          var wp = clamp01((colP - w * 0.1) / 0.8);
-          if (wp <= 0 || wp >= 1) continue;
-          var wr = lerp(8, Math.min(panelW, panelH) * 0.95, easeOut(wp));
-          var wa = (1 - wp) * (w === 1 ? 0.7 : 0.95);
-          // Each shockwave is a rainbow arc: spectral segments sweep along the quarter circle.
-          var SEG = 18;
-          for (var sg3 = 0; sg3 < SEG; sg3++) {
-            var a0 = (sg3 / SEG) * Math.PI * 0.5, a1 = ((sg3 + 1.08) / SEG) * Math.PI * 0.5;
-            var wHue = rainIdx(sg3 * (360 / SEG) + w * 40 - colP * 300);
-            ctx.globalAlpha = wa * 0.4;
-            ctx.strokeStyle = RAIN[wHue];
-            ctx.lineWidth = 14 * (1 - wp) + 3;
-            ctx.beginPath(); ctx.arc(mx, my, wr, a0, a1); ctx.stroke();
-            ctx.globalAlpha = wa;
-            ctx.strokeStyle = RAIN_SOFT[wHue];
-            ctx.lineWidth = 3.2 * (1 - wp) + 1.2;
-            ctx.beginPath(); ctx.arc(mx, my, wr, a0, a1); ctx.stroke();
+        if (stormTheme) {
+          // Shockwave rings expanding inward across the panel.
+          ctx.save();
+          roundedRectPath(ctx, f.l - 40, f.t - 40, panelW + 80, panelH + 80, rad);
+          ctx.clip();
+          for (var w = 0; w < 3; w++) {
+            var wp = clamp01((colP - w * 0.1) / 0.8);
+            if (wp <= 0 || wp >= 1) continue;
+            var wr = lerp(8, Math.min(panelW, panelH) * 0.95, easeOut(wp));
+            var wa = (1 - wp) * (w === 1 ? 0.7 : 0.95);
+            // Each shockwave is a rainbow arc: spectral segments sweep along the quarter circle.
+            var SEG = 18;
+            for (var sg3 = 0; sg3 < SEG; sg3++) {
+              var a0 = (sg3 / SEG) * Math.PI * 0.5, a1 = ((sg3 + 1.08) / SEG) * Math.PI * 0.5;
+              var wHue = rainIdx(sg3 * (360 / SEG) + w * 40 - colP * 300);
+              ctx.globalAlpha = wa * 0.4;
+              ctx.strokeStyle = RAIN[wHue];
+              ctx.lineWidth = 14 * (1 - wp) + 3;
+              ctx.beginPath(); ctx.arc(mx, my, wr, a0, a1); ctx.stroke();
+              ctx.globalAlpha = wa;
+              ctx.strokeStyle = RAIN_SOFT[wHue];
+              ctx.lineWidth = 3.2 * (1 - wp) + 1.2;
+              ctx.beginPath(); ctx.arc(mx, my, wr, a0, a1); ctx.stroke();
+            }
           }
+          ctx.restore();
+        } else {
+          // Shockwave rings expanding inward across the panel.
+          ctx.save();
+          for (var w = 0; w < 3; w++) {
+            var wp = clamp01((colP - w * 0.1) / 0.8);
+            if (wp <= 0 || wp >= 1) continue;
+            var wr = lerp(8, Math.min(panelW, panelH) * 0.95, easeOut(wp));
+            var wa = (1 - wp) * (w === 1 ? 0.7 : 0.95);
+            var SEG = qTier >= 2 ? 12 : 18;
+            if (qTier < 2) {
+              ctx.globalAlpha = wa * 0.4;
+              ctx.lineWidth = 14 * (1 - wp) + 3;
+              for (var sg3 = 0; sg3 < SEG; sg3++) {
+                var a0 = (sg3 / SEG) * Math.PI * 0.5, a1 = ((sg3 + 1.08) / SEG) * Math.PI * 0.5;
+                ctx.strokeStyle = RAIN[rainIdx(sg3 * (360 / SEG) + w * 40 - colP * 300)];
+                ctx.beginPath(); ctx.arc(mx, my, wr, a0, a1); ctx.stroke();
+              }
+            }
+            ctx.globalAlpha = wa;
+            ctx.lineWidth = 3.2 * (1 - wp) + 1.2;
+            for (var sg4 = 0; sg4 < SEG; sg4++) {
+              var a0b = (sg4 / SEG) * Math.PI * 0.5, a1b = ((sg4 + 1.08) / SEG) * Math.PI * 0.5;
+              ctx.strokeStyle = RAIN_SOFT[rainIdx(sg4 * (360 / SEG) + w * 40 - colP * 300)];
+              ctx.beginPath(); ctx.arc(mx, my, wr, a0b, a1b); ctx.stroke();
+            }
+          }
+          ctx.restore();
         }
-        ctx.restore();
         // Starburst.
         ctx.save();
         ctx.translate(mx, my);
@@ -2745,6 +3123,9 @@
       }
       drawFireworksForTheme(t, 1);
       if (t >= INTRO_END) {
+        if (!stormTheme && releaseDarkLayers) {
+          releaseDarkLayers(); releaseDarkLayers = null;
+        }
         fxShowDone = true;
         if (stormTheme && motion === "opening") startStormMatchLoop();
         fxLinger = { start: now, base: INTRO_END, draw: drawFireworksForTheme, dpr: dpr, vw: g.vw, vh: g.vh, end: INTRO_END + 2100 };
@@ -2793,16 +3174,22 @@
   // Settled storm behind the open chat (storm theme). CSS animations drift the cloud
   // layers slowly and give an occasional soft distant colour flash. They are paused
   // whenever the panel or the tab is hidden, and never run with reduced motion.
+  // DALI Two reveals the page again shortly after the chat settles.
+  var stormBackdropTimer = null;
+  var stormBackdropGone = false;
+  var stormFlashFrame = 0;
+  var stormFlashTick = null;
   var stormFlashColours = ["255,120,220", "120,200,255", "180,140,255", "120,255,210", "255,190,110"];
   var stormFlashIndex = 0;
   function stormLiveWanted() {
-    return stormTheme && motion === "open" && !document.hidden && !reducedMotion();
+    return stormTheme && !stormBackdropGone && motion === "open" && !document.hidden && !reducedMotion();
   }
   function syncStormLive() {
     if (!stormTheme) return;
-    var on = stormTheme && (motion === "open" || motion === "opening") && !reducedMotion();
+    var on = stormTheme && !stormBackdropGone && (motion === "open" || motion === "opening") && !reducedMotion();
     stormLive.classList.toggle("albie2-storm-live-on", on);
     stormLive.classList.toggle("albie2-storm-live-paused", !stormLiveWanted());
+    if (stormFlashTick) stormFlashTick();
   }
   if (stormTheme) {
     document.addEventListener("visibilitychange", syncStormLive);
@@ -2816,7 +3203,13 @@
     var flashPeaks = [{ at: 0.70 * 6500, peak: 0.55 }, { at: 0.80 * 6500, peak: 0.42 }];
     var flashAllowed = [false, false];
     function settledFlashFrame(now) {
+      stormFlashFrame = 0;
       if (!stormTheme) return;
+      if (stormBackdropGone || reducedMotion() || (motion !== "open" && motion !== "opening")) {
+        flashLayer.style.opacity = "0";
+        flashCycleStart = 0;
+        return;
+      }
       if (!stormLiveWanted()) {
         flashLayer.style.opacity = "0";
         flashCycleStart = 0;
@@ -2848,9 +3241,13 @@
         }
         flashLayer.style.opacity = op.toFixed(3);
       }
-      window.requestAnimationFrame(settledFlashFrame);
+      stormFlashFrame = window.requestAnimationFrame(settledFlashFrame);
     }
-    window.requestAnimationFrame(settledFlashFrame);
+    stormFlashTick = function () {
+      if (!stormFlashFrame && stormTheme && !stormBackdropGone && !reducedMotion() && (motion === "open" || motion === "opening")) {
+        stormFlashFrame = window.requestAnimationFrame(settledFlashFrame);
+      }
+    };
   }
 
   // Compositor-only (transform + opacity) storm and sunny sky layers inside stormLive.
@@ -2975,6 +3372,7 @@
   }
   function startStormMatchLoop() {
     stopStormMatchLoop();
+    if (stormTheme && stormBackdropGone) return;
     if (!stormMatchActive || reducedMotion() || !stormPortrait()) return;
     if (stormLayerState && stormLayerState.sunny && stormLayerState.sunny.el) {
       setLayerOp(stormLayerState.sunny, 0);
@@ -3012,6 +3410,57 @@
       layer.style.opacity = "";
       layer.style.display = "";
     });
+  }
+
+  function cancelStormBackdropTimer() {
+    if (!stormTheme) return;
+    clearTimeout(stormBackdropTimer);
+    stormBackdropTimer = null;
+  }
+  function endStormBackdrop() {
+    if (!stormTheme) return;
+    cancelStormBackdropTimer();
+    stormBackdropGone = true;
+    stormLive.classList.remove("albie2-storm-live-on", "albie2-storm-fading");
+    root.classList.add("albie2-storm-clear");
+    clearStormMatch();
+    if (stormFlashFrame) { window.cancelAnimationFrame(stormFlashFrame); stormFlashFrame = 0; }
+    stormLive.querySelector(".albie2-storm-flash").style.opacity = "0";
+    syncStormLive();
+    if (motion === "open") hideFxCanvas();
+  }
+  function resetStormBackdrop() {
+    if (!stormTheme) return;
+    cancelStormBackdropTimer();
+    stormBackdropGone = false;
+    stormLive.classList.remove("albie2-storm-fading");
+    root.classList.remove("albie2-storm-clear");
+  }
+  function scheduleStormBackdrop(immediate) {
+    if (!stormTheme) return;
+    cancelStormBackdropTimer();
+    if (reducedMotion() || typeof panel.animate !== "function") { endStormBackdrop(); return; }
+    function fade() {
+      stormBackdropTimer = null;
+      if (motion !== "open") return;
+      if (reducedMotion()) { endStormBackdrop(); return; }
+      stormLive.classList.add("albie2-storm-fading");
+      root.classList.add("albie2-storm-clear");
+      // Remove the backdrop and any remaining effects after the fade.
+      var remaining = immediate ? 700 : Math.max(0, 2700 - (performance.now() - settledAt));
+      stormBackdropTimer = setTimeout(endStormBackdrop, remaining);
+    }
+    var settledAt = performance.now();
+    if (immediate) fade();
+    else stormBackdropTimer = setTimeout(fade, 2000);
+  }
+  if (stormTheme && window.matchMedia) {
+    var stormReduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var onStormReduce = function () {
+      if (reducedMotion() && isOpen()) endStormBackdrop();
+    };
+    if (stormReduceQuery.addEventListener) stormReduceQuery.addEventListener("change", onStormReduce);
+    else if (stormReduceQuery.addListener) stormReduceQuery.addListener(onStormReduce);
   }
 
   function showSkipButton() {
@@ -3062,7 +3511,7 @@
     clearShapeStyles();
     setPartsInert(false);
     clearKeyboard();
-    if (stormTheme) { stormLive.classList.remove("albie2-storm-live-on"); clearStormMatch(); syncStormLive(); }
+    if (stormTheme) { cancelStormBackdropTimer(); stormLive.classList.remove("albie2-storm-live-on"); clearStormMatch(); syncStormLive(); }
     avatarBtn.setAttribute("aria-expanded", "false");
     stopAudio();
     pillReturn();
@@ -3098,6 +3547,7 @@
     if (stormTheme) {
       syncStormMatch(stormMatchT, 0, 1, 0.58, 0);
       startStormMatchLoop();
+      scheduleStormBackdrop(!fxShowDone);
     }
     focusAfterOpen();
   }
@@ -3169,6 +3619,7 @@
   }
   function openPanel() {
     if (isOpen()) return;
+    if (stormTheme) resetStormBackdrop();
     clearTimeout(focusTimer);
     clearTimeout(motionTimer);
     motionTimer = null;
@@ -3187,6 +3638,7 @@
     checkVoiceStatus(false);
     if (canAnimate() && introSkipped()) {
       motion = "open";
+      if (stormTheme) endStormBackdrop();
       syncStormLive();
       syncReplay();
       focusAfterOpen();
@@ -3204,12 +3656,14 @@
       if (motion === "opening") showIntroControls();
     } else if (typeof panel.animate === "function" && reducedMotion()) {
       motion = "open";
+      if (stormTheme) endStormBackdrop();
       play(panel, [{ opacity: 0 }, { opacity: 1 }], { duration: FADE_MS, easing: "ease-out" });
       motionTimer = setTimeout(function () { motionTimer = null; stopMotionAnims(); }, FADE_MS + 100);
       syncStormLive();
       focusAfterOpen();
     } else {
       motion = "open";
+      if (stormTheme) endStormBackdrop();
       syncStormLive();
       focusAfterOpen();
     }
@@ -3228,7 +3682,7 @@
     shellEl.classList.remove("albie2-shell-on");
     fillEl.classList.remove("albie2-fill-on");
     clearKeyboard();
-    if (stormTheme) { stormLive.classList.remove("albie2-storm-live-on"); clearStormMatch(); }
+    if (stormTheme) { cancelStormBackdropTimer(); stormLive.classList.remove("albie2-storm-live-on"); clearStormMatch(); }
     avatarBtn.setAttribute("aria-expanded", "false");
     stopAudio();
     if (focusBack !== false) avatarBtn.focus({ preventScroll: true });
