@@ -184,3 +184,30 @@ html:has(details.menu[open]) #albie2-root:not(:has(.albie2-panel.albie2-open)){v
   #albie2-root .albie2-panel.albie2-keyboard .albie2-banner,
   #albie2-root .albie2-panel.albie2-keyboard .albie2-chips{display:none}
 }
+
+/* Ask Albie opening and closing animation. The window shape is drawn every frame by albie-widget.js:
+   one rounded rectangle drives the dark fill (clip-path) and the SVG outline together, so they move
+   as one shape. Nothing is scaled, so the stroke stays even. Settled layout is unchanged. */
+#albie2-root .albie2-panel.albie2-open{animation:none}
+#albie2-root .albie2-shell,#albie2-root .albie2-fill,#albie2-root .albie2-fx{display:none}
+#albie2-root .albie2-fill.albie2-fill-on{display:block;position:fixed;top:0;left:0;right:0;bottom:0;width:auto;height:auto;margin:0;padding:0;background:#080b20;pointer-events:none;z-index:-1}
+#albie2-root .albie2-fx.albie2-fx-on{display:block;position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;margin:0;padding:0;pointer-events:none;z-index:3}
+#albie2-root .albie2-shell.albie2-shell-on{display:block;position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;margin:0;padding:0;overflow:visible;pointer-events:none;z-index:3}
+#albie2-root .albie2-shell rect{fill:none;vector-effect:non-scaling-stroke}
+#albie2-root .albie2-shell .albie2-shell-glow{stroke:#7DF9FF;stroke-width:7px;opacity:.38}
+#albie2-root .albie2-shell .albie2-shell-pink{stroke:#FF6BD6;stroke-width:2px;opacity:.7}
+#albie2-root .albie2-shell .albie2-shell-line{stroke:#7DF9FF;stroke-width:2.5px;opacity:1}
+#albie2-root .albie2-shell .albie2-shell-trace{stroke:#FFFFFF;stroke-width:3.5px;stroke-linecap:round;stroke-dasharray:14 86;opacity:0}
+#albie2-root .albie2-panel.albie2-intro,#albie2-root .albie2-panel.albie2-closing{pointer-events:auto}
+#albie2-root .albie2-panel.albie2-closing{pointer-events:none}
+#albie2-root .albie2-avatar-btn.albie2-pressed{animation:albie2-press .4s cubic-bezier(.3,.9,.4,1)}
+@keyframes albie2-press{0%{transform:scale(1)}35%{transform:scale(.86)}70%{transform:scale(1.07)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  #albie2-root .albie2-shell.albie2-shell-on,#albie2-root .albie2-fill.albie2-fill-on,#albie2-root .albie2-fx.albie2-fx-on{display:none}
+  #albie2-root .albie2-avatar-btn.albie2-pressed{animation:none}
+}
+#albie2-root.albie2-pill-return .albie2-pill{animation:albie2-pillin .3s cubic-bezier(.25,.7,.3,1) both,albie2-pillbob 3.2s ease-in-out infinite}
+@keyframes albie2-pillin{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  #albie2-root.albie2-pill-return .albie2-pill{animation:none}
+}
