@@ -8,6 +8,7 @@
 
   var script = document.currentScript;
   var site = (script && script.getAttribute("data-albie-site")) || detectSite();
+  var stormTheme = !!(script && script.getAttribute("data-albie-theme") === "storm");
   var base = "/albie-2/";
 
   function detectSite() {
@@ -107,7 +108,7 @@
   var WEBSITE_MAP = [
     { label: "DALI One", words: ["dali one", "one", "chat", "ask", "question", "image", "tools", "tutorials"], run: goTo("https://one.dali-ai.co.uk/") },
     { label: "DALI Two", words: ["dali two", "two", "consensus", "multi ai", "compare"], run: goTo("https://two.dali-ai.co.uk/") },
-    { label: "DALI Three", words: ["dali three", "three", "video", "studio", "creative"], run: goTo("/products/dali-three/") },
+    { label: "DALI Three", words: ["dali three", "three", "video", "studio", "creative"], run: goTo(isWebsite ? "/products/dali-three/" : "https://three.dali-ai.co.uk/") },
     { label: "DALI Pay", words: ["dali pay", "pay", "payment", "payments", "invoice", "invoices"], run: goTo("/products/dali-pay/") },
     { label: "DALI Intel", words: ["dali intel", "intel", "research", "insights"], run: goTo("/products/dali-intel/") },
     { label: "Products", words: ["product", "products", "apps", "ecosystem"], run: goTo("/products/") },
@@ -140,6 +141,19 @@
   // ---------- Build UI ----------
   var root = el("div");
   root.id = "albie2-root";
+  if (stormTheme) {
+    root.setAttribute("data-albie-theme", "storm");
+    var calmStorm = el("div", "albie2-calm-storm");
+    calmStorm.setAttribute("aria-hidden", "true");
+    root.appendChild(calmStorm);
+    var stormLive = el("div", "albie2-storm-live");
+    stormLive.setAttribute("aria-hidden", "true");
+    ["albie2-storm-sunny", "albie2-storm-base", "albie2-storm-drift", "albie2-storm-flash"].forEach(function (cls) {
+      var layer = el("div", cls);
+      stormLive.appendChild(layer);
+    });
+    root.insertBefore(stormLive, root.firstChild);
+  }
 
   var launcher = el("div", "albie2-launcher");
   var pill = el("button", "albie2-pill");
@@ -292,6 +306,7 @@
   autoLabel.appendChild(autoBox);
   autoLabel.appendChild(document.createTextNode("Read replies aloud"));
   toolbar.appendChild(autoLabel);
+  function syncReplay() { replayBtn.hidden = !introSkipped(); }
 
   var msgs = el("div", "albie2-msgs");
   msgs.setAttribute("aria-live", "polite");
@@ -349,6 +364,35 @@
   root.appendChild(launcher);
   root.appendChild(shellEl);
   root.appendChild(fxCanvas);
+
+  // Skip Animation: a real button above the opening overlay, in both themes.
+  var SKIP_KEY = "albie_skip_intro";
+  function introSkipped() {
+    try { return window.localStorage.getItem(SKIP_KEY) === "1"; } catch (e) { return false; }
+  }
+  function rememberIntroSkip(on) {
+    try {
+      if (on) window.localStorage.setItem(SKIP_KEY, "1");
+      else window.localStorage.removeItem(SKIP_KEY);
+    } catch (e) {}
+  }
+  var skipBtn = el("button", "albie2-skip", "Skip Animation");
+  skipBtn.type = "button";
+  skipBtn.setAttribute("aria-label", "Skip Animation");
+  skipBtn.hidden = true;
+  root.appendChild(skipBtn);
+  // Close Albie: vivid red X at the top-right during the opening, opposite Skip Animation.
+  var closeIntroBtn = el("button", "albie2-intro-close");
+  closeIntroBtn.type = "button";
+  closeIntroBtn.setAttribute("aria-label", "Close Albie");
+  closeIntroBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  closeIntroBtn.hidden = true;
+  root.appendChild(closeIntroBtn);
+  var replayBtn = el("button", "albie2-replay", "Replay Intro");
+  replayBtn.type = "button";
+  replayBtn.setAttribute("aria-label", "Replay Intro");
+  replayBtn.hidden = true;
+  toolbar.insertBefore(replayBtn, toolbar.firstChild);
 
   function mount() { document.body.appendChild(root); }
   if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount);
@@ -599,6 +643,10 @@
     { opacity: 1, transform: "none", offset: 1 }
   ];
   var POP_MS = 280;
+  var POP_SMOOTH = [
+    { opacity: 0, transform: "translateY(10px) scale(.975)" },
+    { opacity: 1, transform: "none" }
+  ];
 
   function hideFxCanvas() {
     stopFxLinger();
@@ -755,6 +803,8 @@
       var hh = (rgi * 360 / RAIN_N).toFixed(1);
       S.rain.push(radialSprite(128, [[0, "hsla(" + hh + ",100%,62%,0.95)"], [0.25, "hsla(" + hh + ",100%,55%,0.6)"], [0.55, "hsla(" + hh + ",100%,50%,0.22)"], [1, "hsla(" + hh + ",100%,50%,0)"]]));
     }
+    S.sun = radialSprite(128, [[0, "rgba(255,252,235,0.55)"], [0.35, "rgba(255,246,214,0.22)"], [1, "rgba(255,246,214,0)"]]);
+    S.boltGlows = {};
     fxSprites = S;
     return S;
   }
@@ -780,8 +830,122 @@
       sideArt = new Image();
       sideArt.decoding = "async";
       sideArt.src = base + "albie-2-side.webp";
+      if (sideArt.decode) sideArt.decode().catch(function () {});
     }
     return sideArt;
+  }
+
+  // DALI Two storm theme assets are never requested by the default dark theme.
+  var stormSky = null, stormClouds = null, sunnySky = null;
+  // Sunny-to-storm prelude before the unchanged v9 choreography (storm theme only).
+  var PRELUDE_MS = 1400;
+  // Storm v4 timing. A monotone cubic Hermite warp replaces the piecewise-linear clock,
+  // so playback speed changes continuously and never jumps at a phase boundary.
+  var STORM_SHOW_REAL_END = 3760;
+  var stormKnotR = [0, 500, 1080, 3760];
+  var stormKnotW = [0, 380, 1400, 6080];
+  var stormSlope = (function () {
+    var n = stormKnotR.length, d = [], m = [], i;
+    for (i = 0; i < n - 1; i++) d.push((stormKnotW[i + 1] - stormKnotW[i]) / (stormKnotR[i + 1] - stormKnotR[i]));
+    m.push(d[0]);
+    for (i = 1; i < n - 1; i++) m.push(d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2);
+    m.push(d[n - 2]);
+    for (i = 0; i < n - 1; i++) {
+      if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+      var a = m[i] / d[i], b = m[i + 1] / d[i], sq = a * a + b * b;
+      if (sq > 9) {
+        var tau = 3 / Math.sqrt(sq);
+        m[i] = tau * a * d[i];
+        m[i + 1] = tau * b * d[i];
+      }
+    }
+    return m;
+  })();
+  function stormWall(real) {
+    if (real <= 0) return 0;
+    var n = stormKnotR.length;
+    if (real >= stormKnotR[n - 1]) {
+      return stormKnotW[n - 1] + stormSlope[n - 1] * (real - stormKnotR[n - 1]);
+    }
+    var i = 0;
+    while (i < n - 2 && real > stormKnotR[i + 1]) i++;
+    var h = stormKnotR[i + 1] - stormKnotR[i];
+    var u = (real - stormKnotR[i]) / h;
+    var u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * stormKnotW[i]
+      + (u3 - 2 * u2 + u) * h * stormSlope[i]
+      + (-2 * u3 + 3 * u2) * stormKnotW[i + 1]
+      + (u3 - u2) * h * stormSlope[i + 1];
+  }
+  function stormReal(wall) {
+    if (wall <= 0) return 0;
+    var lo = 0, hi = 5200, mid = 0;
+    for (var i = 0; i < 28; i++) {
+      mid = (lo + hi) / 2;
+      if (stormWall(mid) < wall) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+  function stormSpeedAt(real) {
+    var a = Math.max(0, real - 1);
+    return (stormWall(real + 1) - stormWall(a)) / (real + 1 - a);
+  }
+  var stormFlashHistory = [];
+  function loadStorm() {
+    if (!stormSky) {
+      stormSky = new Image();
+      stormSky.decoding = "async";
+      stormSky.src = base + "albie-storm.webp";
+      if (stormSky.decode) stormSky.decode().catch(function () {});
+      stormClouds = new Image();
+      stormClouds.decoding = "async";
+      stormClouds.src = base + "albie-storm-clouds.webp";
+      if (stormClouds.decode) stormClouds.decode().catch(function () {});
+      sunnySky = new Image();
+      sunnySky.decoding = "async";
+      sunnySky.src = base + "albie-sunny.webp";
+      if (sunnySky.decode) sunnySky.decode().catch(function () {});
+    }
+  }
+  function ensurePlatinumSprites(S) {
+    if (S.platinum) return S.platinum;
+    var pal = { rain: [], soft: [], sprites: {} };
+    for (var key in S) pal.sprites[key] = S[key];
+    for (var k = 0; k < RAIN_N; k++) {
+      var h = k * 360 / RAIN_N;
+      var weight = [0,.35,.7,1,1,.85,.7,.65,.7,.85,.9,.85,.7,.5,.3,.1,0,0,0,0,0,0,0,0][k];
+      var hue = Math.abs(h - 60) < 30 ? h - 12 * (1 - Math.abs(h - 60) / 30) : h;
+      pal.rain.push("hsl(" + hue + ",100%," + (43 - weight * 12) + "%)");
+      pal.soft.push("hsl(" + hue + ",100%," + (48 - weight * 12) + "%)");
+      if (k === 0) pal.sprites.rain = [];
+      pal.sprites.rain.push(radialSprite(128, [
+        [0, "hsla(" + hue + ",100%," + (46-weight*10) + "%,.72)"],
+        [.28, "hsla(" + hue + ",100%,46%,.30)"],
+        [.6, "hsla(" + hue + ",100%,48%,.08)"],
+        [1, "hsla(" + hue + ",100%,48%,0)"]
+      ]));
+    }
+    pal.sprites.white = radialSprite(128, [[0,"rgba(95,50,220,.85)"],[.3,"rgba(110,50,230,.30)"],[1,"rgba(110,50,230,0)"]]);
+    pal.sprites.violet = radialSprite(128, [[0,"rgba(110,50,235,.65)"],[.4,"rgba(110,50,235,.20)"],[1,"rgba(110,50,235,0)"]]);
+    S.platinum = pal;
+    return pal;
+  }
+  if (stormTheme) loadStorm();
+  if (stormTheme) {
+    loadSideArt();
+    setTimeout(function () {
+      if (reducedMotion()) return;
+      ensurePlatinumSprites(ensureSprites());
+    }, 120);
+  }
+
+  function allowStormFlash() {
+    var now = Date.now();
+    stormFlashHistory = stormFlashHistory.filter(function (at) { return now - at < 1000; });
+    if (stormFlashHistory.length >= 2) return false;
+    if (stormFlashHistory.length && now - stormFlashHistory[stormFlashHistory.length - 1] < 500) return false;
+    stormFlashHistory.push(now);
+    return true;
   }
 
   function runIntro() {
@@ -793,11 +957,28 @@
     fillEl.classList.remove("albie2-fill-on");
 
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var qTier = 0;
+    var qSamples = [];
+    var qLastNow = 0;
+    var qSlowStreak = 0;
+    function applyQualityTier(nextTier) {
+      // The adaptive tier is part of the DALI Two storm theme only; the dark theme keeps its approved drawing.
+      if (!stormTheme) return;
+      if (nextTier <= qTier) return;
+      qTier = nextTier;
+      var targetDpr = qTier >= 2 ? 1 : Math.min(dpr, 1.5);
+      if (targetDpr < dpr) {
+        dpr = targetDpr;
+        fxCanvas.width = Math.max(1, Math.round(g.vw * dpr));
+        fxCanvas.height = Math.max(1, Math.round(g.vh * dpr));
+      }
+    }
     fxCanvas.width = Math.max(1, Math.round(g.vw * dpr));
     fxCanvas.height = Math.max(1, Math.round(g.vh * dpr));
     fxCanvas.classList.add("albie2-fx-on");
     var ctx = fxCanvas.getContext("2d");
     var SPR = ensureSprites();
+    if (stormTheme) initStormLayers(g.vw, g.vh);
 
     var f = g.full;
     var panelW = f.r - f.l, panelH = f.b - f.t;
@@ -838,7 +1019,9 @@
     var panelCx = (f.l + f.r) / 2, panelCy = (f.t + f.b) / 2;
 
     // Timeline (ms).
-    var BEAM_START = 80, BEAM_MS = 900, MEET = BEAM_START + BEAM_MS; // 980
+    // Storm theme starts the beams before the prelude ends, so the first beam emerges
+    // during the last takeover strike, and still meets at the same show time.
+    var BEAM_START = stormTheme ? -340 : 80, BEAM_MS = stormTheme ? 1320 : 900, MEET = BEAM_START + BEAM_MS; // 980
     var SCAN_START = 1060, SCAN_MS = 520, SCAN_END = SCAN_START + SCAN_MS; // 1580
     var MORPH_START = 1180, MORPH_MS = 420;
     var FRAME_FADE_START = 1640, FRAME_FADE_MS = 420;
@@ -887,14 +1070,306 @@
 
     var HELIX_TURNS = Math.max(4.2, Math.min(6.5, pathA0.total / 150));
 
+    // Rolling storm clouds and upward-branching multicolour lightning.
+    // Separate randomness preserves every approved v9 particle and shot.
+    var stormStrikes = [];
+    if (stormTheme) {
+      var stormSeed = 9173;
+      var sr = function () { stormSeed = (stormSeed * 16807) % 2147483647; return (stormSeed - 1) / 2147483646; };
+      // Real-time spacing stays at least 520ms so the unchanged limiter can show every strike.
+      var strikeTimes = [540, 1060, 1580, 2100, 2620, 3140, 3660].map(stormWall);
+      var strikeColours = ["255,55,180", "0,225,255", "165,85,255", "80,255,135", "255,170,30", "255,65,95", "70,150,255"];
+      var jagged = function (a, b, depth, spread) {
+        if (depth === 0) return [a, b];
+        var mid = {
+          x: (a.x + b.x) / 2 + (sr() - 0.5) * spread,
+          y: (a.y + b.y) / 2 + (sr() - 0.5) * spread * 0.22
+        };
+        return jagged(a, mid, depth - 1, spread * 0.55).slice(0, -1).concat(jagged(mid, b, depth - 1, spread * 0.55));
+      };
+      for (var stIdx = 0; stIdx < strikeTimes.length; stIdx++) {
+        var stTime = strikeTimes[stIdx];
+        var leftSide = stIdx % 2 === 0;
+        var main;
+        var wideScreen = f.l > g.vw * 0.28;
+        var start, finish;
+        if (stTime < PRELUDE_MS + 500 && !wideScreen) {
+          // Full-height strikes before and during the panel reveal.
+          start = { x: g.vw * (leftSide ? 0.30 : 0.72), y: g.vh * 0.91 };
+          finish = { x: g.vw * (leftSide ? 0.65 : 0.32), y: g.vh * 0.015 };
+        } else if (wideScreen) {
+          start = { x: f.l * (leftSide ? 0.30 : 0.76), y: g.vh * 0.96 };
+          finish = { x: f.l * (leftSide ? 0.72 : 0.25), y: g.vh * 0.025 };
+        } else {
+          // On phones, later bolts climb the outer side of the platinum panel
+          // and burst across the open sky above it.
+          start = { x: leftSide ? 5 : g.vw - 5, y: g.vh - 8 };
+          finish = { x: g.vw * (leftSide ? 0.67 : 0.32), y: 8 };
+        }
+        if (stTime >= PRELUDE_MS + 500 && !wideScreen) {
+          var edgeX = leftSide ? 6 : g.vw - 6;
+          var turn = { x: edgeX, y: Math.max(30, f.t - 4) };
+          var upperMid = { x: g.vw * (leftSide ? 0.32 : 0.68), y: Math.max(18, f.t * 0.48) };
+          main = jagged(start, turn, 5, 16).slice(0, -1)
+            .concat(jagged(turn, upperMid, 4, 70).slice(0, -1))
+            .concat(jagged(upperMid, finish, 4, 80));
+          for (var ci3 = 0; ci3 < main.length; ci3++) {
+            main[ci3].x = Math.max(3, Math.min(g.vw - 3, main[ci3].x));
+          }
+        } else {
+          main = jagged(start, finish, 6, g.vw * (wideScreen ? 0.18 : 0.43));
+        }
+        var branches = [];
+        for (var br = 0; br < 7; br++) {
+          var bi3 = Math.floor(main.length * (0.16 + br * 0.115));
+          var origin = main[bi3];
+          var direction = br % 2 === 0 ? -1 : 1;
+          var length = (stIdx >= 2 && !wideScreen && origin.y > f.t) ? 14 : (45 + sr() * 85);
+          var endPoint = {
+            x: Math.max(3, Math.min(g.vw - 3, origin.x + direction * length)),
+            y: Math.max(2, origin.y - length * (0.65 + sr() * 0.65))
+          };
+          var branch = jagged(origin, endPoint, 3, length * 0.55);
+          branches.push({ pts: branch, at: bi3 / (main.length - 1) });
+          if (br % 2 === 0) {
+            var fork = branch[4];
+            branches.push({
+              pts: jagged(fork, { x: Math.max(2, Math.min(g.vw - 2, fork.x - direction * length * 0.25)), y: Math.max(2, fork.y - length * 0.48) }, 2, 20),
+              at: bi3 / (main.length - 1) + 0.025
+            });
+          }
+        }
+        stormStrikes.push({
+          t0: stTime, main: main, branches: branches, colour: strikeColours[stIdx],
+          allowed: null,
+          glowX: (stTime >= PRELUDE_MS + 500 && !wideScreen) ? g.vw * (leftSide ? 0.38 : 0.62) : (start.x + finish.x) / 2,
+          glowY: (stTime >= PRELUDE_MS + 500 && !wideScreen) ? Math.max(45, f.t * 0.55) : g.vh * (0.22 + 0.12 * (stIdx % 2))
+        });
+      }
+    }
+
+    function stormImage(img, t, layer) {
+      var iw = img.naturalWidth, ih = img.naturalHeight;
+      var W = g.vw, H = g.vh;
+      if (W / H > 1.05) {
+        // Use broad overlapping mirrored sections on landscape screens.
+        var height = H * 1.12;
+        var width = Math.max(height * iw / ih, W / 2.2);
+        var offset = layer ? -Math.sin(t * 0.00065) * 36 : Math.sin(t * 0.00048) * 32;
+        var n = Math.ceil(W / width) + 2;
+        for (var k = -1; k < n; k++) {
+          var xx = k * width + offset;
+          ctx.save();
+          if ((k + 4) % 2) {
+            ctx.translate(xx + width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(img, 0, -H * 0.04 + (layer ? -12 * Math.sin(t * 0.0008) : 0), width + 1, height);
+          } else {
+            ctx.drawImage(img, xx, -H * 0.04 + (layer ? -12 * Math.sin(t * 0.0008) : 0), width + 1, height);
+          }
+          ctx.restore();
+        }
+        return;
+      }
+      var scale = Math.max(W / iw, H / ih) * (layer ? 1.40 : 1.16);
+      var sw = iw * scale, sh = ih * scale;
+      var mx = layer ? -Math.sin(t * 0.00075 + 0.6) : Math.sin(t * 0.0005);
+      var my = layer ? -0.35 - 0.35 * Math.cos(t * 0.0007) : 0.15 * Math.sin(t * 0.0006);
+      ctx.drawImage(img, (W - sw) / 2 + mx * (sw - W) * 0.46, (H - sh) / 2 + my * (sh - H) * 0.46, sw, sh);
+    }
+
+    function lightningPath(points, progress) {
+      var count = Math.floor((points.length - 1) * clamp01(progress));
+      ctx.beginPath();
+      if (count < 1) return false;
+      ctx.moveTo(points[0].x, points[0].y);
+      for (var j = 1; j <= count; j++) ctx.lineTo(points[j].x, points[j].y);
+      return true;
+    }
+
+    function coverImage(img, dx, dy, zoom) {
+      var iw = img.naturalWidth, ih = img.naturalHeight;
+      var scale = Math.max(g.vw / iw, g.vh / ih) * (zoom || 1);
+      var sw = iw * scale, sh = ih * scale;
+      ctx.drawImage(img, (g.vw - sw) / 2 + (dx || 0), (g.vh - sh) / 2 + (dy || 0), sw, sh);
+    }
+
+    // Draw the storm image shifted sideways (used while clouds rush in).
+    function stormShifted(img, dx, dy, zoom) {
+      var iw = img.naturalWidth, ih = img.naturalHeight;
+      var W = g.vw, H = g.vh;
+      var scale = Math.max(W / iw, H / ih) * 1.16 * (zoom || 1);
+      var sw = iw * scale, sh = ih * scale;
+      ctx.drawImage(img, (W - sw) / 2 + dx, (H - sh) / 2 + dy, sw, sh);
+    }
+
+    // Prelude (wall clock 0..PRELUDE_MS): bright sunny sky, then storm clouds crossfade in
+    // on compositor-only CSS layers while the sun dims and two escalating strikes fire.
+    function drawSunGlow(w, fade, dim) {
+      if (dim <= 0.001 || fade <= 0.001) return;
+      var W = g.vw, H = g.vh;
+      var sunX = W * 0.72, sunY = H * 0.13;
+      var sunR = Math.max(W, H) * 0.42;
+      var pulse = 0.92 + 0.08 * Math.sin(w * 0.004);
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+      stamp(ctx, SPR.sun, sunX, sunY, sunR, fade * pulse * dim);
+      ctx.restore();
+    }
+
+    function drawPrelude(w, fade) {
+      var rush = smoother(clamp01((w - 380) / (PRELUDE_MS - 380)));
+      var blend = rush > 0.001 ? smoother(clamp01(rush / 0.94)) : 0;
+      var kc = rush > 0.12 ? smoother(clamp01((rush - 0.12) / 0.88)) : 0;
+      // Storm clouds are fully opaque and roll in from the top downward behind a soft
+      // mask, so the darkening is gradual and staggered instead of one whole-screen fade.
+      var rolled = rush > 0.001;
+      syncStormMatch(0, Math.sin(w * 0.0006) * 6, rolled ? fade : 0, rolled ? fade * 0.58 * Math.min(1, kc / Math.max(blend, 0.001)) : 0, blend >= 0.998 ? 0 : fade, rolled ? rush : 1);
+
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+      drawSunGlow(w, fade, 1 - smoother(clamp01((rush - 0.05) / 0.8)));
+      if (rush > 0.001) drawStormBolts(w, fade, rush, 0);
+      // First beam emerges while the last takeover strike is still in the sky.
+      var pt = w - PRELUDE_MS;
+      if (pt > BEAM_START) {
+        var beamT0 = clamp01((pt - BEAM_START) / BEAM_MS);
+        var bp0 = smoother(beamT0);
+        if (beamT0 > 0) {
+          drawBeamWithPlanets(pathA, bp0, beamT0, 1, pt, 0, 0);
+          drawBeamWithPlanets(pathB, bp0, beamT0, 1, pt, Math.PI * 0.5, 0);
+        }
+      }
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    function drawStorm(t, va, revealTop) {
+      if (reducedMotion()) t = 0;
+      syncStormMatch(t, 0, 1, 0.58, 0);
+      drawStormBolts(stormTheme ? t + PRELUDE_MS : t, va, 1, revealTop);
+      if (stormTheme) {
+        var sunDim = 1 - smoother(clamp01((t + 80) / 480));
+        if (sunDim > 0.001) drawSunGlow(t + PRELUDE_MS, va, sunDim * 0.28);
+      }
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+    }
+
+    // strength scales bolt size and glow so the build-up escalates.
+    function drawStormBolts(t, va, strength, revealTop) {
+      var clipped = false;
+      for (var q = 0; q < stormStrikes.length; q++) {
+        var bolt = stormStrikes[q];
+        var age = t - bolt.t0;
+        if (age < 0) continue;
+        if (bolt.allowed === null) {
+          bolt.allowed = age < 180 && !reducedMotion() && allowStormFlash();
+        }
+        if (!bolt.allowed || age > 600 || reducedMotion()) continue;
+        if (!clipped && revealTop > f.t + 1) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, g.vw, g.vh);
+          ctx.rect(f.l, f.t, panelW, Math.max(0, revealTop - f.t));
+          ctx.clip("evenodd");
+          clipped = true;
+        }
+        // One smooth pulse per strike, without repeated flicker.
+        var intensity = smoother(clamp01(age / 65)) * (1 - smoother(clamp01((age - 300) / 300)));
+        var grow = easeOut(clamp01(age / 150));
+        var colour = bolt.colour;
+        var bScale = (0.55 + 0.45 * strength) * (bolt.t0 < PRELUDE_MS ? 0.7 + 0.3 * q : 1);
+        ctx.globalCompositeOperation = "screen";
+        // Keep the bolt glow under about a quarter of the viewport: the stamp is a square of side 2r.
+        var glowRadius = Math.min(g.vw * 0.66, 300, Math.sqrt(0.24 * g.vw * g.vh) / 2);
+        var glowSpr = SPR.boltGlows[colour];
+        if (!glowSpr) {
+          glowSpr = radialSprite(128, [[0, "rgba(" + colour + ",0.48)"], [0.35, "rgba(" + colour + ",0.25)"], [1, "rgba(" + colour + ",0)"]]);
+          SPR.boltGlows[colour] = glowSpr;
+        }
+        stamp(ctx, glowSpr, bolt.glowX, bolt.glowY, glowRadius, va * intensity * (0.6 + 0.4 * strength));
+
+        if (!bolt.grad) {
+          var grad = ctx.createLinearGradient(0, g.vh, 0, 0);
+          var hues = [330, 285, 215, 180, 125, 48, 330];
+          for (var hi3 = 0; hi3 < hues.length; hi3++) {
+            grad.addColorStop(hi3 / (hues.length - 1), "hsl(" + ((hues[hi3] + q * 38) % 360) + ",100%,66%)");
+          }
+          bolt.grad = grad;
+        }
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        var passes = qTier >= 2 ? [
+          { width: 12 * bScale, alpha: 0.36, colour: bolt.grad },
+          { width: 2.2 * Math.max(0.8, bScale), alpha: 0.96, colour: "#F4FCFF" }
+        ] : (qTier === 1 ? [
+          { width: 16 * bScale, alpha: 0.24, colour: bolt.grad },
+          { width: 5.4 * bScale, alpha: 0.95, colour: bolt.grad },
+          { width: 1.8 * Math.max(0.8, bScale), alpha: 0.96, colour: "#F4FCFF" }
+        ] : [
+          { width: 24 * bScale, alpha: 0.14, colour: bolt.grad },
+          { width: 12 * bScale, alpha: 0.30, colour: bolt.grad },
+          { width: 5.4 * bScale, alpha: 0.95, colour: bolt.grad },
+          { width: 1.8 * Math.max(0.8, bScale), alpha: 0.96, colour: "#F4FCFF" }
+        ]);
+        for (var pass = 0; pass < passes.length; pass++) {
+          var ps = passes[pass];
+          ctx.strokeStyle = ps.colour;
+          ctx.globalAlpha = va * intensity * ps.alpha;
+          ctx.lineWidth = ps.width;
+          if (lightningPath(bolt.main, grow)) ctx.stroke();
+          ctx.lineWidth = ps.width * 0.43;
+          ctx.globalAlpha = va * intensity * ps.alpha * 0.8;
+          for (var bb = 0; bb < bolt.branches.length; bb++) {
+            var branch2 = bolt.branches[bb];
+            var bp3 = clamp01((grow - branch2.at) / 0.18);
+            if (lightningPath(branch2.pts, bp3)) ctx.stroke();
+          }
+        }
+      }
+      if (clipped) ctx.restore();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+    }
+
+    // Saturated pigment colours keep the same effects vivid over platinum.
+    var platinumActive = false;
+    var platinumBlend = function () { return platinumActive ? "source-over" : "lighter"; };
+    function withPlatinum(fn) {
+      var palette = ensurePlatinumSprites(SPR);
+      var savedRain = RAIN.slice(), savedSoft = RAIN_SOFT.slice(), savedSprites = SPR;
+      platinumActive = true;
+      for (var j = 0; j < RAIN_N; j++) { RAIN[j] = palette.rain[j]; RAIN_SOFT[j] = palette.soft[j]; }
+      SPR = palette.sprites;
+      try { fn(); }
+      finally {
+        for (var m = 0; m < RAIN_N; m++) { RAIN[m] = savedRain[m]; RAIN_SOFT[m] = savedSoft[m]; }
+        SPR = savedSprites;
+        platinumActive = false;
+      }
+    }
+    if (stormTheme) ensurePlatinumSprites(SPR);
+    function drawFireworksForTheme(t, fade) {
+      if (!bursts.length && !embers.length && !ripples.length) return;
+      if (!stormTheme) { drawEmbersAndRipples(t, fade); return; }
+      withPlatinum(function () { drawEmbersAndRipples(t, fade); });
+    }
+
     // Veil: deep space behind the show, with the panel interior and Albie kept clear.
     function drawVeil(t, revealTop) {
-      var vIn = smoother(clamp01(t / 150));
+      // After the prelude the storm is already on screen, so it does not fade in again.
+      var vIn = stormTheme ? 1 : smoother(clamp01(t / 150));
       var vOut = 1 - smoother(clamp01((t - 4180) / 510));
       var va = vIn * vOut;
       if (va <= 0.004) return 0;
       ctx.save();
       ctx.globalCompositeOperation = "source-over";
+      if (stormTheme) {
+        drawStorm(t, va, revealTop);
+        ctx.restore();
+        return va;
+      } else {
       ctx.globalAlpha = va * 0.9;
       ctx.fillStyle = "#03061a";
       ctx.fillRect(0, 0, g.vw, g.vh);
@@ -910,6 +1385,7 @@
         ctx.globalAlpha = va * tw * 0.85;
         ctx.fillStyle = s.c;
         ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      }
       }
       // Keep Albie bright: clear the veil over his icon.
       ctx.globalCompositeOperation = "destination-out";
@@ -1034,7 +1510,8 @@
       var buckets = path.buckets;
       for (var bz0 = 0; bz0 < RAIN_N; bz0++) buckets[bz0].length = 0;
       // Wide saturated bloom stamps along the traced path.
-      for (var k = 0; k <= maxIdx; k += 3) {
+      var kStep = !stormTheme ? 3 : (qTier >= 1 ? 7 : 5);
+      for (var k = 0; k <= maxIdx; k += kStep) {
         var q = pts[k];
         var ageK = beamDone ? 1 : (headDist - q.s) / cometSpan;
         var comet = beamDone ? 0 : Math.pow(clamp01(1 - ageK), 1.4);
@@ -1059,17 +1536,18 @@
         }
         ctx.globalAlpha = 1;
       }
-      // Wide colour halo, saturated body, brighter colour centre. White core stays hairline.
-      strokeBuckets(11, 0.32 * trailAlpha, false);
+      // Wide colour halo, saturated body, brighter colour centre.
+      if (qTier < 2) strokeBuckets(11, 0.32 * trailAlpha, false);
       strokeBuckets(5.2, 0.95 * trailAlpha, false);
       strokeBuckets(2.4, 0.95 * trailAlpha, true);
-      strokeBuckets(0.8, 0.5 * trailAlpha, true);
+      if (!stormTheme) strokeBuckets(0.8, 0.5 * trailAlpha, true);
 
       // Comet tail: tapering bright rainbow segments behind the head.
       if (!beamDone) {
         var tailStart = Math.max(0, Math.floor((bp - cometSpan / path.total) * (pts.length - 1)));
-        for (var c = tailStart + 1; c <= maxIdx + 1; c++) {
-          var a = pts[c - 1];
+        var cStep = stormTheme ? 2 : 1;
+        for (var c = tailStart + cStep; c <= maxIdx + cStep; c += cStep) {
+          var a = pts[Math.max(0, c - cStep)];
           var b = c <= maxIdx ? pts[c] : tip;
           var u = clamp01(1 - (headDist - b.s) / cometSpan);
           if (u <= 0.01) continue;
@@ -1191,7 +1669,84 @@
       ctx.restore();
     }
 
-    function drawHexHolo(t, scanY) {
+    var hexCanvas = null, hexDpr = 1;
+    function buildHexCanvas() {
+      if (hexCanvas) return hexCanvas;
+      hexDpr = Math.min(dpr, 1.5);
+      var c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(panelW * hexDpr));
+      c.height = Math.max(1, Math.round(panelH * hexDpr));
+      var hx = c.getContext("2d");
+      hx.setTransform(hexDpr, 0, 0, hexDpr, 0, 0);
+      hx.save();
+      roundedRectPath(hx, 0, 0, panelW, panelH, rad);
+      hx.clip();
+      var hexR = 24;
+      var dx = hexR * 1.5;
+      var dy = hexR * Math.sqrt(3);
+      var hb = [];
+      for (var hbi = 0; hbi < RAIN_N; hbi++) hb.push([]);
+      for (var colI = -1; colI * dx <= panelW + hexR * 2; colI++) {
+        var hcx = colI * dx;
+        var yOff = (colI & 1) ? dy * 0.5 : 0;
+        for (var rowI = -1; rowI * dy <= panelH + dy; rowI++) {
+          var hcy = rowI * dy + yOff;
+          hb[rainIdx((colI * dx + rowI * dy) * 0.75 - 140)].push(hcx, hcy);
+        }
+      }
+      var hexOffX = [hexR, hexR * 0.5, -hexR * 0.5, -hexR, -hexR * 0.5, hexR * 0.5];
+      var hexOffY = [0, hexR * 0.8660254, hexR * 0.8660254, 0, -hexR * 0.8660254, -hexR * 0.8660254];
+      for (var pass = 0; pass < 2; pass++) {
+        hx.lineWidth = pass === 0 ? 5 : 1.6;
+        for (var hbj = 0; hbj < RAIN_N; hbj++) {
+          var cells = hb[hbj];
+          if (!cells.length) continue;
+          hx.strokeStyle = pass === 0 ? RAIN[hbj] : RAIN_SOFT[hbj];
+          hx.globalAlpha = pass === 0 ? 0.3 : 1;
+          hx.beginPath();
+          for (var cc2 = 0; cc2 < cells.length; cc2 += 2) {
+            var cx0 = cells[cc2], cy0 = cells[cc2 + 1];
+            hx.moveTo(cx0 + hexOffX[0], cy0 + hexOffY[0]);
+            for (var v = 1; v < 6; v++) hx.lineTo(cx0 + hexOffX[v], cy0 + hexOffY[v]);
+            hx.closePath();
+          }
+          hx.stroke();
+        }
+      }
+      var nIdx = 0;
+      for (var colJ = 0; colJ * dx <= panelW + hexR; colJ++) {
+        for (var rowJ = 0; rowJ * dy <= panelH + dy; rowJ++) {
+          nIdx++;
+          if (nIdx % 3 !== 0) continue;
+          var nx = colJ * dx + hexR;
+          var ny = rowJ * dy + ((colJ & 1) ? dy * 0.5 : 0);
+          stamp(hx, SPR.rain[rainIdx((nx + ny) * 0.75 - 140)], nx, ny, 8, 0.85);
+        }
+      }
+      hx.lineCap = "round";
+      for (var ci = 0; ci < circuits.length; ci++) {
+        var cc = circuits[ci];
+        hx.strokeStyle = RAIN_SOFT[rainIdx(cc.hue + 180)];
+        hx.globalAlpha = 0.95;
+        hx.lineWidth = 2;
+        hx.beginPath();
+        if (cc.horiz) {
+          var y = cc.a * panelH;
+          var x1 = cc.b * panelW * 0.6, x2 = x1 + cc.len * panelW;
+          hx.moveTo(x1, y); hx.lineTo(x2, y); hx.lineTo(x2 + 10, y + 10);
+        } else {
+          var x = cc.a * panelW;
+          var y1 = cc.b * panelH * 0.6, y2 = y1 + cc.len * panelH;
+          hx.moveTo(x, y1); hx.lineTo(x, y2); hx.lineTo(x + 10, y2 + 10);
+        }
+        hx.stroke();
+      }
+      hx.restore();
+      hexCanvas = c;
+      return c;
+    }
+
+    function drawHexHoloDark(t, scanY) {
       var holoIn = smoother(clamp01((t - SCAN_START) / 160));
       var holoOut = 1 - smoother(clamp01((t - SCAN_END + 60) / 520));
       var holoA = holoIn * holoOut;
@@ -1314,6 +1869,35 @@
       ctx.restore();
     }
 
+    function drawHexHolo(t, scanY) {
+      if (!stormTheme) { drawHexHoloDark(t, scanY); return; }
+      var holoIn = smoother(clamp01((t - SCAN_START) / 160));
+      var holoOut = 1 - smoother(clamp01((t - SCAN_END + 60) / 520));
+      var holoA = holoIn * holoOut;
+      if (holoA <= 0.005) return;
+      var hc = buildHexCanvas();
+      var clipH = Math.min(panelH, Math.max(0, scanY - f.t));
+      if (clipH <= 0.5) return;
+      ctx.save();
+      ctx.globalCompositeOperation = platinumBlend();
+      ctx.globalAlpha = holoA;
+      var sh = Math.min(hc.height, Math.max(1, Math.round(clipH * hexDpr)));
+      ctx.drawImage(hc, 0, 0, hc.width, sh, f.l, f.t, panelW, clipH);
+      if (scanY < f.b + 40) {
+        roundedRectPath(ctx, f.l, f.t, panelW, panelH, rad);
+        ctx.clip();
+        var topY = Math.max(f.t, scanY - 120);
+        var wash = ctx.createLinearGradient(0, topY, 0, scanY);
+        wash.addColorStop(0, "rgba(90,40,255,0)");
+        wash.addColorStop(0.55, "hsla(" + ((t * 0.2) % 360).toFixed(0) + ",100%,55%," + (0.2 * holoA).toFixed(3) + ")");
+        wash.addColorStop(1, "hsla(" + ((t * 0.2 + 120) % 360).toFixed(0) + ",100%,58%," + (0.45 * holoA).toFixed(3) + ")");
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = wash;
+        ctx.fillRect(f.l, topY, panelW, Math.max(0, scanY - topY));
+      }
+      ctx.restore();
+    }
+
     var chipNodes = chips.querySelectorAll(".albie2-chip");
 
     // -----------------------------------------------------------------------
@@ -1383,8 +1967,9 @@
       bursts.push({ x: x, y: y, t0: tLand, hue: hue });
       ripples.push({ t0: tLand, hue: hue });
       var fw = Math.max(0.78, Math.min(1.3, panelW / 370));
-      for (var i = 0; i < 36; i++) {
-        var ang = (i / 36) * Math.PI * 2 + rnd() * 0.16;
+      var emberN = qTier >= 2 ? 14 : (qTier === 1 ? 22 : 36);
+      for (var i = 0; i < emberN; i++) {
+        var ang = (i / emberN) * Math.PI * 2 + rnd() * 0.16;
         var spd = (130 + rnd() * 210) * fw;
         embers.push({
           x: x, y: y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 20,
@@ -1401,6 +1986,10 @@
     }
 
     // Albie's standing spots: lower corners of the panel, above the message box.
+    var headAvRect = headAv.getBoundingClientRect();
+    var cachedHx = headAvRect.width ? headAvRect.left + headAvRect.width / 2 : f.l + 30;
+    var cachedHy = headAvRect.height ? headAvRect.top + headAvRect.height / 2 : f.t + 28;
+    for (var smi = 0; smi < shots.length; smi++) shots[smi].to = measure(shots[smi].node);
     var albieH = Math.min(150, panelH * 0.27, panelW * 0.40);
     var cornerInset = Math.max(albieH * 0.36 + 6, panelW * 0.19);
     var leftStand = f.l + cornerInset, rightStand = f.r - cornerInset;
@@ -1424,7 +2013,7 @@
 
     function drawEmbersAndRipples(t, fade) {
       ctx.save();
-      ctx.globalCompositeOperation = "lighter";
+      ctx.globalCompositeOperation = platinumBlend();
       // Perimeter ripples: rainbow lines resonating around the chat box edge.
       for (var r = 0; r < ripples.length; r++) {
         var rp = ripples[r];
@@ -1479,7 +2068,7 @@
         }
 
         for (var layer = 0; layer < 2; layer++) {
-          var count = layer === 0 ? 24 : 14;
+          var count = qTier >= 2 ? (layer === 0 ? 16 : 10) : (layer === 0 ? 24 : 14);
           var delay = layer * 70;
           var lp = clamp01((ba - delay) / (1000 - delay));
           if (ba < delay) continue;
@@ -1498,10 +2087,12 @@
             var x1 = bu.x + cx * r1, y1 = bu.y + cy * r1 + drop1;
             var xm = bu.x + cx * (r0 + r1) * 0.5, ym = bu.y + cy * (r0 + r1) * 0.5 + (drop0 + drop1) * 0.35;
             var rh = rainIdx(bu.hue + rs * (360 / count) + layer * 150 + ba * 0.08);
-            ctx.strokeStyle = RAIN[rh];
-            ctx.globalAlpha = bfade * 0.32;
-            ctx.lineWidth = (layer === 0 ? 6.5 : 4.5) * (1 - lp) + 1;
-            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(xm, ym, x1, y1); ctx.stroke();
+            if (qTier === 0) {
+              ctx.strokeStyle = RAIN[rh];
+              ctx.globalAlpha = bfade * 0.32;
+              ctx.lineWidth = (layer === 0 ? 6.5 : 4.5) * (1 - lp) + 1;
+              ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(xm, ym, x1, y1); ctx.stroke();
+            }
             ctx.strokeStyle = RAIN_SOFT[rh];
             ctx.globalAlpha = bfade * 0.95;
             ctx.lineWidth = (layer === 0 ? 2.5 : 1.8) * (1 - lp) + 0.6;
@@ -1536,9 +2127,11 @@
         ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(px2, py2); ctx.lineTo(ex, ey); ctx.stroke();
         stamp(ctx, SPR.rain[hi], ex, ey, em.r * 3.6, al);
-        ctx.globalAlpha = al;
-        ctx.fillStyle = RAIN_SOFT[hi];
-        ctx.beginPath(); ctx.arc(ex, ey, em.r * 0.7, 0, Math.PI * 2); ctx.fill();
+        if (!stormTheme) {
+          ctx.globalAlpha = al;
+          ctx.fillStyle = RAIN_SOFT[hi];
+          ctx.beginPath(); ctx.arc(ex, ey, em.r * 0.7, 0, Math.PI * 2); ctx.fill();
+        }
       }
       ctx.restore();
       ctx.globalAlpha = 1;
@@ -1552,9 +2145,7 @@
       var inP = clamp01((t - SHOW_IN) / (SHOW_READY - SHOW_IN));
       var bounce = smoother(inP);
       var zip = smoother(clamp01((t - ZIP_START) / (ZIP_END - ZIP_START)));
-      var hr = headAv.getBoundingClientRect();
-      var hx = hr.width ? hr.left + hr.width / 2 : f.l + 30;
-      var hy = hr.height ? hr.top + hr.height / 2 : f.t + 28;
+      var hx = cachedHx, hy = cachedHy;
 
       var idx = 0;
       while (idx < shots.length - 1 && t >= shots[idx].land) idx++;
@@ -1762,7 +2353,7 @@
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = alpha;
       ctx.save();
-      ctx.globalCompositeOperation = "lighter";
+      ctx.globalCompositeOperation = platinumBlend();
       stamp(ctx, SPR.violet, x, feet, size * 0.34, 0.5 * alpha);
       ctx.restore();
 
@@ -1802,7 +2393,7 @@
       if (target && t >= SHOW_READY && t < active.fire && !turning && zip === 0) {
         var guideA = 0.20 + 0.30 * charge;
         ctx.save();
-        ctx.globalCompositeOperation = "lighter";
+        ctx.globalCompositeOperation = platinumBlend();
         ctx.globalAlpha = alpha * guideA;
         ctx.strokeStyle = RAIN_SOFT[rainIdx(active.hue + t * 0.08)];
         ctx.lineWidth = 2;
@@ -1820,7 +2411,7 @@
       }
 
       ctx.save();
-      ctx.globalCompositeOperation = "lighter";
+      ctx.globalCompositeOperation = platinumBlend();
       if (charge > 0.01 && t < active.fire) {
         stamp(ctx, SPR.rain[rainIdx(active.hue + t * 0.15)], muzzle.x, muzzle.y, 7 + 13 * charge, alpha * charge * 0.85);
       }
@@ -1833,7 +2424,7 @@
 
       // Blasts: straight from the muzzle to the measured target centre.
       ctx.save();
-      ctx.globalCompositeOperation = "lighter";
+      ctx.globalCompositeOperation = platinumBlend();
       for (var b = 0; b < shots.length; b++) {
         var s2 = shots[b];
         var tg = measure(s2.node);
@@ -1854,7 +2445,7 @@
           ctx.translate(bx, by);
           ctx.rotate(ang2);
           ctx.fillStyle = RAIN_SOFT[rainIdx(s2.hue)];
-          ctx.strokeStyle = "#FFFFFF";
+          ctx.strokeStyle = stormTheme ? "#302544" : "#FFFFFF";
           ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.moveTo(10, 0); ctx.quadraticCurveTo(4, -5.5, -6, -4.5);
@@ -1874,11 +2465,47 @@
       ctx.restore();
     }
 
-    runShapeLoop(function (t, now) {
+    runShapeLoop(function (rawWall, now) {
+      if (rawWall > 0 && qLastNow > 0) {
+        var fdt = now - qLastNow;
+        if (qSamples.length < 10) {
+          qSamples.push(fdt);
+          if (qSamples.length === 3 && !hexCanvas) {
+            if (stormTheme) withPlatinum(function () { buildHexCanvas(); });
+            else buildHexCanvas();
+          }
+          if (qSamples.length === 10) {
+            var sorted = qSamples.slice().sort(function (a, b) { return a - b; });
+            var med = sorted[5];
+            var slow28 = 0, slow34 = 0;
+            for (var qi = 0; qi < sorted.length; qi++) {
+              if (sorted[qi] > 28) slow28++;
+              if (sorted[qi] > 34) slow34++;
+            }
+            if (med > 32 || slow34 >= 4) applyQualityTier(2);
+            else if (med > 21 || slow28 >= 3) applyQualityTier(1);
+          }
+        } else if (qTier < 2) {
+          if (fdt > 28) {
+            qSlowStreak++;
+            if (qSlowStreak >= (qTier === 0 ? 2 : 3)) { applyQualityTier(qTier + 1); qSlowStreak = 0; }
+          } else {
+            qSlowStreak = 0;
+          }
+        }
+      }
+      qLastNow = now;
+      var wall = stormTheme ? stormWall(rawWall) : rawWall;
+      var t = stormTheme ? wall - PRELUDE_MS : wall;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, g.vw, g.vh);
+      if (stormTheme && t < 0) {
+        // Start fully on the sunny sky so the dark page does not flash through.
+        drawPrelude(wall, 1);
+        return false;
+      }
 
       // Panel reveal progress (used to keep the revealed chat clear of the veil).
       var revealBottom = f.t;
@@ -1959,7 +2586,11 @@
         ctx.globalCompositeOperation = "source-over";
         // The hologram sits over the dark panel, so additive light reads well.
         ctx.globalCompositeOperation = "lighter";
-        drawHexHolo(t, scanDone ? f.b + 50 : scanY);
+        if (stormTheme) {
+          withPlatinum(function () { drawHexHolo(t, scanDone ? f.b + 50 : scanY); });
+        } else {
+          drawHexHolo(t, scanDone ? f.b + 50 : scanY);
+        }
       }
 
       // 3. Dual laser beams with orbiting planets, then the thin glowing frame.
@@ -2028,7 +2659,8 @@
         ctx.lineWidth = 1.4;
         ctx.stroke();
         ctx.globalAlpha = 1;
-        for (var sx = f.l + 10; sx < f.r - 5; sx += 26) stamp(ctx, SPR.rain[rainIdx((sx - f.l) * 1.1 - t * 0.25)], sx, scanY, 18, sop * 0.7);
+        var sStep = qTier >= 2 ? 44 : 26;
+        for (var sx = f.l + 10; sx < f.r - 5; sx += sStep) stamp(ctx, SPR.rain[rainIdx((sx - f.l) * 1.1 - t * 0.25)], sx, scanY, 18, sop * 0.7);
         ctx.restore();
       }
 
@@ -2106,11 +2738,16 @@
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
       // 9. Cartoon Albie and his toy rocket launcher, firework landings and perimeter ripples.
-      drawCartoonAlbie(t);
-      drawEmbersAndRipples(t, 1);
+      if (stormTheme && t >= SHOW_IN && t <= ZIP_END) {
+        withPlatinum(function () { drawCartoonAlbie(t); });
+      } else {
+        drawCartoonAlbie(t);
+      }
+      drawFireworksForTheme(t, 1);
       if (t >= INTRO_END) {
         fxShowDone = true;
-        fxLinger = { start: now, base: INTRO_END, draw: drawEmbersAndRipples, dpr: dpr, vw: g.vw, vh: g.vh, end: INTRO_END + 2100 };
+        if (stormTheme && motion === "opening") startStormMatchLoop();
+        fxLinger = { start: now, base: INTRO_END, draw: drawFireworksForTheme, dpr: dpr, vw: g.vw, vh: g.vh, end: INTRO_END + 2100 };
       }
       return t >= INTRO_END;
     });
@@ -2122,7 +2759,7 @@
     for (var c = 0; c < shots.length; c++) steps.push([shots[c].node, Math.round(shots[c].land)]);
     steps.push([scroller, 4420], [foot, 4460]);
     for (var i = 0; i < steps.length; i++) {
-      play(steps[i][0], POP, { duration: POP_MS, delay: steps[i][1], easing: EASE_OUT, fill: "both" });
+      play(steps[i][0], POP_SMOOTH, { duration: stormTheme ? 300 : POP_MS, delay: stormTheme ? stormReal(steps[i][1] + PRELUDE_MS) : steps[i][1], easing: "cubic-bezier(.16,1,.3,1)", fill: "both" });
     }
   }
   // Continues drawing the lingering embers and perimeter ripples after the chat is usable.
@@ -2133,7 +2770,7 @@
     if (!L) { hideFxCanvas(); return; }
     var lctx = fxCanvas.getContext("2d");
     function frame(now) {
-      var t = L.base + (now - L.start);
+      var t = L.base + (now - L.start) * (stormTheme ? stormSpeedAt(STORM_SHOW_REAL_END) : 1);
       if (motion !== "open" || t >= L.end) {
         fxLingerFrame = 0;
         hideFxCanvas();
@@ -2152,9 +2789,301 @@
     if (fxLingerFrame) { window.cancelAnimationFrame(fxLingerFrame); fxLingerFrame = 0; }
   }
 
+
+  // Settled storm behind the open chat (storm theme). CSS animations drift the cloud
+  // layers slowly and give an occasional soft distant colour flash. They are paused
+  // whenever the panel or the tab is hidden, and never run with reduced motion.
+  var stormFlashColours = ["255,120,220", "120,200,255", "180,140,255", "120,255,210", "255,190,110"];
+  var stormFlashIndex = 0;
+  function stormLiveWanted() {
+    return stormTheme && motion === "open" && !document.hidden && !reducedMotion();
+  }
+  function syncStormLive() {
+    if (!stormTheme) return;
+    var on = stormTheme && (motion === "open" || motion === "opening") && !reducedMotion();
+    stormLive.classList.toggle("albie2-storm-live-on", on);
+    stormLive.classList.toggle("albie2-storm-live-paused", !stormLiveWanted());
+  }
+  if (stormTheme) {
+    document.addEventListener("visibilitychange", syncStormLive);
+    window.addEventListener("pagehide", function () { stormLive.classList.add("albie2-storm-live-paused"); });
+    window.addEventListener("pageshow", syncStormLive);
+    // The settled distant flash is scheduled here, not by CSS, so every flash asks
+    // allowStormFlash first and is skipped when the shared limiter refuses it.
+    var flashLayer = stormLive.querySelector(".albie2-storm-flash");
+    flashLayer.style.animation = "none";
+    var flashCycleStart = 0;
+    var flashPeaks = [{ at: 0.70 * 6500, peak: 0.55 }, { at: 0.80 * 6500, peak: 0.42 }];
+    var flashAllowed = [false, false];
+    function settledFlashFrame(now) {
+      if (!stormTheme) return;
+      if (!stormLiveWanted()) {
+        flashLayer.style.opacity = "0";
+        flashCycleStart = 0;
+      } else {
+        if (!flashCycleStart) flashCycleStart = now;
+        var ct = (now - flashCycleStart) % 6500;
+        if (ct < 200) flashAllowed = [false, false];
+        var op = 0;
+        for (var fp = 0; fp < flashPeaks.length; fp++) {
+          var pk = flashPeaks[fp];
+          var d = ct - pk.at;
+          if (d >= -520 && d <= 650) {
+            if (d >= -520 && !flashAllowed[fp] && !flashPeaks[fp].asked) {
+              flashPeaks[fp].asked = true;
+              flashAllowed[fp] = allowStormFlash();
+              if (flashAllowed[fp]) {
+                stormFlashIndex = (stormFlashIndex + 1) % stormFlashColours.length;
+                stormLive.style.setProperty("--albie2-flash", stormFlashColours[stormFlashIndex]);
+                flashLayer.style.left = (8 + ((stormFlashIndex * 37) % 60)) + "%";
+              }
+            }
+            if (flashAllowed[fp]) {
+              var env = d < 0 ? smoother(1 + d / 520) : 1 - smoother(d / 650);
+              op = Math.max(op, pk.peak * env);
+            }
+          } else if (d > 650) {
+            flashPeaks[fp].asked = false;
+          }
+        }
+        flashLayer.style.opacity = op.toFixed(3);
+      }
+      window.requestAnimationFrame(settledFlashFrame);
+    }
+    window.requestAnimationFrame(settledFlashFrame);
+  }
+
+  // Compositor-only (transform + opacity) storm and sunny sky layers inside stormLive.
+  // Sizing is applied once on open so per-frame updates never mutate background-position
+  // or trigger full-viewport paint/raster tasks, and the settled drift continues seamlessly.
+  var stormMatchT = 0;
+  var stormMatchFrame = 0;
+  var stormMatchLast = 0;
+  var stormMatchActive = false;
+  var stormLayerState = null;
+  function stormPortrait() {
+    var W = window.innerWidth, H = window.innerHeight;
+    return !(W / H > 1.05);
+  }
+  function sizeLayerOnce(el, img, W, H, mult) {
+    if (!el) return null;
+    if (!img || !img.naturalWidth) return { el: el, sw: W, sh: H, W: W, H: H, sized: false, op: "" };
+    var iw = img.naturalWidth, ih = img.naturalHeight;
+    var scale = Math.max(W / iw, H / ih) * mult;
+    var sw = iw * scale, sh = ih * scale;
+    el.style.inset = "auto";
+    el.style.left = "0px";
+    el.style.top = "0px";
+    el.style.width = sw.toFixed(2) + "px";
+    el.style.height = sh.toFixed(2) + "px";
+    el.style.backgroundSize = "100% 100%";
+    el.style.backgroundPosition = "0 0";
+    return { el: el, sw: sw, sh: sh, W: W, H: H, sized: true, op: "" };
+  }
+  function initStormLayers(W, H) {
+    if (!stormTheme || !stormLive || reducedMotion()) return;
+    var sunnyEl = stormLive.querySelector(".albie2-storm-sunny");
+    var baseEl = stormLive.querySelector(".albie2-storm-base");
+    var driftEl = stormLive.querySelector(".albie2-storm-drift");
+    if (sunnyEl) sunnyEl.style.display = "";
+    var portrait = !(W / H > 1.05);
+    if (portrait) {
+      stormLayerState = {
+        portrait: true, W: W, H: H,
+        sunny: sizeLayerOnce(sunnyEl, sunnySky, W, H, 1.04),
+        base: sizeLayerOnce(baseEl, stormSky, W, H, 1.16),
+        drift: sizeLayerOnce(driftEl, stormClouds, W, H, 1.40)
+      };
+    } else {
+      stormLayerState = {
+        portrait: false, W: W, H: H,
+        sunny: sunnyEl ? { el: sunnyEl, sized: false, op: "" } : null,
+        base: baseEl ? { el: baseEl, sized: false, op: "" } : null,
+        drift: driftEl ? { el: driftEl, sized: false, op: "" } : null
+      };
+    }
+    stormMatchActive = true;
+  }
+  function setLayerOp(st, val) {
+    if (!st || !st.el) return;
+    var s2 = val <= 0.002 ? "0" : (val >= 0.998 ? "1" : val.toFixed(3));
+    if (st.op !== s2) { st.op = s2; st.el.style.opacity = s2; }
+  }
+  function placeStormTransform(st, t, which) {
+    if (!st || !st.el || !st.sized) return;
+    var mx = which ? -Math.sin(t * 0.00075 + 0.6) : Math.sin(t * 0.0005);
+    var my = which ? -0.35 - 0.35 * Math.cos(t * 0.0007) : 0.15 * Math.sin(t * 0.0006);
+    var left = (st.W - st.sw) / 2 + mx * (st.sw - st.W) * 0.46;
+    var top = (st.H - st.sh) / 2 + my * (st.sh - st.H) * 0.46;
+    st.el.style.setProperty("transform", "translate3d(" + left.toFixed(1) + "px," + top.toFixed(1) + "px,0)", "important");
+  }
+  function syncStormMatch(t, sunnyDx, baseOp, cloudOp, sunnyOp, roll) {
+    if (!stormTheme || !stormLive || reducedMotion()) return;
+    if (!stormLayerState) initStormLayers(window.innerWidth, window.innerHeight);
+    var S = stormLayerState;
+    if (!S) return;
+    if (S.portrait) {
+      if (S.sunny && !S.sunny.sized && sunnySky && sunnySky.naturalWidth) S.sunny = sizeLayerOnce(S.sunny.el, sunnySky, S.W, S.H, 1.04);
+      if (S.base && !S.base.sized && stormSky && stormSky.naturalWidth) S.base = sizeLayerOnce(S.base.el, stormSky, S.W, S.H, 1.16);
+      if (S.drift && !S.drift.sized && stormClouds && stormClouds.naturalWidth) S.drift = sizeLayerOnce(S.drift.el, stormClouds, S.W, S.H, 1.40);
+    }
+    stormMatchT = t;
+    // Stagger the sunny-to-storm darkening from the top of the sky downward, so the
+    // whole screen never darkens in one step.
+    if (S.base && S.base.el) {
+      var stag = roll === undefined ? 1 : roll;
+      var maskVal = "";
+      if (stag < 0.998) {
+        var edge = (stag * 140 - 20).toFixed(1);
+        var edge2 = (stag * 140 + 20).toFixed(1);
+        maskVal = "linear-gradient(to bottom,#000 0%,#000 " + edge + "%,rgba(0,0,0,0) " + edge2 + "%)";
+      }
+      if (S.mask !== maskVal) {
+        S.mask = maskVal;
+        [S.base, S.drift].forEach(function (L) {
+          if (!L || !L.el) return;
+          if (maskVal) {
+            L.el.style.webkitMaskImage = maskVal;
+            L.el.style.maskImage = maskVal;
+          } else {
+            L.el.style.webkitMaskImage = "";
+            L.el.style.maskImage = "";
+          }
+        });
+      }
+    }
+    stormMatchActive = true;
+    if (S.sunny && sunnyOp !== undefined) {
+      setLayerOp(S.sunny, sunnyOp);
+      if (S.sunny.sized && sunnyOp > 0.002) {
+        var sl = (S.W - S.sunny.sw) / 2 + (sunnyDx || 0);
+        var st = (S.H - S.sunny.sh) / 2;
+        S.sunny.el.style.setProperty("transform", "translate3d(" + sl.toFixed(1) + "px," + st.toFixed(1) + "px,0)", "important");
+      }
+    }
+    if (S.base) {
+      if (baseOp !== undefined) setLayerOp(S.base, baseOp);
+      if (S.portrait) placeStormTransform(S.base, t, 0);
+    }
+    if (S.drift) {
+      if (cloudOp !== undefined) setLayerOp(S.drift, cloudOp);
+      if (S.portrait) placeStormTransform(S.drift, t, 1);
+    }
+  }
+  function stopStormMatchLoop() {
+    if (stormMatchFrame) { window.cancelAnimationFrame(stormMatchFrame); stormMatchFrame = 0; }
+  }
+  function startStormMatchLoop() {
+    stopStormMatchLoop();
+    if (!stormMatchActive || reducedMotion() || !stormPortrait()) return;
+    if (stormLayerState && stormLayerState.sunny && stormLayerState.sunny.el) {
+      setLayerOp(stormLayerState.sunny, 0);
+      stormLayerState.sunny.el.style.display = "none";
+    }
+    stormMatchLast = performance.now();
+    function frame(now) {
+      if ((motion !== "open" && motion !== "opening") || !stormMatchActive) { stormMatchFrame = 0; return; }
+      if (!document.hidden) {
+        var dt = now - stormMatchLast;
+        stormMatchT += dt * stormSpeedAt(STORM_SHOW_REAL_END);
+        syncStormMatch(stormMatchT);
+      }
+      stormMatchLast = now;
+      stormMatchFrame = window.requestAnimationFrame(frame);
+    }
+    stormMatchFrame = window.requestAnimationFrame(frame);
+  }
+  function clearStormMatch() {
+    stopStormMatchLoop();
+    stormMatchActive = false;
+    stormLayerState = null;
+    if (!stormLive) return;
+    [".albie2-storm-sunny", ".albie2-storm-base", ".albie2-storm-drift"].forEach(function (sel) {
+      var layer = stormLive.querySelector(sel);
+      if (!layer) return;
+      layer.style.removeProperty("transform");
+      layer.style.inset = "";
+      layer.style.left = "";
+      layer.style.top = "";
+      layer.style.width = "";
+      layer.style.height = "";
+      layer.style.backgroundSize = "";
+      layer.style.backgroundPosition = "";
+      layer.style.opacity = "";
+      layer.style.display = "";
+    });
+  }
+
+  function showSkipButton() {
+    skipBtn.hidden = false;
+  }
+  function showIntroControls() {
+    skipBtn.hidden = false;
+    closeIntroBtn.hidden = false;
+  }
+  function hideIntroClose() {
+    closeIntroBtn.hidden = true;
+  }
+  function hideSkipButton() {
+    hideIntroClose();
+    var hadFocus = document.activeElement === skipBtn || document.activeElement === closeIntroBtn;
+    skipBtn.hidden = true;
+    if (hadFocus && isOpen()) {
+      try { panel.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+  function skipIntroByChoice() {
+    if (motion !== "opening") return;
+    rememberIntroSkip(true);
+    settleIntro();
+    syncReplay();
+  }
+  skipBtn.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    skipIntroByChoice();
+  });
+  skipBtn.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+  function closeDuringIntro() {
+    if (motion !== "opening") return;
+    // Close straight away, with no close animation, and do not remember this as a skip.
+    clearTimeout(motionTimer);
+    motionTimer = null;
+    stopMotionAnims();
+    motion = "closed";
+    hideSkipButton();
+    panel.classList.remove("albie2-intro", "albie2-open", "albie2-closing");
+    root.classList.remove("albie2-is-open");
+    shellEl.classList.remove("albie2-shell-on");
+    fillEl.classList.remove("albie2-fill-on");
+    fxShowDone = false;
+    fxLinger = null;
+    hideFxCanvas();
+    clearShapeStyles();
+    setPartsInert(false);
+    clearKeyboard();
+    if (stormTheme) { stormLive.classList.remove("albie2-storm-live-on"); clearStormMatch(); syncStormLive(); }
+    avatarBtn.setAttribute("aria-expanded", "false");
+    stopAudio();
+    pillReturn();
+    avatarBtn.focus({ preventScroll: true });
+  }
+  closeIntroBtn.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+  closeIntroBtn.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    closeDuringIntro();
+  });
+  replayBtn.addEventListener("click", function () {
+    rememberIntroSkip(false);
+    syncReplay();
+  });
+  syncReplay();
+
   function settleIntro() {
     clearTimeout(motionTimer);
     motionTimer = null;
+    hideSkipButton();
     if (motion !== "opening") return;
     motion = "open";
     stopMotionAnims();
@@ -2165,6 +3094,11 @@
     if (linger) startFxLinger(); else hideFxCanvas();
     clearShapeStyles();
     setPartsInert(false);
+    syncStormLive();
+    if (stormTheme) {
+      syncStormMatch(stormMatchT, 0, 1, 0.58, 0);
+      startStormMatchLoop();
+    }
     focusAfterOpen();
   }
   function focusAfterOpen() {
@@ -2181,6 +3115,8 @@
     motionTimer = null;
     if (motion !== "closing") return;
     motion = "closed";
+    hideSkipButton();
+    syncStormLive();
     stopMotionAnims();
     panel.classList.remove("albie2-open", "albie2-closing");
     root.classList.remove("albie2-is-open");
@@ -2249,19 +3185,32 @@
     }
     updateViewport();
     checkVoiceStatus(false);
-    if (canAnimate()) {
+    if (canAnimate() && introSkipped()) {
+      motion = "open";
+      syncStormLive();
+      syncReplay();
+      focusAfterOpen();
+    } else if (canAnimate()) {
       panel.classList.add("albie2-intro");
       setPartsInert(true);
-      runIntro();
-      // Safety net: the finished state is always reached, even if no animation event fires.
-      motionTimer = setTimeout(settleIntro, INTRO_MS + 150);
+      // Safety net first: the finished state is always reached, even if setup throws or no animation event fires.
+      motionTimer = setTimeout(settleIntro, stormTheme ? stormReal(PRELUDE_MS + INTRO_MS) + 150 : INTRO_MS + 150);
+      try {
+        runIntro();
+      } catch (e) {
+        settleIntro();
+      }
+      syncStormLive();
+      if (motion === "opening") showIntroControls();
     } else if (typeof panel.animate === "function" && reducedMotion()) {
       motion = "open";
       play(panel, [{ opacity: 0 }, { opacity: 1 }], { duration: FADE_MS, easing: "ease-out" });
       motionTimer = setTimeout(function () { motionTimer = null; stopMotionAnims(); }, FADE_MS + 100);
+      syncStormLive();
       focusAfterOpen();
     } else {
       motion = "open";
+      syncStormLive();
       focusAfterOpen();
     }
   }
@@ -2274,10 +3223,12 @@
     clearTimeout(motionTimer);
     motionTimer = null;
     stopMotionAnims();
+    hideSkipButton();
     panel.classList.remove("albie2-intro");
     shellEl.classList.remove("albie2-shell-on");
     fillEl.classList.remove("albie2-fill-on");
     clearKeyboard();
+    if (stormTheme) { stormLive.classList.remove("albie2-storm-live-on"); clearStormMatch(); }
     avatarBtn.setAttribute("aria-expanded", "false");
     stopAudio();
     if (focusBack !== false) avatarBtn.focus({ preventScroll: true });
@@ -2328,6 +3279,24 @@
   panel.addEventListener("pointerdown", function () {
     if (motion === "opening") { settleIntro(); guardNextClick(); }
   }, true);
+  // A tap or click anywhere on the dimmed area or overlay outside the panel skips the opening,
+  // on every theme. The Skip Animation and Close Albie buttons handle their own presses.
+  var outsideSkip = false;
+  document.addEventListener("pointerdown", function (e) {
+    if (motion !== "opening" || panel.contains(e.target)) return;
+    if (e.target === skipBtn || closeIntroBtn.contains(e.target) || e.target === closeIntroBtn) return;
+    outsideSkip = true;
+    settleIntro();
+    guardNextClick();
+  }, true);
+  document.addEventListener("click", function (e) {
+    if (!outsideSkip) return;
+    outsideSkip = false;
+    if (panel.contains(e.target)) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+  document.addEventListener("pointercancel", function () { outsideSkip = false; }, true);
   panel.addEventListener("pointercancel", function () {
     skipGuard = false;
     clearTimeout(skipGuardTimer);
@@ -2359,6 +3328,12 @@
   closeBtn.addEventListener("click", function () { closePanel(true); });
   minBtn.addEventListener("click", function () { closePanel(true); });
   document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && motion === "opening") {
+      e.stopPropagation();
+      e.preventDefault();
+      skipIntroByChoice();
+      return;
+    }
     if (e.key === "Escape" && isOpen()) { e.stopPropagation(); closePanel(true); }
   }, true);
 

@@ -211,3 +211,249 @@ html:has(details.menu[open]) #albie2-root:not(:has(.albie2-panel.albie2-open)){v
 @media (prefers-reduced-motion:reduce){
   #albie2-root.albie2-pill-return .albie2-pill{animation:none}
 }
+
+/* DALI Two: sunny-to-storm opening, living storm backdrop and pearl opal chat. Other hosts keep the default appearance. */
+@property --albie2-opal-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+#albie2-root[data-albie-theme="storm"]{color:#0B1020}
+#albie2-root[data-albie-theme="storm"] .albie2-panel{
+ color-scheme:light;
+ isolation:isolate;
+ color:#0B1020;
+ background:
+   radial-gradient(120% 60% at 12% 0%,rgba(255,214,240,.34),rgba(255,214,240,0) 60%),
+   radial-gradient(110% 55% at 100% 8%,rgba(196,226,255,.40),rgba(196,226,255,0) 62%),
+   radial-gradient(120% 60% at 50% 110%,rgba(214,255,240,.30),rgba(214,255,240,0) 60%),
+   linear-gradient(180deg,rgba(255,255,255,.93),rgba(255,253,249,.90) 55%,rgba(252,250,255,.92));
+ -webkit-backdrop-filter:blur(18px) saturate(1.35);
+ backdrop-filter:blur(18px) saturate(1.35);
+ border:1.5px solid transparent;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 1px 2px rgba(4,10,34,.28),0 10px 28px rgba(4,10,34,.34),0 30px 70px rgba(2,6,26,.46),0 0 36px rgba(170,200,255,.22);
+}
+#albie2-root[data-albie-theme="storm"] .albie2-panel.albie2-intro,
+#albie2-root[data-albie-theme="storm"] .albie2-panel.albie2-closing{
+ -webkit-backdrop-filter:none;
+ backdrop-filter:none;
+ box-shadow:0 12px 32px rgba(4,10,34,.36);
+ will-change:clip-path;
+}
+#albie2-root[data-albie-theme="storm"] .albie2-panel.albie2-intro::before,
+#albie2-root[data-albie-theme="storm"] .albie2-panel.albie2-intro::after,
+#albie2-root[data-albie-theme="storm"] .albie2-panel.albie2-closing::before,
+#albie2-root[data-albie-theme="storm"] .albie2-panel.albie2-closing::after{
+ animation-play-state:paused;
+}
+#albie2-root[data-albie-theme="storm"] .albie2-panel::before{
+ content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:4;
+ background:conic-gradient(from var(--albie2-opal-angle),#FF6FD8,#FFB86B,#FFF28A,#7CFFCB,#6FD3FF,#9B8CFF,#FF7BE0,#FF6FD8);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ -webkit-mask-composite:xor;
+ mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ mask-composite:exclude;
+ filter:saturate(1.15) brightness(1.02);
+ animation:albie2-opal-spin 9s linear infinite;
+}
+@keyframes albie2-opal-spin{to{--albie2-opal-angle:360deg}}
+#albie2-root[data-albie-theme="storm"] .albie2-panel::after{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+ background:
+   linear-gradient(105deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.55) 47%,rgba(255,240,252,.42) 51%,rgba(226,244,255,.40) 55%,rgba(255,255,255,0) 70%),
+   linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,0) 38%);
+ background-size:240% 100%,100% 100%;
+ background-repeat:no-repeat;
+ animation:albie2-pearl-sheen 7s ease-in-out infinite;
+}
+@keyframes albie2-pearl-sheen{0%{background-position:140% 0,0 0}55%,100%{background-position:-60% 0,0 0}}
+#albie2-root[data-albie-theme="storm"] .albie2-panel :is(span,small,strong,label,p,div,button,input,textarea,a){color:#0B1020;-webkit-text-fill-color:#0B1020}
+#albie2-root[data-albie-theme="storm"] .albie2-head{
+ background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.42));
+ border-bottom:1px solid rgba(120,110,190,.22);
+ box-shadow:inset 0 1px 0 #FFFFFF;
+}
+#albie2-root[data-albie-theme="storm"] .albie2-head-avatar{
+ border:2px solid #FFFFFF;background:#FFFFFF;
+ box-shadow:0 0 0 1.5px rgba(150,120,230,.55),0 0 0 3px rgba(255,255,255,.9),0 3px 10px rgba(60,50,140,.22);
+}
+#albie2-root[data-albie-theme="storm"] .albie2-title strong{font-weight:900;letter-spacing:.01em;color:#070B18;-webkit-text-fill-color:#070B18}
+#albie2-root[data-albie-theme="storm"] .albie2-title small{color:#1E2740;-webkit-text-fill-color:#1E2740;font-weight:700}
+#albie2-root[data-albie-theme="storm"] .albie2-head-btn{
+ background:linear-gradient(180deg,#FFFFFF,#F4F2FB);
+ border:1px solid rgba(110,100,190,.55);
+ color:#0B1020;-webkit-text-fill-color:#0B1020;
+ box-shadow:inset 0 1px 0 #FFFFFF,0 2px 6px rgba(50,45,120,.14);
+}
+#albie2-root[data-albie-theme="storm"] .albie2-head .albie2-min{border-color:rgba(110,100,190,.45)}
+#albie2-root[data-albie-theme="storm"] .albie2-head-btn:hover{background:#FFFFFF;border-color:#3B2F9E}
+#albie2-root[data-albie-theme="storm"] .albie2-head-btn svg{stroke:#0B1020}
+#albie2-root[data-albie-theme="storm"] .albie2-banner{
+ background:linear-gradient(90deg,rgba(255,255,255,.82),rgba(250,248,255,.70));
+ border-color:rgba(130,115,210,.35);
+ box-shadow:inset 0 1px 0 #FFFFFF;
+}
+#albie2-root[data-albie-theme="storm"] .albie2-chip,
+#albie2-root[data-albie-theme="storm"] .albie2-next,
+#albie2-root[data-albie-theme="storm"] .albie2-search button,
+#albie2-root[data-albie-theme="storm"] .albie2-send,
+#albie2-root[data-albie-theme="storm"] .albie2-result{
+ border:1px solid transparent;
+ background:
+   linear-gradient(180deg,#FFFFFF,#FBFAFF 60%,#F6F4FE) padding-box,
+   linear-gradient(120deg,#FF7AD9,#FFC46B,#8FF0C8,#6FC8FF,#A58CFF,#FF7AD9) border-box;
+ color:#0B1020;-webkit-text-fill-color:#0B1020;
+ box-shadow:inset 0 1px 0 #FFFFFF,0 2px 6px rgba(50,45,120,.14),0 1px 1px rgba(50,45,120,.08);
+}
+#albie2-root[data-albie-theme="storm"] .albie2-chip,
+#albie2-root[data-albie-theme="storm"] .albie2-next{border-radius:999px}
+#albie2-root[data-albie-theme="storm"] .albie2-next,
+#albie2-root[data-albie-theme="storm"] .albie2-send{
+ background:
+   linear-gradient(180deg,#FFFFFF,#FFFDF6 55%,#FFF7FB) padding-box,
+   linear-gradient(120deg,#FFB020,#FF6BD6,#8B5CF6,#00B8D9,#FFB020) border-box;
+ font-weight:900;
+}
+#albie2-root[data-albie-theme="storm"] .albie2-panel :is(.albie2-chip,.albie2-next,.albie2-search button,.albie2-send,.albie2-result):hover{
+ background:
+   linear-gradient(180deg,#FFFFFF,#F3F0FF) padding-box,
+   linear-gradient(120deg,#E0409F,#F59E0B,#10B981,#0EA5E9,#7C3AED,#E0409F) border-box;
+}
+#albie2-root[data-albie-theme="storm"] .albie2-panel :is(.albie2-chip,.albie2-next,.albie2-search button,.albie2-send,.albie2-result):active{
+ box-shadow:inset 0 2px 4px rgba(50,45,120,.16);
+}
+#albie2-root[data-albie-theme="storm"] .albie2-auto input{background:#FFFFFF;border-color:#3B3470;box-shadow:inset 0 1px 2px rgba(40,40,100,.10)}
+#albie2-root[data-albie-theme="storm"] .albie2-auto input:checked{background:#FFFFFF;border-color:#2A2370}
+#albie2-root[data-albie-theme="storm"] .albie2-auto input:checked::after{border-color:#1D1670}
+#albie2-root[data-albie-theme="storm"] .albie2-search input,
+#albie2-root[data-albie-theme="storm"] .albie2-foot textarea{
+ background:rgba(255,255,255,.94);
+ color:#0B1020;-webkit-text-fill-color:#0B1020;
+ caret-color:#4B1FE0;
+ border:1px solid rgba(110,95,205,.55);
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),inset 0 0 14px rgba(150,130,255,.20),inset 0 0 26px rgba(120,210,255,.14),0 1px 2px rgba(50,45,120,.08);
+}
+#albie2-root[data-albie-theme="storm"] .albie2-search input:focus,
+#albie2-root[data-albie-theme="storm"] .albie2-foot textarea:focus{
+ border-color:#4B1FE0;
+ box-shadow:inset 0 0 16px rgba(150,130,255,.26),0 0 0 3px rgba(75,31,224,.28);
+}
+#albie2-root[data-albie-theme="storm"] .albie2-search input::placeholder,
+#albie2-root[data-albie-theme="storm"] .albie2-foot textarea::placeholder{color:#2C3450;-webkit-text-fill-color:#2C3450;opacity:1}
+#albie2-root[data-albie-theme="storm"] .albie2-scroll{border-top-color:rgba(120,110,190,.22);scrollbar-color:#8C84C8 transparent}
+#albie2-root[data-albie-theme="storm"] .albie2-msg-albie,
+#albie2-root[data-albie-theme="storm"] .albie2-msg-user{
+ background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(248,246,255,.92));
+ border:1px solid rgba(125,110,210,.38);
+ box-shadow:inset 0 1px 0 #FFFFFF,0 3px 10px rgba(50,45,120,.10);
+}
+#albie2-root[data-albie-theme="storm"] .albie2-msg-user{
+ background:linear-gradient(135deg,#FFFFFF,#F3F7FF);
+ border-color:rgba(70,110,220,.45);
+}
+#albie2-root[data-albie-theme="storm"] .albie2-speak{
+ background:#FFFFFF;border-color:rgba(100,80,200,.6);
+ box-shadow:0 1px 3px rgba(50,45,120,.12);
+}
+#albie2-root[data-albie-theme="storm"] .albie2-speak[aria-pressed="true"],
+#albie2-root[data-albie-theme="storm"] .albie2-speak[data-state="loading"]{background:linear-gradient(180deg,#EAF6FF,#FFFFFF);border-color:#164E78}
+#albie2-root[data-albie-theme="storm"] .albie2-speak[data-state="error"]{background:#FFF1F5;border-color:#9B2944;color:#72152C;-webkit-text-fill-color:#72152C}
+#albie2-root[data-albie-theme="storm"] .albie2-typing i{background:#2A2370}
+#albie2-root[data-albie-theme="storm"] .albie2-note{background:rgba(255,255,255,.85);border-radius:8px;padding:4px 7px}
+#albie2-root[data-albie-theme="storm"] .albie2-foot{
+ background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.86));
+ border-top:1px solid rgba(120,110,190,.22);
+}
+#albie2-root[data-albie-theme="storm"] .albie2-send:disabled{opacity:1}
+#albie2-root[data-albie-theme="storm"] .albie2-panel ::selection{background:#DCD4FF;color:#0B1020;-webkit-text-fill-color:#0B1020}
+#albie2-root[data-albie-theme="storm"] .albie2-panel button:focus-visible,
+#albie2-root[data-albie-theme="storm"] .albie2-scroll:focus-visible,
+#albie2-root[data-albie-theme="storm"] .albie2-panel input:focus-visible,
+#albie2-root[data-albie-theme="storm"] .albie2-panel textarea:focus-visible{outline:3px solid #4B1FE0;outline-offset:2px}
+#albie2-root[data-albie-theme="storm"] .albie2-fill.albie2-fill-on{background:linear-gradient(160deg,#FFFFFF,#F8F6FF 55%,#FFFFFF)}
+#albie2-root[data-albie-theme="storm"] .albie2-shell .albie2-shell-glow{stroke:#C9B8FF}
+#albie2-root[data-albie-theme="storm"] .albie2-shell .albie2-shell-pink{stroke:#FF8BE8}
+#albie2-root[data-albie-theme="storm"] .albie2-shell .albie2-shell-line{stroke:#FFFFFF}
+
+/* Living storm behind the settled chat. */
+#albie2-root[data-albie-theme="storm"] .albie2-storm-live{display:none;position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;--albie2-flash:255,120,220}
+#albie2-root[data-albie-theme="storm"] .albie2-storm-live.albie2-storm-live-on{display:block}
+#albie2-root[data-albie-theme="storm"] .albie2-storm-live>div{position:absolute;inset:-8%;background-repeat:no-repeat;background-position:center;background-size:cover;will-change:transform,opacity}
+#albie2-root[data-albie-theme="storm"] .albie2-storm-sunny{background:#2E8BE6 linear-gradient(180deg,#2E8BE6,#9ED4FA);background-image:url("/albie-2/albie-sunny.webp");opacity:0}
+#albie2-root[data-albie-theme="storm"] .albie2-storm-base{background-color:#061A50;background-image:url("/albie-2/albie-storm.webp");animation:albie2-storm-drift-a 48s ease-in-out infinite alternate}
+#albie2-root[data-albie-theme="storm"] .albie2-storm-drift{background-image:url("/albie-2/albie-storm-clouds.webp");opacity:.7;animation:albie2-storm-drift-b 34s ease-in-out infinite alternate}
+#albie2-root[data-albie-theme="storm"] .albie2-storm-flash{
+ inset:auto;left:22%;top:-6%;width:70vw;height:46vh;max-width:760px;
+ background:radial-gradient(closest-side,rgba(var(--albie2-flash),.55),rgba(var(--albie2-flash),.22) 45%,rgba(var(--albie2-flash),0) 100%);
+ opacity:0;animation:albie2-storm-distant 6.5s ease-in-out infinite;
+}
+@keyframes albie2-storm-drift-a{from{transform:translate3d(-2.2%,-1%,0) scale(1.04)}to{transform:translate3d(2.2%,1.2%,0) scale(1.08)}}
+@keyframes albie2-storm-drift-b{from{transform:translate3d(4%,1.5%,0) scale(1.1)}to{transform:translate3d(-4%,-1.5%,0) scale(1.16)}}
+@keyframes albie2-storm-distant{0%,62%{opacity:0}70%{opacity:.55}74%{opacity:.18}80%{opacity:.42}90%,100%{opacity:0}}
+#albie2-root[data-albie-theme="storm"] .albie2-storm-live-paused>div{animation-play-state:paused}
+#albie2-root[data-albie-theme="storm"] .albie2-storm-live-on.albie2-storm-live-paused .albie2-storm-flash{opacity:0}
+#albie2-root[data-albie-theme="storm"] .albie2-calm-storm{display:none}
+@media(prefers-reduced-motion:reduce){
+ #albie2-root[data-albie-theme="storm"] .albie2-panel::before{animation:none}
+ #albie2-root[data-albie-theme="storm"] .albie2-panel::after{animation:none}
+ #albie2-root[data-albie-theme="storm"] .albie2-storm-live{display:none!important}
+ #albie2-root[data-albie-theme="storm"].albie2-is-open .albie2-calm-storm{
+   display:block;position:fixed;inset:0;z-index:-2;pointer-events:none;
+   background:#061A50 url("/albie-2/albie-storm.webp") center/cover no-repeat;
+ }
+}
+
+/* Skip Animation button, shown above the opening overlay in both themes. */
+#albie2-root .albie2-skip{
+  position:fixed;z-index:6;
+  top:calc(12px + env(safe-area-inset-top,0px));
+  left:calc(12px + env(safe-area-inset-left,0px));
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:44px;min-height:44px;margin:0;padding:0 18px;
+  border-radius:999px;border:1.5px solid rgba(255,255,255,.92);
+  background:rgba(6,9,28,.88);color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;
+  font:800 14px/1 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  letter-spacing:.01em;white-space:nowrap;cursor:pointer;touch-action:manipulation;
+  box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 1px rgba(125,249,255,.35),inset 0 1px 0 rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+#albie2-root .albie2-skip[hidden]{display:none}
+#albie2-root .albie2-skip:hover{background:rgba(14,20,52,.94);border-color:#FFE45C}
+#albie2-root .albie2-skip:focus-visible{outline:3px solid #FFE45C;outline-offset:3px}
+#albie2-root[data-albie-theme="storm"] .albie2-skip{
+  background:rgba(255,255,255,.94);color:#070B18;-webkit-text-fill-color:#070B18;
+  border-color:#1B1650;
+  box-shadow:0 6px 20px rgba(4,10,34,.40),0 0 0 1px rgba(255,255,255,.7),inset 0 1px 0 #FFFFFF;
+}
+#albie2-root[data-albie-theme="storm"] .albie2-skip:hover{background:#FFFFFF;border-color:#3B2F9E}
+#albie2-root[data-albie-theme="storm"] .albie2-skip:focus-visible{outline:3px solid #4B1FE0;outline-offset:3px}
+
+/* Replay Intro: small, unobtrusive, shown only after the opening has been skipped. */
+#albie2-root .albie2-replay{
+  flex:0 0 auto;margin:0 8px 0 0;padding:4px 2px;min-height:28px;
+  border:0;background:none;cursor:pointer;touch-action:manipulation;
+  font:700 11.5px/1.2 inherit;color:#D6E4FF;-webkit-text-fill-color:#D6E4FF;
+  text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(214,228,255,.55);
+}
+#albie2-root .albie2-replay[hidden]{display:none}
+#albie2-root .albie2-replay:hover{color:#FFFFFF;-webkit-text-fill-color:#FFFFFF}
+#albie2-root .albie2-replay:focus-visible{outline:2px solid #FFE45C;outline-offset:2px;border-radius:4px}
+#albie2-root .albie2-toolbar{justify-content:flex-end}
+#albie2-root[data-albie-theme="storm"] .albie2-replay{color:#1E2740;-webkit-text-fill-color:#1E2740;text-decoration-color:rgba(30,39,64,.5)}
+#albie2-root[data-albie-theme="storm"] .albie2-replay:hover{color:#070B18;-webkit-text-fill-color:#070B18}
+#albie2-root[data-albie-theme="storm"] .albie2-replay:focus-visible{outline:3px solid #4B1FE0;outline-offset:2px}
+
+/* Close Albie: vivid red X at the top-right during the opening, opposite Skip Animation. */
+#albie2-root .albie2-intro-close{
+  position:fixed;z-index:6;
+  top:calc(12px + env(safe-area-inset-top,0px));
+  right:calc(12px + env(safe-area-inset-right,0px));
+  display:inline-flex;align-items:center;justify-content:center;
+  width:48px;height:48px;min-width:48px;min-height:48px;margin:0;padding:0;
+  border-radius:50%;border:2px solid #FFFFFF;
+  background:linear-gradient(180deg,#FF2A2A,#D90000);color:#FFFFFF;
+  cursor:pointer;touch-action:manipulation;
+  box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 2px rgba(120,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35);
+}
+#albie2-root .albie2-intro-close[hidden]{display:none}
+#albie2-root .albie2-intro-close svg{display:block;width:26px;height:26px;fill:none;stroke:#FFFFFF;stroke-width:3.2;stroke-linecap:round;pointer-events:none}
+#albie2-root .albie2-intro-close:hover{background:linear-gradient(180deg,#FF4545,#E60000)}
+#albie2-root .albie2-intro-close:focus-visible{outline:3px solid #FFE45C;outline-offset:3px}
+#albie2-root[data-albie-theme="storm"] .albie2-intro-close{border-color:#FFFFFF;box-shadow:0 6px 18px rgba(4,10,34,.45),0 0 0 2px rgba(255,255,255,.85)}
+#albie2-root[data-albie-theme="storm"] .albie2-intro-close:focus-visible{outline:3px solid #1B1650;outline-offset:3px}
