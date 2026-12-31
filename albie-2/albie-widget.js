@@ -831,6 +831,18 @@
   }
   function rainIdx(h) { var i = Math.floor((((h % 360) + 360) % 360) / (360 / RAIN_N)); return i >= RAIN_N ? RAIN_N - 1 : i; }
 
+  // v4: calm, weapon-free thinking Albie (thinking pose cut out of the pose sheet).
+  var thinkArt = null;
+  function loadThinkArt() {
+    if (!thinkArt) {
+      thinkArt = new Image();
+      thinkArt.decoding = "async";
+      thinkArt.src = base + "albie-2-think.webp";
+      if (thinkArt.decode) thinkArt.decode().catch(function () {});
+    }
+    return thinkArt;
+  }
+
   // Side-profile Albie aiming poses, packed in one atlas.
   var sideArt = null;
   function loadSideArt() {
@@ -849,9 +861,9 @@
   var PRELUDE_MS = 1400;
   // Storm v4 timing. A monotone cubic Hermite warp replaces the piecewise-linear clock,
   // so playback speed changes continuously and never jumps at a phase boundary.
-  var STORM_SHOW_REAL_END = 3760;
-  var stormKnotR = [0, 500, 1080, 3760];
-  var stormKnotW = [0, 380, 1400, 6080];
+  var STORM_SHOW_REAL_END = 4120;
+  var stormKnotR = [0, 500, 1080, 1940, 4120];
+  var stormKnotW = [0, 380, 1400, 3340, 6080];
   var stormSlope = (function () {
     var n = stormKnotR.length, d = [], m = [], i;
     for (i = 0; i < n - 1; i++) d.push((stormKnotW[i + 1] - stormKnotW[i]) / (stormKnotR[i + 1] - stormKnotR[i]));
@@ -940,7 +952,7 @@
   }
   if (stormTheme) loadStorm();
   if (stormTheme) {
-    loadSideArt();
+    // v4: the side-profile atlas (Albie with the rocket launcher) is no longer drawn.
     setTimeout(function () {
       if (reducedMotion()) return;
       ensurePlatinumSprites(ensureSprites());
@@ -1359,8 +1371,7 @@
     if (stormTheme) ensurePlatinumSprites(SPR);
     function drawFireworksForTheme(t, fade) {
       if (!bursts.length && !embers.length && !ripples.length) return;
-      if (!stormTheme) { drawEmbersAndRipples(t, fade); return; }
-      withPlatinum(function () { drawEmbersAndRipples(t, fade); });
+      drawEmbersAndRipples(t, fade);
     }
 
     var darkIconR = Math.max(g.icon.r - g.icon.l, g.icon.b - g.icon.t) / 2 + 4;
@@ -1429,7 +1440,8 @@
     function drawVeil(t, revealTop) {
       // After the prelude the storm is already on screen, so it does not fade in again.
       var vIn = stormTheme ? 1 : smoother(clamp01(t / 150));
-      var vOut = 1 - smoother(clamp01((t - 4180) / 510));
+      // v5: the dark night sky stays through the opening, then dissolves once it settles.
+      var vOut = stormTheme ? 1 - smoother(clamp01((t - 4180) / 510)) : 1;
       var va = vIn * vOut;
       if (va <= 0.004) return 0;
       ctx.save();
@@ -2108,11 +2120,13 @@
     // He swings between measured targets, changes lower corners halfway through,
     // and each rainbow blast lands as a firework that reveals its item.
     // -----------------------------------------------------------------------
-    var sideArt = loadSideArt();
+    var sideArt = null; // v4: launcher atlas is not loaded or drawn.
+    var thinkArtImg = loadThinkArt();
 
     // Show timing (ms). Beam/collision/scan timing above is unchanged.
     var SHOW_IN = 1560, SHOW_READY = 1940;
     var SHOT_FIRST = 2200, SHOT_LAST_FIRE = 3910, BLAST_FLIGHT = 220;
+    var shotFlight = stormTheme ? 250 : BLAST_FLIGHT;
     var ZIP_START = 4220, ZIP_END = 4640;
     var INTRO_END = 4680;
 
@@ -2131,13 +2145,13 @@
     for (var sn = 0; sn < shotCount; sn++) {
       if (sn > 0) elapsedShots += sn === SWITCH_SHOT ? 1.5 : 1;
       var fireAt = SHOT_FIRST + (shotWeights ? (SHOT_LAST_FIRE - SHOT_FIRST) * elapsedShots / shotWeights : 0);
-      shots.push({ node: shotNodes[sn], fire: fireAt, land: fireAt + BLAST_FLIGHT,
+      shots.push({ node: shotNodes[sn], fire: fireAt, land: fireAt + shotFlight,
                    side: SWITCH_SHOT > 0 && sn >= SWITCH_SHOT ? 1 : 0,
                    hue: sn * (360 / Math.max(1, shotCount)) });
     }
     // Keep every flight shorter than the gap if a site supplies many more targets.
     for (var sf = 0; sf < shots.length - 1; sf++) {
-      shots[sf].land = shots[sf].fire + Math.min(BLAST_FLIGHT, (shots[sf + 1].fire - shots[sf].fire) * 0.6);
+      shots[sf].land = shots[sf].fire + Math.min(shotFlight, (shots[sf + 1].fire - shots[sf].fire) * 0.66);
     }
 
     // Perimeter path of the panel for the ripples.
@@ -2167,8 +2181,8 @@
     var ripples = [];
     var landed = [];
     function spawnBurst(x, y, tLand, hue) {
-      bursts.push({ x: x, y: y, t0: tLand, hue: hue });
-      ripples.push({ t0: tLand, hue: hue });
+      // v4: no firework landings, embers or impact bursts.
+      return;
       var fw = Math.max(0.78, Math.min(1.3, panelW / 370));
       var emberN = qTier >= 2 ? 14 : ((stormTheme && qTier === 1) ? 22 : 36);
       for (var i = 0; i < emberN; i++) {
@@ -2322,7 +2336,7 @@
               var x1 = bu.x + cx * r1, y1 = bu.y + cy * r1 + drop1;
               var xm = bu.x + cx * (r0 + r1) * 0.5, ym = bu.y + cy * (r0 + r1) * 0.5 + (drop0 + drop1) * 0.35;
               var rh = rainIdx(bu.hue + rs * (360 / count) + layer * 150 + ba * 0.08);
-              if (qTier === 0) {
+              if (qTier <= 1) {
                 ctx.strokeStyle = RAIN[rh];
                 ctx.globalAlpha = bfade * 0.32;
                 ctx.lineWidth = (layer === 0 ? 6.5 : 4.5) * (1 - lp) + 1;
@@ -2440,7 +2454,7 @@
             for (var e2 = 0; e2 < liveEmbers.length; e2 += 7) {
               stamp(ctx, SPR.rain[liveEmbers[e2 + 5]], liveEmbers[e2], liveEmbers[e2 + 1], liveEmbers[e2 + 6] * 3.6, liveEmbers[e2 + 4]);
             }
-            if (!stormTheme) {
+            {
               for (var e3 = 0; e3 < liveEmbers.length; e3 += 7) {
                 ctx.globalAlpha = liveEmbers[e3 + 4];
                 ctx.fillStyle = RAIN_SOFT[liveEmbers[e3 + 5]];
@@ -2762,7 +2776,7 @@
           ctx.translate(bx, by);
           ctx.rotate(ang2);
           ctx.fillStyle = RAIN_SOFT[rainIdx(s2.hue)];
-          ctx.strokeStyle = stormTheme ? "#302544" : "#FFFFFF";
+          ctx.strokeStyle = "#FFFFFF";
           ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.moveTo(10, 0); ctx.quadraticCurveTo(4, -5.5, -6, -4.5);
@@ -2782,6 +2796,102 @@
       ctx.restore();
     }
 
+
+    // v4 calm thinking Albie. No weapon. Thoughts leave from his head.
+    var thoughtFlights = [];
+    var thoughtHead = { x: (f.l + f.r) / 2, y: f.t + panelH * 0.55 };
+    var THOUGHT_FIRST_DRAW = 1800;
+    function thoughtLayout() {
+      var aspect = (thinkArtImg.naturalWidth && thinkArtImg.naturalHeight) ? thinkArtImg.naturalWidth / thinkArtImg.naturalHeight : 384 / 476;
+      var hgt = Math.min(178, panelH * 0.32, panelW * 0.52);
+      var wid = hgt * aspect;
+      var cx = (f.l + f.r) / 2;
+      var bottom = f.b - Math.max(8, panelH * 0.018);
+      var headX = cx + wid * (0.46 - 0.5);
+      var headY = bottom - hgt + hgt * 0.30;
+      return { aspect: aspect, hgt: hgt, wid: wid, cx: cx, bottom: bottom, headX: headX, headY: headY };
+    }
+    function thoughtHeadPoint() {
+      var L = thoughtLayout();
+      thoughtHead = { x: L.headX, y: L.headY };
+      return thoughtHead;
+    }
+    thoughtHeadPoint();
+
+    function drawThinkingAlbie(t) {
+      if (t < SHOW_IN || t > ZIP_END + 40) return;
+      var L = thoughtLayout();
+      var inP = smoother(clamp01((t - SHOW_IN) / (SHOW_READY - SHOW_IN)));
+      var zip = smoother(clamp01((t - ZIP_START) / (ZIP_END - ZIP_START)));
+      var alpha = smoother(clamp01(inP / 0.55)) * (1 - smoother(clamp01((zip - 0.72) / 0.28)));
+      if (alpha <= 0.01) return;
+      var scale = (0.86 + 0.14 * inP) * (1 - 0.74 * zip);
+      var bob = Math.sin(t * 0.0026) * 1.6 * (1 - zip);
+      var cx = lerp(L.cx, cachedHx, zip);
+      var bottom = lerp(L.bottom, cachedHy + L.hgt * 0.18, zip) + bob;
+      var hgt = L.hgt * scale;
+      var wid = L.wid * scale;
+      var top = bottom - hgt;
+      var headX = cx + wid * (0.46 - 0.5);
+      var headY = top + hgt * 0.30;
+      thoughtHead = { x: headX, y: headY };
+
+      var glow = 0.34 + 0.08 * Math.sin(t * 0.0032);
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      var grd = ctx.createRadialGradient(headX, headY, 2, headX, headY, hgt * 0.42);
+      grd.addColorStop(0, "rgba(186,214,255," + (0.42 * glow * alpha).toFixed(3) + ")");
+      grd.addColorStop(0.45, "rgba(150,170,255," + (0.16 * glow * alpha).toFixed(3) + ")");
+      grd.addColorStop(1, "rgba(120,140,255,0)");
+      ctx.fillStyle = grd;
+      ctx.beginPath();
+      ctx.arc(headX, headY, hgt * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      if (thinkArtImg.complete && thinkArtImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(thinkArtImg, cx - wid / 2, top, wid, hgt);
+        ctx.restore();
+      } else if (avatarImg.complete && avatarImg.naturalWidth) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(avatarImg, cx - hgt * 0.28, top, hgt * 0.56, hgt * 0.56);
+        ctx.restore();
+      }
+    }
+
+    function drawThoughtDots(t) {
+      if (!thoughtFlights.length || t < THOUGHT_FIRST_DRAW || t > ZIP_START) return;
+      ctx.save();
+      for (var i = 0; i < thoughtFlights.length; i++) {
+        var fl = thoughtFlights[i];
+        var u = (t - fl.t0) / fl.dur;
+        if (u <= 0 || u >= 1.05) continue;
+        var fade = Math.min(1, u / 0.12) * (1 - smoother(clamp01((u - 0.62) / 0.38)));
+        if (fade <= 0.02) continue;
+        for (var d = 0; d < 3; d++) {
+          var du = clamp01(u - 0.06 - d * 0.10);
+          var e = 1 - Math.pow(1 - du, 2.2);
+          var x = lerp(fl.x0, fl.x1, e);
+          var y = lerp(fl.y0, fl.y1, e) - Math.sin(e * Math.PI) * 10;
+          var rad = (7.4 - d * 1.8) * (0.8 + 0.2 * (1 - e));
+          ctx.globalAlpha = fade * (0.88 - d * 0.18);
+          ctx.fillStyle = "rgba(244,248,255,0.96)";
+          ctx.beginPath();
+          ctx.arc(x, y, Math.max(1.6, rad), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = fade * 0.55;
+          ctx.strokeStyle = "rgba(125,249,255,0.95)";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
     function releaseLayer(c) {
       if (c) { c.width = 0; c.height = 0; }
     }
@@ -2799,7 +2909,7 @@
         if (qSamples.length < 10) {
           qSamples.push(fdt);
           if (qSamples.length === 3 && stormTheme && !hexCanvas) {
-            withPlatinum(function () { buildHexCanvas(); });
+            buildHexCanvas();
           }
           if (qSamples.length === 10) {
             var sorted = qSamples.slice().sort(function (a, b) { return a - b; });
@@ -2927,11 +3037,7 @@
         ctx.globalCompositeOperation = "source-over";
         // The hologram sits over the dark panel, so additive light reads well.
         ctx.globalCompositeOperation = "lighter";
-        if (stormTheme) {
-          withPlatinum(function () { drawHexHolo(t, scanDone ? f.b + 50 : scanY); });
-        } else {
-          drawHexHolo(t, scanDone ? f.b + 50 : scanY);
-        }
+        drawHexHolo(t, scanDone ? f.b + 50 : scanY);
       }
 
       // 3. Dual laser beams with orbiting planets, then the thin glowing frame.
@@ -3107,20 +3213,16 @@
       ctx.restore();
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
-      // 9. Cartoon Albie and his toy rocket launcher, firework landings and perimeter ripples.
-      if (stormTheme && t >= SHOW_IN && t <= ZIP_END) {
-        withPlatinum(function () { drawCartoonAlbie(t); });
-      } else {
-        drawCartoonAlbie(t);
-      }
+      // 9. v4: calm thinking Albie, thought bubbles drifting out of his head, perimeter resonance.
+      drawThinkingAlbie(t);
+      drawThoughtDots(t);
       drawFireworksForTheme(t, 1);
       if (t >= INTRO_END) {
         if (!stormTheme && releaseDarkLayers) {
           releaseDarkLayers(); releaseDarkLayers = null;
         }
         fxShowDone = true;
-        if (stormTheme && motion === "opening") startStormMatchLoop();
-        fxLinger = { start: now, base: INTRO_END, draw: drawFireworksForTheme, dpr: dpr, vw: g.vw, vh: g.vh, end: INTRO_END + 2100 };
+        if (motion === "opening") settleIntro();
       }
       return t >= INTRO_END;
     });
@@ -3128,12 +3230,31 @@
     // 8. Contents materialise one by one with a subtle sci-fi flicker/slide. Chips pop individually.
     // Header and banner pop in as the hologram settles; every other item appears from the
     // firework burst of the blast that lands on it.
-    var steps = [[head, 1380], [banner, 1500]];
-    for (var c = 0; c < shots.length; c++) steps.push([shots[c].node, Math.round(shots[c].land)]);
-    steps.push([scroller, 4420], [foot, 4460]);
-    for (var i = 0; i < steps.length; i++) {
-      play(steps[i][0], POP_SMOOTH, { duration: stormTheme ? 300 : POP_MS, delay: stormTheme ? stormReal(steps[i][1] + PRELUDE_MS) : steps[i][1], easing: "cubic-bezier(.16,1,.3,1)", fill: "both" });
+    // v4 thought-bubble reveal. Pieces float out of Albie's head one after another.
+    // Previous schedule kept for reference: [foot, 4460]
+    var thoughtNodes = [head, banner];
+    for (var c = 0; c < chipNodes.length; c++) thoughtNodes.push(chipNodes[c]);
+    thoughtNodes.push(searchForm, scroller, foot);
+    var THOUGHT_FIRST = 1880, THOUGHT_STEP = 175, THOUGHT_DUR = 760;
+    var headOrigin = thoughtHeadPoint();
+    thoughtFlights = [];
+    for (var ti = 0; ti < thoughtNodes.length; ti++) {
+      var node = thoughtNodes[ti];
+      var startAt = THOUGHT_FIRST + ti * THOUGHT_STEP;
+      var rect = node.getBoundingClientRect();
+      var cx = rect.width ? rect.left + rect.width / 2 : headOrigin.x;
+      var cy = rect.height ? rect.top + rect.height / 2 : headOrigin.y;
+      var dx = headOrigin.x - cx, dy = headOrigin.y - cy;
+      thoughtFlights.push({ x0: headOrigin.x, y0: headOrigin.y, x1: cx, y1: cy, t0: startAt, dur: THOUGHT_DUR, hue: ti * 38 });
+      play(node, [
+        { opacity: 0, transform: "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) scale(.22)", offset: 0 },
+        { opacity: 0.92, transform: "translate(" + (dx * 0.58).toFixed(1) + "px," + (dy * 0.58 - 8).toFixed(1) + "px) scale(.58)", offset: 0.30 },
+        { opacity: 1, transform: "translate(" + (dx * 0.14).toFixed(1) + "px," + (dy * 0.14).toFixed(1) + "px) scale(.97)", offset: 0.74 },
+        { opacity: 1, transform: "none", offset: 1 }
+      ], { duration: THOUGHT_DUR, delay: stormTheme ? stormReal(startAt + PRELUDE_MS) : startAt, easing: "cubic-bezier(.16,1,.3,1)", fill: "both" });
     }
+    // Soft perimeter resonance while the thoughts settle, not tied to any impact.
+    ripples.push({ t0: 2060, hue: 20 }, { t0: 2860, hue: 140 }, { t0: 3660, hue: 250 });
   }
   // Continues drawing the lingering embers and perimeter ripples after the chat is usable.
   // The canvas is pointer-events: none, so taps and typing are never blocked.
@@ -3174,7 +3295,7 @@
   var stormFlashColours = ["255,120,220", "120,200,255", "180,140,255", "120,255,210", "255,190,110"];
   var stormFlashIndex = 0;
   function stormLiveWanted() {
-    return stormTheme && !stormBackdropGone && motion === "open" && !document.hidden && !reducedMotion();
+    return false; // v5: settled chat shows the host page, with no settled storm animation.
   }
   function syncStormLive() {
     if (!stormTheme) return;
@@ -3197,7 +3318,7 @@
     function settledFlashFrame(now) {
       stormFlashFrame = 0;
       if (!stormTheme) return;
-      if (stormBackdropGone || reducedMotion() || (motion !== "open" && motion !== "opening")) {
+      if (stormBackdropGone || reducedMotion() || motion !== "opening") {
         flashLayer.style.opacity = "0";
         flashCycleStart = 0;
         return;
@@ -3236,7 +3357,7 @@
       stormFlashFrame = window.requestAnimationFrame(settledFlashFrame);
     }
     stormFlashTick = function () {
-      if (!stormFlashFrame && stormTheme && !stormBackdropGone && !reducedMotion() && (motion === "open" || motion === "opening")) {
+      if (!stormFlashFrame && stormTheme && !stormBackdropGone && !reducedMotion() && motion === "opening") {
         stormFlashFrame = window.requestAnimationFrame(settledFlashFrame);
       }
     };
@@ -3428,31 +3549,73 @@
     stormLive.classList.remove("albie2-storm-fading");
     root.classList.remove("albie2-storm-clear");
   }
-  function scheduleStormBackdrop(immediate) {
+  var BACKDROP_FADE_MS = 700;
+  function scheduleStormBackdrop() {
     if (!stormTheme) return;
     cancelStormBackdropTimer();
     if (reducedMotion() || typeof panel.animate !== "function") { endStormBackdrop(); return; }
-    function fade() {
-      stormBackdropTimer = null;
-      if (motion !== "open") return;
-      if (reducedMotion()) { endStormBackdrop(); return; }
-      stormLive.classList.add("albie2-storm-fading");
-      root.classList.add("albie2-storm-clear");
-      // Remove the backdrop and any remaining effects after the fade.
-      var remaining = immediate ? 700 : Math.max(0, 2700 - (performance.now() - settledAt));
-      stormBackdropTimer = setTimeout(endStormBackdrop, remaining);
-    }
-    var settledAt = performance.now();
-    if (immediate) fade();
-    else stormBackdropTimer = setTimeout(fade, 2000);
+    stopStormMatchLoop();
+    if (stormFlashFrame) { window.cancelAnimationFrame(stormFlashFrame); stormFlashFrame = 0; }
+    stormLive.querySelector(".albie2-storm-flash").style.opacity = "0";
+    stormLive.classList.add("albie2-storm-fading");
+    root.classList.add("albie2-storm-clear");
+    stormBackdropTimer = setTimeout(endStormBackdrop, BACKDROP_FADE_MS + 50);
   }
+
+  // One static snapshot dissolves over the compositor. No animation-frame loop remains.
+  var backdropFadeCanvas = null;
+  var backdropFadeTimer = null;
+  function clearBackdropFade() {
+    clearTimeout(backdropFadeTimer);
+    backdropFadeTimer = null;
+    if (backdropFadeCanvas) {
+      if (backdropFadeCanvas.parentNode) backdropFadeCanvas.parentNode.removeChild(backdropFadeCanvas);
+      backdropFadeCanvas.width = 0;
+      backdropFadeCanvas.height = 0;
+      backdropFadeCanvas = null;
+    }
+  }
+  function saveBackdropFade() {
+    clearBackdropFade();
+    if (!fxCanvas.classList.contains("albie2-fx-on") || !fxCanvas.width || !fxCanvas.height) return;
+    try {
+      var c = el("canvas", "albie2-backdrop-fade");
+      c.setAttribute("aria-hidden", "true");
+      c.width = fxCanvas.width;
+      c.height = fxCanvas.height;
+      var cctx = c.getContext("2d");
+      if (!cctx) return;
+      cctx.drawImage(fxCanvas, 0, 0);
+      root.insertBefore(c, panel);
+      backdropFadeCanvas = c;
+      c.classList.add("albie2-backdrop-fade-on");
+      backdropFadeTimer = setTimeout(clearBackdropFade, BACKDROP_FADE_MS + 50);
+    } catch (e) {
+      clearBackdropFade();
+    }
+  }
+  function clearAllBackdrops() {
+    clearBackdropFade();
+    if (stormTheme) endStormBackdrop();
+    hideFxCanvas();
+  }
+
   if (stormTheme && window.matchMedia) {
     var stormReduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     var onStormReduce = function () {
-      if (reducedMotion() && isOpen()) endStormBackdrop();
+      if (reducedMotion() && isOpen()) { clearBackdropFade(); endStormBackdrop(); }
     };
     if (stormReduceQuery.addEventListener) stormReduceQuery.addEventListener("change", onStormReduce);
     else if (stormReduceQuery.addListener) stormReduceQuery.addListener(onStormReduce);
+  }
+
+  if (!stormTheme && window.matchMedia) {
+    var darkReduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var onDarkReduce = function () {
+      if (reducedMotion() && isOpen()) clearAllBackdrops();
+    };
+    if (darkReduceQuery.addEventListener) darkReduceQuery.addEventListener("change", onDarkReduce);
+    else if (darkReduceQuery.addListener) darkReduceQuery.addListener(onDarkReduce);
   }
 
   function showSkipButton() {
@@ -3476,7 +3639,7 @@
   function skipIntroByChoice() {
     if (motion !== "opening") return;
     rememberIntroSkip(true);
-    settleIntro();
+    settleIntro(true);
     syncReplay();
   }
   skipBtn.addEventListener("click", function (e) {
@@ -3503,7 +3666,8 @@
     clearShapeStyles();
     setPartsInert(false);
     clearKeyboard();
-    if (stormTheme) { cancelStormBackdropTimer(); stormLive.classList.remove("albie2-storm-live-on"); clearStormMatch(); syncStormLive(); }
+    clearBackdropFade();
+    if (stormTheme) { endStormBackdrop(); }
     avatarBtn.setAttribute("aria-expanded", "false");
     stopAudio();
     pillReturn();
@@ -3526,21 +3690,25 @@
     motionTimer = null;
     hideSkipButton();
     if (motion !== "opening") return;
+    var fade = arguments[0] !== true && fxShowDone && !reducedMotion() && typeof panel.animate === "function";
     motion = "open";
     stopMotionAnims();
-    var linger = fxShowDone && fxLinger && !reducedMotion();
     panel.classList.remove("albie2-intro");
     shellEl.classList.remove("albie2-shell-on");
     fillEl.classList.remove("albie2-fill-on");
-    if (linger) startFxLinger(); else hideFxCanvas();
+    if (fade) saveBackdropFade(); else clearBackdropFade();
+    hideFxCanvas();
     clearShapeStyles();
     setPartsInert(false);
-    syncStormLive();
     if (stormTheme) {
-      syncStormMatch(stormMatchT, 0, 1, 0.58, 0);
-      startStormMatchLoop();
-      scheduleStormBackdrop(!fxShowDone);
+      if (fade) {
+        syncStormMatch(stormMatchT, 0, 1, 0.58, 0);
+        scheduleStormBackdrop();
+      } else {
+        endStormBackdrop();
+      }
     }
+    syncStormLive();
     focusAfterOpen();
   }
   function focusAfterOpen() {
@@ -3565,6 +3733,7 @@
     pillReturn();
     shellEl.classList.remove("albie2-shell-on");
     fillEl.classList.remove("albie2-fill-on");
+    clearBackdropFade();
     hideFxCanvas();
     clearShapeStyles();
     setPartsInert(false);
@@ -3611,6 +3780,7 @@
   }
   function openPanel() {
     if (isOpen()) return;
+    clearBackdropFade();
     if (stormTheme) resetStormBackdrop();
     clearTimeout(focusTimer);
     clearTimeout(motionTimer);
@@ -3674,7 +3844,8 @@
     shellEl.classList.remove("albie2-shell-on");
     fillEl.classList.remove("albie2-fill-on");
     clearKeyboard();
-    if (stormTheme) { cancelStormBackdropTimer(); stormLive.classList.remove("albie2-storm-live-on"); clearStormMatch(); }
+    clearBackdropFade();
+    if (stormTheme) { endStormBackdrop(); }
     avatarBtn.setAttribute("aria-expanded", "false");
     stopAudio();
     if (focusBack !== false) avatarBtn.focus({ preventScroll: true });
@@ -3723,7 +3894,7 @@
     skipGuardTimer = setTimeout(function () { skipGuard = false; }, 700);
   }
   panel.addEventListener("pointerdown", function () {
-    if (motion === "opening") { settleIntro(); guardNextClick(); }
+    if (motion === "opening") { settleIntro(true); guardNextClick(); }
   }, true);
   // A tap or click anywhere on the dimmed area or overlay outside the panel skips the opening,
   // on every theme. The Skip Animation and Close Albie buttons handle their own presses.
@@ -3732,7 +3903,7 @@
     if (motion !== "opening" || panel.contains(e.target)) return;
     if (e.target === skipBtn || closeIntroBtn.contains(e.target) || e.target === closeIntroBtn) return;
     outsideSkip = true;
-    settleIntro();
+    settleIntro(true);
     guardNextClick();
   }, true);
   document.addEventListener("click", function (e) {
@@ -3761,11 +3932,11 @@
       e.stopPropagation();
       return;
     }
-    if (motion === "opening") { settleIntro(); e.preventDefault(); e.stopPropagation(); }
+    if (motion === "opening") { settleIntro(true); e.preventDefault(); e.stopPropagation(); }
   }, true);
   panel.addEventListener("keydown", function (e) {
     if (motion === "opening" && (e.key === "Enter" || e.key === " ")) {
-      settleIntro();
+      settleIntro(true);
       e.preventDefault();
       e.stopPropagation();
     }
