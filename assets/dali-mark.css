@@ -275,3 +275,143 @@ body.dk-app.dk-app .ne-others > a.ne-other[href="/products/dali-three/"] span.da
   user-select: none !important;
   -webkit-user-select: none !important;
 }
+
+
+/* DALI One generation card: vivid prism button, including reused copies of this card. */
+body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary {
+  isolation: isolate;
+  overflow: visible;
+  border-radius: 999px;
+  background-color: #C41673;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0) 24%, rgba(255, 255, 255, 0) 52%, rgba(30, 8, 64, 0.16) 100%),
+    linear-gradient(90deg, #DC1680 0%, #D9460A 17%, #C08300 33%, #008C60 50%, #0764EA 67%, #7636EC 84%, #DC1680 100%);
+  background-size: 100% 100%, 120% 100%;
+  background-position: 0 0, 0% 0;
+  background-repeat: no-repeat, repeat-x;
+  color: #FFFFFF;
+  -webkit-text-fill-color: #FFFFFF;
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgba(30, 8, 48, 0.72), 0 0 3px rgba(30, 8, 48, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -1px 0 rgba(40, 8, 70, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.32),
+    0 3px 6px -2px rgba(70, 20, 110, 0.25),
+    0 8px 18px -8px rgba(124, 58, 237, 0.5);
+  animation: dg-one-prism-flow 10s linear infinite;
+  transition: transform 0.32s cubic-bezier(0.22, 1.35, 0.36, 1);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary > span:not(.dali-mark) {
+  color: #FFFFFF;
+  -webkit-text-fill-color: #FFFFFF;
+  font-weight: 800;
+  text-shadow: inherit;
+}
+body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 999px;
+  pointer-events: none;
+  background: transparent;
+  box-shadow:
+    0 4px 18px 3px rgba(236, 60, 154, 0.38),
+    0 8px 26px 5px rgba(124, 77, 237, 0.38),
+    0 2px 12px 1px rgba(0, 160, 180, 0.24);
+  opacity: 0.35;
+  animation: dg-one-prism-glow 3.4s ease-in-out infinite;
+}
+body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: linear-gradient(110deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.12) 42%, rgba(255, 255, 255, 0.28) 50%, rgba(255, 255, 255, 0.12) 58%, rgba(255, 255, 255, 0) 70%);
+  background-size: 60% 100%;
+  background-repeat: no-repeat;
+  background-position: -150% 0;
+  transform: none;
+  animation: dg-one-prism-shine 4.8s ease-in-out infinite;
+}
+body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary > span,
+body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary > svg {
+  position: relative;
+  z-index: 1;
+}
+body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary > svg {
+  color: #FFFFFF;
+  stroke: #FFFFFF;
+  filter: drop-shadow(0 1px 1px rgba(30, 8, 48, 0.75));
+  transition: transform 0.3s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+body.dk-app.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary span.dali-mark {
+  -webkit-text-stroke: 2.8px #FFFFFF !important;
+  text-shadow: 0 1px 2px rgba(30, 8, 48, 0.48) !important;
+}
+
+@media (hover: hover) {
+  body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary:hover {
+    transform: translateY(-2px);
+  }
+  body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary:hover > svg {
+    transform: translateX(4px);
+  }
+}
+body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary:focus-visible > svg {
+  transform: translateX(4px);
+}
+body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary:active {
+  transform: scale(0.97, 0.93);
+  transition: transform 0.1s ease-out;
+}
+body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary:active > svg {
+  transform: translateX(4px);
+  transition: transform 0.1s ease-out;
+}
+
+@supports (background-image: linear-gradient(90deg in oklab, pink, violet)) {
+  body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary {
+    background-image:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0) 24%, rgba(255, 255, 255, 0) 52%, rgba(30, 8, 64, 0.16) 100%),
+      linear-gradient(90deg in oklab, #DC1680 0%, #D9460A 17%, #C08300 33%, #008C60 50%, #0764EA 67%, #7636EC 84%, #DC1680 100%);
+  }
+}
+@keyframes dg-one-prism-flow {
+  from { background-position: 0 0, 0% 0; }
+  to { background-position: 0 0, 600% 0; }
+}
+@keyframes dg-one-prism-glow {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.85; }
+}
+@keyframes dg-one-prism-shine {
+  0%, 58% { background-position: -150% 0; }
+  86%, 100% { background-position: 250% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary,
+  body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary::before,
+  body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary::after,
+  body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary > svg {
+    animation: none !important;
+    transition: none !important;
+  }
+  body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary:hover,
+  body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary:active,
+  body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary:hover > svg,
+  body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary:active > svg,
+  body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary:focus-visible > svg {
+    transform: none;
+  }
+  body.dk-app .dg-step-one .dg-card a.dg-btn.dg-btn-primary::after {
+    opacity: 0;
+  }
+}
