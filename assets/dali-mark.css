@@ -201,3 +201,16 @@ body .badge-dev-neon .dev-spanner{flex:none;width:12px;height:12px;color:#e879ff
 body .badge-dev-neon:hover .dev-spanner,body .badge-dev-neon:active .dev-spanner,a:hover .badge-dev-neon .dev-spanner,a:active .badge-dev-neon .dev-spanner,a:focus-visible .badge-dev-neon .dev-spanner,.card:hover .badge-dev-neon .dev-spanner,li:hover>.badge-dev-neon .dev-spanner,p:hover>.badge-dev-neon .dev-spanner,.feature:hover .badge-dev-neon .dev-spanner{animation:v3-spanner-wiggle .6s ease-in-out 1}
 @keyframes v3-spanner-wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-22deg)}55%{transform:rotate(16deg)}80%{transform:rotate(-8deg)}}
 @media (prefers-reduced-motion:reduce){body .badge-dev-neon .dev-spanner{animation:none!important;transition:none!important}}
+
+/* Keep DALI readable inside coloured buttons and dark generation links. */
+body.dk-app.dk-app :is(.dg-btn-primary, .ne-btn-primary, .btn-primary, .dds-btn-primary, .dsa-btn-primary, .btn-start-free) span.dali-mark,
+body.dk-app.dk-app .dg-two-card a.dg-link span.dali-mark,
+body.dk-app.dk-app .ne-others > a.ne-other[href="/products/dali-three/"] span.dali-mark {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.35) !important;
+  animation: none !important;
+}
