@@ -1114,3 +1114,13 @@ body.dk-app main span.dali-launch-pill[data-launch-label] > span.dali-launch-pil
 }
 
 body.dk-app main .eco-next-static > span.dali-launch-pill[data-launch-label] { margin-top: 16px; }
+
+/* Keep the longer homepage hero label on one line on narrow phones. */
+@media (min-width: 360px) and (max-width: 439px) {
+  body.dk-app main .ne-hero > .ne-hero-grid > .ne-hero-copy > .ne-hero-actions > a.ne-btn-primary,
+  .ne-hero > .ne-hero-grid > .ne-hero-copy > .ne-hero-actions > a.ne-btn-primary {
+    font-size: clamp(11.5px, calc(4.6vw - 5px), 0.84rem);
+    padding-inline: 5px;
+    gap: 4px;
+  }
+}
