@@ -7,6 +7,8 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { launchPill, applyLaunchLabels, replaceLegacyLaunchLinks } from "./launch-labels.mjs";
+import { applyDaliTwoCards, writeDaliTwoCardFragment } from "./dali-two-card.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const data = JSON.parse(readFileSync(join(root, "data/generations.json"), "utf8"));
@@ -16,14 +18,41 @@ const SITE = "https://www.dali-ai.co.uk";
 const SYMBOL = "/assets/dali-symbol.svg?v=2026-12-06";
 const OG = "/assets/og/dali-next-era-20261229.jpg";
 const OG_ALT = "DALI AI Systems. Premium AI. Your way. The official DALI D surrounded by streams of coloured light.";
-const CSS_TAG = '<link rel="stylesheet" href="/assets/next-era.css?v=5">';
+const CSS_TAG = '<link rel="stylesheet" href="/assets/next-era.css?v=5-v4">';
 const JS_TAG = '<script src="/assets/next-era.js?v=5" defer></script>';
 const SOURCE = "/workspace/dali-next-era/backup/base-source";
 
 const esc = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const D = (word) => '<span class="dali-mark">DALI</span>' + (word ? " " + word : "");
 const written = [];
+function maintainCurrentContent(rel, content) {
+  if (!rel.endsWith(".html")) return content;
+  let out = content.replace(/Everyday Intelligence/g, "General-Purpose AI");
+  out = applyLaunchLabels(replaceLegacyLaunchLinks(out));
+  out = applyDaliTwoCards(out, rel);
+  out = out.replace(/\/albie-2\/albie-widget\.(css|js)\?v=[^"]+/g, (_, kind) => "/albie-2/albie-widget." + kind + "?v=" + (kind === "js" ? "10" : "8"));
+  out = out.replace(/\/assets\/next-era\.css\?v=[^"]+/g, "/assets/next-era.css?v=5-v4");
+  out = out.replace(/(href="\/#)(?:systems|roadmap|compare)"/g, '$1dali-generations"');
+  if (rel === "products/index.html") out = out.replace('href="/#dali-super-ai-showcase"', 'href="/products/dali-one/#dali-one-plans"');
+  if (rel === "products/index.html" || rel === "company/index.html") {
+    const current = readFileSync(join(root, "scripts/live-pages", rel), "utf8");
+    const pattern = rel === "products/index.html"
+      ? /<li class="eco-next-card road-ai road-three">[\s\S]*?<\/li>/
+      : /<li><span><a href="\/products\/dali-three\/">[\s\S]*?<\/li>/;
+    const legacy = rel === "products/index.html"
+      ? /<li class="eco-next-card road-ai road-three">[\s\S]*?<\/li>/
+      : /<li><span><span class="dali-mark">DALI<\/span> Three, [\s\S]*?<\/li>/;
+    const replacement = current.match(pattern);
+    if (!replacement) throw new Error("DALI Three entry not found in " + rel);
+    if (legacy.test(out)) out = out.replace(legacy, () => replacement[0]);
+    else if (pattern.test(out)) out = out.replace(pattern, () => replacement[0]);
+    else throw new Error("DALI Three entry not found while generating " + rel);
+  }
+  return out;
+}
+
 function write(rel, content) {
+  content = maintainCurrentContent(rel, content);
   const file = join(root, rel);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, content);
@@ -33,13 +62,13 @@ function write(rel, content) {
 }
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PLUS = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-const statusPill = (g) => '<span class="ne-status ' + (g.status === "live" ? "ne-status-live" : "ne-status-dev") + '">' + esc(g.statusLabel) + "</span>";
+const statusPill = (g) => '<span class="ne-status ' + (g.status === "live" ? "ne-status-live" : g.id === "three" ? "dg-status-teaser" : "ne-status-dev") + '">' + esc(g.statusLabel) + "</span>";
 const genById = Object.fromEntries(gens.map((g) => [g.id, g]));
 const shortName = (t) => D(t.mark.charAt(0) + t.mark.slice(1).toLowerCase());
 
 /* ---------- shared chrome ---------- */
 const NAV = [
-  ...gens.map((g) => ({ html: D(g.number) + (g.status !== "live" ? '<span class="ne-dot" aria-hidden="true"></span><span class="sr-only">, In Development</span>' : ""), href: g.page })),
+  ...gens.map((g) => ({ html: D(g.number) + (g.status !== "live" ? '<span class="ne-dot" aria-hidden="true"></span><span class="sr-only">, ' + esc(g.statusLabel) + '</span>' : ""), href: g.page })),
   { html: "Explore", href: "/#capabilities" },
   { html: "Business Tools", href: "/business-tools/" },
   { html: "About", href: "/company/" }
@@ -61,7 +90,7 @@ function header(path) {
     '          <summary aria-label="Open menu"><span class="menu-bars" aria-hidden="true"></span><span class="menu-label">Menu</span></summary>\n' +
     '          <div class="menu-panel ne-menu-panel">\n' +
     '            <p class="ne-menu-group">' + D("Intelligence") + "</p><ul>" + genItems + "</ul>\n" +
-    '            <p class="ne-menu-group">Explore</p><ul><li><a href="/#capabilities">What DALI can do</a></li><li><a href="/#compare">Compare DALI One, Two and Three</a></li><li><a href="/business-tools/"' + cur("/business-tools/") + '>Business Tools</a></li><li><a href="/community/"' + cur("/community/") + ">Community and free " + D("Chat") + "</a></li></ul>\n" +
+    '            <p class="ne-menu-group">Explore</p><ul><li><a href="/#capabilities">What DALI can do</a></li><li><a href="/#dali-generations">Explore DALI One, Two and Three</a></li><li><a href="/business-tools/"' + cur("/business-tools/") + '>Business Tools</a></li><li><a href="/community/"' + cur("/community/") + ">Community and free " + D("Chat") + "</a></li></ul>\n" +
     '            <p class="ne-menu-group">Company</p><ul><li><a href="/pricing/"' + cur("/pricing/") + '>Pricing</a></li><li><a href="/company/"' + cur("/company/") + '>About</a></li><li><a href="/company/#c-h">Support and contact</a></li></ul>\n' +
     '            <a class="btn btn-primary btn-block" href="https://one.dali-ai.co.uk/" rel="noopener"><span>Experience ' + D("One") + "</span></a>\n" +
     "          </div>\n" +
@@ -89,7 +118,7 @@ function footer() {
     '        <div>\n          <h2 class="footer-h">' + D("Intelligence") + '</h2>\n          <ul class="footer-list footer-products">' + genLis + "</ul>\n        </div>\n" +
     '        <div>\n          <h2 class="footer-h">Business Tools</h2>\n          <ul class="footer-list"><li><a href="/business-tools/">All Business Tools</a></li>' + toolLis + "</ul>\n        </div>\n" +
     '        <div>\n          <h2 class="footer-h">Community</h2>\n          <ul class="footer-list"><li><a href="/community/">' + D("Community") + '</a></li><li><a href="https://chat.dali-ai.co.uk/" rel="noopener">' + D("Chat") + ' <span class="ne-status ne-status-live">Free</span></a></li></ul>\n        </div>\n' +
-    '        <div>\n          <h2 class="footer-h">Company</h2>\n          <ul class="footer-list">\n            <li><a href="/company/">About And Legal</a></li>\n            <li><a href="/pricing/">Pricing</a></li>\n            <li><a href="/products/">All Products</a></li>\n            <li><a href="/#roadmap">Direction</a></li>\n            <li><a href="/#partnerships">Partnerships And Investment</a></li>\n            <li><a href="/company/#c-h">Support and contact</a></li>\n            <li><a href="https://pay.dali-ai.co.uk/privacy" rel="noopener">' + D("PAY") + ' Privacy</a></li>\n            <li><a href="https://app.dali-ai.co.uk/privacy" rel="noopener">' + D("Intel") + ' Privacy</a></li>\n            <li><a href="https://app.dali-ai.co.uk/terms" rel="noopener">' + D("Intel") + " Terms</a></li>\n          </ul>\n        </div>\n" +
+    '        <div>\n          <h2 class="footer-h">Company</h2>\n          <ul class="footer-list">\n            <li><a href="/company/">About And Legal</a></li>\n            <li><a href="/pricing/">Pricing</a></li>\n            <li><a href="/products/">All Products</a></li>\n            <li><a href="/#dali-generations">Direction</a></li>\n            <li><a href="/#partnerships">Partnerships And Investment</a></li>\n            <li><a href="/company/#c-h">Support and contact</a></li>\n            <li><a href="https://pay.dali-ai.co.uk/privacy" rel="noopener">' + D("PAY") + ' Privacy</a></li>\n            <li><a href="https://app.dali-ai.co.uk/privacy" rel="noopener">' + D("Intel") + ' Privacy</a></li>\n            <li><a href="https://app.dali-ai.co.uk/terms" rel="noopener">' + D("Intel") + " Terms</a></li>\n          </ul>\n        </div>\n" +
     "      </div>\n" +
     "    </div>\n" +
     '    <div class="wrap footer-legal">\n' +
@@ -173,10 +202,11 @@ function stage() {
 /* ---------- flagship visuals: bespoke illustrations (29 Dec 2026), with the official DALI D composited on top ---------- */
 const ART_D = {
   one: ["50%", "50%"],
-  two: ["50%", "47%"],
-  three: ["84%", "80%"]
+  two: ["50%", "47%"]
+
 };
 function visual(g) {
+  if (g.id === "three") return "";
   if (g.id === "one") return "<div class=\"ne-visual ne-visual-one ne-art ne-prism-art\" data-living=\"one-prism\" role=\"img\" aria-label=\"Three streams of cobalt, magenta and gold light flowing into a radiant crystal core holding the official DALI D emblem\">\n  <img class=\"ne-art-img\" src=\"/assets/art/one-prism-1100.webp\" srcset=\"/assets/art/one-prism-640.webp 640w, /assets/art/one-prism-1100.webp 1100w\" sizes=\"(max-width: 899px) 92vw, 600px\" width=\"1100\" height=\"825\" alt=\"\" loading=\"lazy\" decoding=\"async\">\n  <span class=\"ne-art-d ne-art-d-prism\" aria-hidden=\"true\"><img src=\"/assets/dali-symbol.svg?v=2026-12-06\" width=\"64\" height=\"43\" alt=\"\" loading=\"lazy\" decoding=\"async\"></span>\n</div>";
   const pos = ART_D[g.id] || ["50%", "50%"];
   return '<div class="ne-visual ne-visual-' + g.id + ' ne-art" data-living="' + g.id + '">' +
@@ -187,46 +217,12 @@ function visual(g) {
     "</div>";
 }
 
-function flagCard(g, i) {
-  const dark = g.theme !== "light";
-  const btn = g.status === "live" ? "ne-btn-primary" : "ne-btn-ghost";
-  const copy = g.cardSummary || g.summary;
-  return '<article class="ne-flag ne-show ne-flag-' + g.id + (dark ? " ne-panel-dark" : "") + (i % 2 ? " ne-show-flip" : "") + '" aria-labelledby="ne-flag-' + g.id + '">' +
-    '<div class="ne-show-copy">' +
-    '<div class="ne-flag-top"><span class="ne-gen">Generation ' + esc(g.number) + "</span>" + statusPill(g) + "</div>" +
-    '<h3 class="ne-flag-name" id="ne-flag-' + g.id + '">' + D(g.number) + "</h3>" +
-    '<p class="ne-role">' + esc(g.role) + "</p>" +
-    '<p class="ne-flag-sum">' + esc(copy) + "</p>" +
-    '<ul class="ne-engines" aria-label="AI engines">' + g.engines.map((e) => "<li>" + esc(e) + "</li>").join("") + "</ul>" +
-    '<div class="ne-flag-actions">' + (g.app ? ["<a class=\"ne-btn ", btn, "\" href=\"", g.app, "\" rel=\"noopener\"><span>", esc(g.ctaLabel), "</span>", ARROW, "</a>"].join('') : '') + '<a class="ne-link" href="' + g.page + '">About ' + D(g.number) + ARROW + "</a></div>" +
-    "</div>" +
-    '<div class="ne-show-art">' + visual(g) + "</div>" +
-    "</article>";
-}
-
-function comparison() {
-  const rows = [
-    ["Best for", (g) => g.bestFor],
-    ["AI engines", (g) => g.compare.engines],
-    ["Image creation", (g) => g.compare.images],
-    ["Video creation", (g) => g.compare.video],
-    ["Choosing an engine", (g) => g.compare.choose],
-    ["Status", (g) => g.statusLabel]
-  ];
-  const names = gens.map((g) => D(g.number));
-  const list = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names.join("");
-  const head = '<thead><tr><th scope="col"><span class="sr-only">Feature</span></th>' + gens.map((g) => '<th scope="col" class="ne-col-' + g.id + '">' + D(g.number) + "</th>").join("") + "</tr></thead>";
-  const body = rows.map(([label, fn]) => '<tr><th scope="row">' + label + "</th>" + gens.map((g) => '<td class="ne-col-' + g.id + '" data-gen="' + esc(g.name) + '">' + esc(fn(g)) + "</td>").join("") + "</tr>").join("");
-  return '<details class="ne-compare" id="compare"><summary><span>Compare ' + list + '</span><span class="ne-compare-icon" aria-hidden="true">' + PLUS + '</span></summary><div class="ne-compare-body"><table class="ne-table">' + head + "<tbody>" + body + "</tbody></table></div></details>";
-}
-
 /* ---------- capabilities ---------- */
 const CAPS = [
-  { id: "chat", tab: "AI Conversations", title: "Ask anything, in plain English", text: "Talk to DALI as you would a knowledgeable assistant. Ask questions, draft messages, plan and think things through.", where: ["one", "two"], cta: ["Try it free below", "#try-dali-one"], ex: '<p class="ne-example-label">Example</p><p class="ne-bubble ne-bubble-q">Draft a warm follow-up email to a client.</p><p class="ne-bubble ne-bubble-a">Hello Sarah, thank you again for your time last week. I wanted to follow up on the proposal and see if you had any questions...</p>' },
+  { id: "chat", tab: "AI Conversations", title: "Ask anything, in plain English", text: "Talk to DALI as you would a knowledgeable assistant. Ask questions, draft messages, plan and think things through.", where: ["one", "two"], cta: ["Try It Free", "https://one.dali-ai.co.uk/"], ex: '<p class="ne-example-label">Example</p><p class="ne-bubble ne-bubble-q">Draft a warm follow-up email to a client.</p><p class="ne-bubble ne-bubble-a">Hello Sarah, thank you again for your time last week. I wanted to follow up on the proposal and see if you had any questions...</p>' },
   { id: "multi", tab: "Multi-Model Answers", title: "Several engines, one considered answer", text: "Smart Route sends each request to the engine best suited to it. Dali Consensus brings the engines together for one considered answer. You can also choose an engine yourself.", where: ["one", "two"], cta: ["See how DALI One works", "/products/dali-one/"], ex: '<p class="ne-example-label">How it works</p><div class="ne-route"><div class="ne-route-row"><b>Your request</b></div><div class="ne-route-arrow" aria-hidden="true">&darr;</div><div class="ne-route-row"><b>Smart Route</b>&nbsp;picks the best suited engine</div><div class="ne-route-arrow" aria-hidden="true">&darr;</div><div class="ne-route-row"><b>Dali Consensus</b>&nbsp;combines the engines when you ask for it</div></div>' },
   { id: "research", tab: "Research", title: "Research briefs and cited sources", text: "DALI One writes structured research briefs with summaries, caveats and follow-up questions. DALI Two adds Perplexity Sonar for web research with cited sources.", where: ["one", "two"], cta: ["About DALI One", "/products/dali-one/"], ex: '<p class="ne-example-label">Example brief</p><div class="ne-doc"><div class="ne-doc-line h"></div><div class="ne-doc-line"></div><div class="ne-doc-line s"></div><div class="ne-doc-line h"></div><div class="ne-doc-line"></div><div class="ne-doc-line s"></div></div>' },
-  { id: "images", tab: "Image Creation", title: "Turn a description into an image", text: "Describe a scene and DALI creates the image. DALI Three adds a dedicated image studio with GPT Image 2 and Grok Imagine Image.", where: ["one", "three"], cta: ["Try the image generator below", "#try-dali-one"], ex: '<p class="ne-example-label">Illustrative</p><div class="ne-frames"><div class="ne-frame ne-frame-1"><span>Product</span></div><div class="ne-frame ne-frame-2"><span>Landscape</span></div><div class="ne-frame ne-frame-3"><span>Poster</span></div></div>' },
-  { id: "video", tab: "Video Creation", title: "Make short videos with AI", text: "DALI Three turns text or an image into a short video with sound, using Grok Imagine Video, with camera moves and a choice of formats.", where: ["three"], cta: ["About DALI Three", "/products/dali-three/"], ex: '<p class="ne-example-label">Illustrative</p><div class="ne-frames"><div class="ne-frame ne-frame-2"><span>16:9</span></div><div class="ne-frame ne-frame-3"><span>9:16</span></div><div class="ne-frame ne-frame-1"><span>1:1</span></div></div>' },
+  { id: "images", tab: "Image Creation", title: "Turn a description into an image", text: "Describe a scene and DALI creates the image.", where: ["one"], cta: ["Try The Image Generator", "https://one.dali-ai.co.uk/"], ex: '<p class="ne-example-label">Illustrative</p><div class="ne-frames"><div class="ne-frame ne-frame-1"><span>Product</span></div><div class="ne-frame ne-frame-2"><span>Landscape</span></div><div class="ne-frame ne-frame-3"><span>Poster</span></div></div>' },
   { id: "docs", tab: "Documents", title: "Ask questions about your files", text: "Upload a PDF, TXT, MD, CSV or JSON file and ask questions about it, such as summarising the key clauses in a contract.", where: ["one", "two"], cta: ["About DALI One", "/products/dali-one/"], ex: '<p class="ne-example-label">Example</p><div class="ne-doc"><div class="ne-doc-file">supplier-contract.pdf</div><p class="ne-bubble ne-bubble-q">Summarise the key clauses to review.</p><div class="ne-doc-line"></div><div class="ne-doc-line s"></div></div>' },
   { id: "agents", tab: "Custom AI Agents", title: "Build an AI agent for your business", text: "Create your own AI agent with DALI and give it your business knowledge, so it can answer in your voice.", where: ["one"], cta: ["Open DALI One", "https://one.dali-ai.co.uk/"], ex: '<p class="ne-example-label">Example</p><div class="ne-agent"><div><b>Agent</b>Bakery welcome assistant</div><div><b>Knows about</b>Opening hours, menu and allergens</div><div><b>Answers</b>Customer questions in your tone</div></div>' },
   { id: "companion", tab: "Friendly Companion", title: "A free AI friend to chat with", text: "DALI Chat is a free, friendly AI companion with characters, games and voice. It is part of DALI Community.", where: [], cta: ["Open DALI Chat free", "https://chat.dali-ai.co.uk/"], ex: '<p class="ne-example-label">' + "DALI Community" + '</p><div class="ne-agent"><div><b>DALI Chat</b>Free to use</div><div><b>Engines</b>OpenAI, xAI Grok and Google Gemini</div></div>' }
@@ -262,17 +258,7 @@ function plansSection(oldHome, heading) {
 }
 
 /* ---------- homepage ---------- */
-function extractTrial(oldHome) {
-  const s = oldHome.indexOf("    <!-- DALI ONE SHOWCASE: START.");
-  const t = oldHome.indexOf("          <!-- TRY DALI ONE: END -->");
-  if (s < 0 || t < 0) throw new Error("trial block not found");
-  let block = oldHome.slice(s, t + "          <!-- TRY DALI ONE: END -->".length);
-  block = block.replace('aria-labelledby="dsa-h"', 'aria-labelledby="dsa-try-h"');
-  return block + "\n        </div>\n      </div>\n    </section>\n    <!-- DALI ONE SHOWCASE: END -->\n";
-}
-
 function homepage(oldHome) {
-  const trial = extractTrial(oldHome);
   const bizLis = tools.filter((t) => t.status === "live" && t.name !== "DALI ID").map((t) => '<li><a href="' + t.href + '"><span class="ne-biz-name"><span>' + shortName(t) + '</span><span class="ne-biz-note">' + esc(t.summary) + "</span></span>" + ARROW + "</a></li>").join("");
   const main = '  <main id="main">\n' +
     '    <section class="ne-hero" aria-labelledby="ne-hero-h">\n' +
@@ -280,28 +266,19 @@ function homepage(oldHome) {
     '        <div class="ne-hero-copy">\n' +
     '          <h1 class="ne-h1" id="ne-hero-h">Premium AI. <span class="ne-h1-accent">Your way.</span></h1>\n' +
     '          <p class="ne-hero-lead">Discover a new generation of intelligence. Powerful AI technologies, intelligently brought together to help you think, create, discover and achieve more.</p>\n' +
-    '          <div class="ne-hero-actions"><a class="ne-btn ne-btn-primary" href="https://one.dali-ai.co.uk/" rel="noopener"><span>Experience DALI</span>' + ARROW + '</a><a class="ne-btn ne-btn-ghost" href="#systems"><span>Explore Our AI Systems</span></a></div>\n' +
+    '          <div class="ne-hero-actions"><a class="ne-btn ne-btn-primary" href="https://one.dali-ai.co.uk/" rel="noopener"><span>Experience DALI</span>' + ARROW + '</a><a class="ne-btn ne-btn-ghost" href="#dali-generations"><span>Explore Our AI Systems</span></a></div>\n' +
     '          <p class="ne-origin">Born and bred in Oxford. Built for the world.</p>\n' +
     "        </div>\n" +
     "        " + stage() + "\n" +
     "      </div>\n" +
     "    </section>\n\n" +
-    '    <section class="ne-section" id="systems" aria-labelledby="ne-systems-h">\n' +
-    '      <span class="ne-anchor" id="roadmap"></span>\n' +
-    '      <div class="wrap">\n' +
-    '        <div class="ne-head"><p class="ne-eyebrow">' + D("Intelligence") + '</p><h2 class="ne-h2" id="ne-systems-h">' + gens.length + ' generations of ' + D("intelligence") + '</h2><p class="ne-lead">Each generation builds on the last. Start with ' + D("One") + ', or look ahead to what ' + D("Two") + " and " + D("Three") + " will bring.</p></div>\n" +
-    '        <div class="ne-flag-grid ne-show-list">' + gens.map((g, i) => flagCard(g, i)).join("") + "</div>\n" +
-    "        " + comparison() + "\n" +
-    "      </div>\n" +
-    "    </section>\n\n" +
+    readFileSync(join(root, "scripts/fragments/home-generations.html"), "utf8") + "\n" +
     '    <section class="ne-section" id="capabilities" aria-labelledby="ne-cap-h">\n' +
     '      <div class="wrap">\n' +
     '        <div class="ne-head"><p class="ne-eyebrow">What ' + D("Can Do") + '</p><h2 class="ne-h2" id="ne-cap-h">Intelligence for thinking, creating and discovering</h2><p class="ne-lead">Each capability is labelled with the ' + D("system") + ' that offers it, and whether that system is available now or still in development.</p></div>\n' +
     "        " + capabilities() + "\n" +
     "      </div>\n" +
     "    </section>\n\n" +
-    "    " + plansSection(oldHome, D("One") + " plans and top-up packs") + "\n\n" +
-    '    <div id="try-dali-one" class="ne-try">\n' + trial + "    </div>\n\n" +
     "    <section class=\"ne-section\" id=\"business-tools\" aria-labelledby=\"ne-biz-h\">\n      <span class=\"ne-anchor\" id=\"ecosystem\"></span><span class=\"ne-anchor\" id=\"native-apps\"></span>\n      <div class=\"wrap\">\n        <div class=\"ne-suite-strip\">\n          <div class=\"ne-suite-copy\"><h2 id=\"ne-biz-h\"><span class=\"dali-mark\">DALI</span> Business Suite</h2><p>Find extra services for your business in one place.</p></div>\n          <a class=\"ne-link\" href=\"/business-tools/\">Explore Business Suite<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M5 12h13M13 6l6 6-6 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n        </div>\n      </div>\n    </section>\n" +
     '    <section class="ne-section" id="community" aria-labelledby="ne-comm-h">\n' +
     '      <div class="wrap">\n' +
@@ -325,6 +302,8 @@ function homepage(oldHome) {
   let page = oldHome.slice(0, mStart) + main + (legacy ? "    " + legacy[0] + "\n" : "") + "  " + oldHome.slice(mEnd);
   page = applyChrome(page, "/");
   page = setMeta(page, { title: "DALI AI Systems | Premium AI. Your way.", description: "Premium AI. Your way. Discover DALI One, DALI Two and DALI Three from DALI AI Systems, an independent AI technology company born and bred in Oxford.", ogTitle: "DALI AI Systems | Premium AI. Your way." });
+  page = page.replace("</head>", '<link rel="stylesheet" href="/assets/dali-generations.css?v=5">\n</head>');
+  page = page.replace("</body>", '<script src="/assets/dali-generations.js?v=1" defer><\/script>\n</body>');
   return page;
 }
 
@@ -350,7 +329,7 @@ function businessTools() {
     '        <p class="ne-crumbs"><a href="/">Home</a> <span aria-hidden="true">/</span> <span>Business Tools</span></p>\n' +
     '        <p class="ne-eyebrow">' + D("Business Tools") + '</p>\n        <h1 class="ne-h1" id="bt-h">Practical apps. <span class="ne-h1-accent">Powered by ' + D("AI Systems") + '.</span></h1>\n' +
     '        <p class="ne-hero-lead">AI-assisted applications for payments, bookings, invoices and market intelligence. They are part of our journey and remain available here, alongside our flagship AI systems.</p>\n' +
-    '        <div class="ne-hero-actions"><a class="ne-btn ne-btn-ghost" href="/#systems"><span>See ' + D("One") + ", " + D("Two") + " and " + D("Three") + "</span>" + ARROW + "</a></div>\n" +
+    '        <div class="ne-hero-actions"><a class="ne-btn ne-btn-ghost" href="/#dali-generations"><span>See ' + D("One") + ", " + D("Two") + " and " + D("Three") + "</span>" + ARROW + "</a></div>\n" +
     "      </div>\n    </section>\n" +
     '    <section class="ne-section" aria-labelledby="bt-live-h">\n      <div class="wrap">\n        <h2 class="ne-h2 ne-dir-sub" id="bt-live-h">Available now</h2>\n        <div class="ne-dir-grid">' + live.map(card).join("") + "</div>\n" +
     '        <h2 class="ne-h2 ne-dir-sub" id="bt-dev-h">In Development</h2>\n        <div class="ne-dir-grid">' + dev.map(card).join("") + "</div>\n" +
@@ -359,25 +338,31 @@ function businessTools() {
 }
 
 function generationPage(g) {
+  if (g.id === "three") {
+    const main = readFileSync(join(root, "scripts/fragments/dali-three-page.html"), "utf8").trimEnd();
+    let page = shellPage({ path: g.page, title: g.name + " | " + g.statusLabel + " | DALI AI Systems", description: g.name + ", " + g.statusLabel + ", from DALI AI Systems. " + g.summary, main });
+    page = page.replace("</head>", '<link rel="stylesheet" href="/assets/dali-generations.css?v=5">\n</head>');
+    return page;
+  }
   const dark = g.theme !== "light";
   const btn = g.status === "live" ? "ne-btn-primary" : "ne-btn-ghost";
   const heroInner =
-    '        <p class="ne-crumbs"><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/#systems">' + D("Intelligence") + '</a> <span aria-hidden="true">/</span> <span>' + esc(g.name) + "</span></p>\n" +
+    '        <p class="ne-crumbs"><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/#dali-generations">' + D("Intelligence") + '</a> <span aria-hidden="true">/</span> <span>' + esc(g.name) + "</span></p>\n" +
     '        <p class="ne-status-row">' + statusPill(g) + "</p>\n" +
     '        <h1 class="ne-h1" id="gen-h">' + D(g.number) + '. <span class="ne-h1-accent">' + esc(g.role) + "</span></h1>\n" +
     '        <p class="ne-hero-lead">' + esc(g.summary) + "</p>\n" +
-    '        <div class="ne-hero-actions">' + (g.app ? ["<a class=\"ne-btn ", btn, "\" href=\"", g.app, "\" rel=\"noopener\"><span>", esc(g.ctaLabel), "</span>", ARROW, "</a>"].join('') : '') + '<a class="ne-btn ne-btn-ghost" href="/#compare"><span>Compare the generations</span></a></div>\n' +
-    (g.id === "three" ? "<p class=\"ne-origin\">DALI Three is In Development.</p>\n" : g.status !== "live" ? '        <p class="ne-origin">You can look around the preview.</p>\n' : '        <p class="ne-origin">Try ' + esc(g.name) + " free, with no sign in needed.</p>\n");
+    '        <div class="ne-hero-actions">' + (g.app ? ["<a class=\"ne-btn ", btn, "\" href=\"", g.app, "\" rel=\"noopener\"><span>", esc(g.ctaLabel), "</span>", ARROW, "</a>"].join('') : launchPill(g)) + '<a class="ne-btn ne-btn-ghost" href="/#dali-generations"><span>Explore The Generations</span></a></div>\n' +
+    (g.status !== "live" ? '' : '        <p class="ne-origin">Try ' + esc(g.name) + " free, with no sign in needed.</p>\n");
   const hero = dark
     ? '    <section class="ne-gen-hero" aria-labelledby="gen-h"><div class="wrap"><div class="ne-dark ne-dark-' + g.id + '"><div class="ne-gen-hero-grid"><div>\n' + heroInner + '      </div><div>' + visual(g).replace('class="ne-visual ', 'class="ne-visual ne-gen-visual ') + "</div></div></div></div></section>\n"
     : '    <section class="ne-gen-hero" aria-labelledby="gen-h"><div class="wrap"><div class="ne-gen-hero-grid"><div>\n' + heroInner + '      </div><div>' + visual(g).replace('class="ne-visual ', 'class="ne-visual ne-gen-visual ') + "</div></div></div></section>\n";
   const feats = g.features.map(([h, p]) => '<article class="ne-feature"><h3>' + esc(h) + "</h3><p>" + esc(p) + "</p></article>").join("");
-  const others = gens.filter((o) => o.id !== g.id).map((o) => '<a class="ne-other" href="' + o.page + '"><span>' + D(o.number) + " <span class=\"ne-biz-note\">" + esc(o.role) + "</span></span>" + statusPill(o) + "</a>").join("");
+  const others = gens.filter((o) => o.id !== g.id).map((o) => '<a class="ne-other" href="' + o.page + '"><span>' + D(o.number) + " <span class=\"ne-biz-note\">" + esc(o.id === "three" ? o.summary : o.role) + "</span></span>" + statusPill(o) + "</a>").join("");
   const main = hero +
     '    <section class="ne-section" aria-labelledby="gen-f-h"><div class="wrap">\n' +
     '      <div class="ne-head"><p class="ne-eyebrow">What It Offers</p><h2 class="ne-h2" id="gen-f-h">' + esc(g.tagline) + '</h2><p class="ne-lead">' + esc(g.engineNote) + " " + g.engines.map(esc).join(", ") + "</p></div>\n" +
     '      <div class="ne-feature-grid">' + feats + "</div>\n" +
-    (g.id === "one" ? '      <p class="ne-lead ne-dir-sub">Want to try it here first? <a href="/#try-dali-one">Use the free ' + D("One") + " AI Search on our homepage</a>.</p>\n" : "") +
+    (g.id === "one" ? '      <p class="ne-lead ne-dir-sub">Want to try it? <a href="https://one.dali-ai.co.uk/" rel="noopener">Try ' + D("One") + ' free</a>.</p>\n' : "") +
     "    </div></section>\n" +
     (g.id === "one" ? "    " + plansSection(base("index.html"), D("One") + " plans and top-up packs") + "\n" : "") +
     '    <section class="ne-section" aria-labelledby="gen-o-h"><div class="wrap"><div class="ne-head"><p class="ne-eyebrow">The Other Generations</p><h2 class="ne-h2" id="gen-o-h">Find the right ' + D("system") + '</h2></div><div class="ne-others">' + others + "</div></div></section>";

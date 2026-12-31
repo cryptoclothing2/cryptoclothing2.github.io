@@ -6,6 +6,8 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { launchPill, applyLaunchLabels, replaceLegacyLaunchLinks } from "./launch-labels.mjs";
+import { applyDaliTwoCards, writeDaliTwoCardFragment } from "./dali-two-card.mjs";
 import { icons, logo } from "./icons.mjs";
 import { homeBody } from "./home-web3.mjs";
 import { APP_LABEL, APP_URL, BUILD_URL, DEMO_LABEL, DEMO_URL } from "./journey.mjs";
@@ -119,8 +121,8 @@ function header(current) {
 
 function footer() {
   const live = products.map((p) => {
-    if (p.slug === "dali-digital") return '<li class="footer-product-described"><a href="https://two.dali-ai.co.uk" rel="noopener"><span class="footer-product-title"><span class="dali-mark">DALI</span> Two</span><span class="footer-product-note">Six AI engines in one</span></a> <span class="chip chip-in-development badge-dev badge-dev-neon"><svg class="dev-spanner" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>In Development</span></li>';
-    if (p.slug === "dali-enterprise") return '<li class="footer-product-described"><a href="/products/dali-three/"><span class="footer-product-title"><span class="dali-mark">DALI</span> Three</span><span class="footer-product-note">Our best video and image AI</span></a> <span class="chip chip-in-development badge-dev badge-dev-neon"><svg class="dev-spanner" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>In Development</span></li>';
+    if (p.slug === "dali-digital") return '<li class="footer-product-described"><a href="/products/dali-two/"><span class="footer-product-title"><span class="dali-mark">DALI</span> Two</span><span class="footer-product-note">Six AI engines in one</span></a> <span class="chip chip-in-development badge-dev badge-dev-neon"><svg class="dev-spanner" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>In Development</span>' + launchPill(JSON.parse(readFileSync(join(root, "data/generations.json"), "utf8")).generations.find((g) => g.id === "two")) + '</li>';
+    if (p.slug === "dali-enterprise") return '<li class="footer-product-described"><a href="/products/dali-three/"><span class="footer-product-title"><span class="dali-mark">DALI</span> Three</span><span class="footer-product-note">The Foundations Are Being Engineered.</span></a> <span class="chip chip-architecting">Architecting</span></li>';
     return `<li><a href="${productUrl(p)}">${esc(p.name)}</a> ${statusChip(p.status)}</li>`;
   }).join("");
   const year = 2026;
@@ -157,7 +159,7 @@ function footer() {
             <li><a href="/company/#why-dali">Why <span class="dali-mark">DALI</span></a></li>
             <li><a href="/products/">All Products</a></li>
             <li><a href="/pricing/">Pricing</a></li>
-            <li><a href="/#roadmap">Direction</a></li>
+            <li><a href="/#dali-generations">Direction</a></li>
             <li><a href="https://app.dali-ai.co.uk/privacy" rel="noopener">DALI Intel Privacy</a></li>
             <li><a href="https://app.dali-ai.co.uk/terms" rel="noopener">DALI Intel Terms</a></li>
           </ul>
@@ -172,7 +174,7 @@ function footer() {
     </div>
   </footer>
   <link rel="stylesheet" href="/albie-2/albie-widget.css?v=8">
-  <script src="/albie-2/albie-widget.js?v=8" data-albie-site="website" defer></script>
+  <script src="/albie-2/albie-widget.js?v=10" data-albie-site="website" defer></script>
 </body>
 </html>
 `;
@@ -787,6 +789,34 @@ ${urls.map((u) => `  <url><loc>${site.url}${u}</loc></url>`).join("\n")}
 for (const rel of Object.keys(outputs)) {
   const snap = join(root, "scripts/live-pages", rel);
   if (existsSync(snap)) outputs[rel] = readFileSync(snap, "utf8");
+}
+
+// Apply the central launch labels, including to maintained pages outside the normal build.
+const launchGenerations = JSON.parse(readFileSync(join(root, "data/generations.json"), "utf8")).generations;
+const launchFiles = [
+  ...launchGenerations.map((g) => g.page.replace(/^\//, "") + "index.html"),
+  "scripts/fragments/home-generations.html",
+  ...Object.keys(outputs).filter((rel) => rel.endsWith(".html")).map((rel) => "scripts/live-pages/" + rel)
+];
+for (const rel of launchFiles) {
+  const file = join(root, rel);
+  if (!(rel in outputs) && existsSync(file)) {
+    const content = readFileSync(file, "utf8");
+    if (content.includes('class="dali-launch-pill"')) outputs[rel] = content;
+  }
+}
+for (const rel of Object.keys(outputs)) {
+  if (rel.endsWith(".html")) outputs[rel] = applyLaunchLabels(replaceLegacyLaunchLinks(outputs[rel]));
+}
+
+// Keep the reusable DALI Two card in sync with data/generations.json.
+writeDaliTwoCardFragment();
+outputs["scripts/fragments/dali-two-card.html"] = readFileSync(join(root, "scripts/fragments/dali-two-card.html"), "utf8");
+for (const rel of ["products/dali-one/index.html", "products/dali-two/index.html", "products/dali-three/index.html", "scripts/fragments/dali-three-page.html"]) {
+  if (!(rel in outputs) && existsSync(join(root, rel))) outputs[rel] = readFileSync(join(root, rel), "utf8");
+}
+for (const rel of Object.keys(outputs)) {
+  if (rel.endsWith(".html")) outputs[rel] = applyDaliTwoCards(outputs[rel], rel);
 }
 
 let stale = [];

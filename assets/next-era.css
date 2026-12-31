@@ -694,7 +694,7 @@ body.dk-app .ne-flag-two span.dali-mark, body.dk-app .ne-dark-two span.dali-mark
   box-shadow: 0 0 6px currentColor;
 }
 
-/* DALI Three: engraved gold and platinum inscriptions on a film-edge plate */
+/* DALI Three: engraved gold and platinum inscriptions */
 .ne-labs-three .ne-lab {
   font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
   font-weight: 600;
@@ -1061,3 +1061,56 @@ body.dk-app .ne-suite-strip .ne-link { color: #1739D6; min-height: 44px; flex: n
   .ne-suite-strip { flex-direction: column; align-items: flex-start; gap: 4px; padding: 18px 20px 10px; }
 }
 body.dk-app main #dali-super-ai-showcase .dsa-title h2#dsa-h { font-size: clamp(2.3rem, 5.4vw, 4.1rem); line-height: 1.12; letter-spacing: -0.03em; white-space: normal; }
+
+/* DALI Three status across the website */
+body.dk-app span.ne-status.dg-status-teaser,
+body.dk-app span.chip-architecting {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  color: #1C103D; -webkit-text-fill-color: #1C103D;
+  background: linear-gradient(100deg, #FDE68A, #F9A8D4 52%, #DDD6FE);
+  border: 1px solid #FFF7ED;
+  box-shadow: 0 0 0 3px rgba(249,168,212,0.16), 0 0 20px rgba(249,168,212,0.38);
+  font-weight: 750;
+}
+body.dk-app span.ne-status.dg-status-teaser::before { background: #1C103D; }
+body.dk-app span.chip-architecting { align-self: flex-start; padding: 5px 11px; border-radius: 999px; font-size: 0.76rem; line-height: 1.2; white-space: nowrap; }
+
+body.dk-app .road-three .road-widget-label { color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; background: #24143F; padding: 5px 8px; border-radius: 999px; text-shadow: none; }
+
+/* Non-interactive launch status. Label is set by launchLabel in data/generations.json. */
+body.dk-app span.dali-launch-pill {
+  display: inline-flex; align-items: center; justify-content: center; align-self: center;
+  gap: 8px; min-height: 30px; padding: 6px 14px; margin: 0;
+  border-radius: 999px;
+  border: 1px solid #F5D98B;
+  background: #FFF4CC;
+  color: #3B2500; -webkit-text-fill-color: #3B2500;
+  font-size: 0.84rem; font-weight: 750; line-height: 1.2; letter-spacing: 0.02em;
+  white-space: nowrap; text-decoration: none;
+  box-shadow: none;
+  cursor: default; pointer-events: none; user-select: text;
+  transform: none; transition: none; animation: none;
+}
+body.dk-app span.dali-launch-pill::before {
+  content: ""; width: 7px; height: 7px; flex: none; border-radius: 50%;
+  background: #8A5A00;
+}
+body.dk-app span.dali-launch-pill .dali-launch-pill-text {
+  color: #3B2500; -webkit-text-fill-color: #3B2500;
+  background: none; pointer-events: none; cursor: default;
+}
+body.dk-app .dg-actions span.dali-launch-pill,
+body.dk-app .ne-hero-actions span.dali-launch-pill,
+body.dk-app .eco-next-card span.dali-launch-pill { align-self: flex-start; }
+body.dk-app .ne-hero-actions span.dali-launch-pill { align-self: center; }
+body.dk-app main .eco-next-static > span.dali-launch-pill,
+body.dk-app main span.dali-launch-pill[data-launch-label] {
+  align-self: flex-start; width: fit-content; max-width: 100%;
+  box-shadow: none; color: #3B2500; -webkit-text-fill-color: #3B2500;
+}
+body.dk-app main .ne-hero-actions > span.dali-launch-pill[data-launch-label] { align-self: center; }
+body.dk-app main span.dali-launch-pill[data-launch-label] > span.dali-launch-pill-text {
+  color: #3B2500; -webkit-text-fill-color: #3B2500;
+}
+
+body.dk-app main .eco-next-static > span.dali-launch-pill[data-launch-label] { margin-top: 16px; }

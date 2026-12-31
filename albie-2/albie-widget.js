@@ -90,13 +90,7 @@
       { label: "Sign in", words: ["sign in", "login", "log in", "account"], run: function () { location.href = "/login"; return true; } }
     ],
     three: [
-      { label: "Image studio", words: ["image", "picture", "photo", "draw", "art"], run: clickSelector(["#modeImage"], "/#studio") },
-      { label: "Video studio", words: ["video", "movie", "clip", "animate", "animation"], run: clickSelector(["#modeVideo"], "/#studio") },
-      { label: "Creative Battle", words: ["battle", "versus", "compare"], run: clickSelector(["#modeBattle"], "/#studio") },
-      { label: "Synergy studio", words: ["synergy", "combine"], run: clickSelector(["#modeSynergy"], "/#studio") },
-      { label: "Prompt box", words: ["prompt", "start", "create", "make", "chat", "ask"], run: goSelector(["#promptInput"], "/#studio") },
-      { label: "Your gallery", words: ["gallery", "saved", "creations", "history"], run: goSelector(["#gallery"], "/#gallery") },
-      { label: "Sign in", words: ["sign in", "login", "log in", "account"], run: clickSelector(["#signInBtn"], "/") }
+      { label: "DALI Three: Architecting", detail: "The Foundations Are Being Engineered.", words: ["dali three", "three"], run: function () { location.href = "/products/dali-three/"; return true; } }
     ]
   };
   // www.dali-ai.co.uk is a static site, so Albie talks to the DALI One Ask Albie 2.0 API.
@@ -107,8 +101,8 @@
   }
   var WEBSITE_MAP = [
     { label: "DALI One", words: ["dali one", "one", "chat", "ask", "question", "image", "tools", "tutorials"], run: goTo("https://one.dali-ai.co.uk/") },
-    { label: "DALI Two", words: ["dali two", "two", "consensus", "multi ai", "compare"], run: goTo("https://two.dali-ai.co.uk/") },
-    { label: "DALI Three", words: ["dali three", "three", "video", "studio", "creative"], run: goTo(isWebsite ? "/products/dali-three/" : "https://three.dali-ai.co.uk/") },
+    { label: "DALI Two", words: ["dali two", "two", "consensus", "multi ai", "compare"], run: goTo("/products/dali-two/") },
+    { label: "DALI Three: Architecting", detail: "The Foundations Are Being Engineered.", words: ["dali three", "three", "architecting"], run: goTo("/products/dali-three/") },
     { label: "DALI Pay", words: ["dali pay", "pay", "payment", "payments", "invoice", "invoices"], run: goTo("/products/dali-pay/") },
     { label: "DALI Intel", words: ["dali intel", "intel", "research", "insights"], run: goTo("/products/dali-intel/") },
     { label: "Products", words: ["product", "products", "apps", "ecosystem"], run: goTo("/products/") },
@@ -276,7 +270,7 @@
       var b = el("button", "albie2-result");
       b.type = "button";
       b.appendChild(el("span", null, p.label));
-      b.appendChild(el("small", null, "Take me there"));
+      b.appendChild(el("small", null, p.detail || "Take me there"));
       b.addEventListener("click", function () {
         closePanel(false);
         setTimeout(function () { p.run(); }, 120);

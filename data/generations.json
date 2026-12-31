@@ -1,11 +1,11 @@
 {
-  "_note": "DALI generations, in order. To add DALI Four, copy one entry, change the fields and run: node scripts/next-era.mjs. Status must be 'live' or 'in-development'. Only list engines verified on the product's public health endpoint.",
+  "_note": "DALI generations, in order. To add DALI Four, copy one entry, change the fields and run: node scripts/next-era.mjs. Status must be 'live', 'in-development' or 'architecting'. Only list engines verified on the product's public health endpoint.",
   "generations": [
     {
       "id": "one",
       "number": "One",
       "name": "DALI One",
-      "role": "Everyday Intelligence",
+      "role": "General-Purpose AI",
       "status": "live",
       "statusLabel": "Live Now",
       "theme": "light",
@@ -47,7 +47,6 @@
       "compare": {
         "engines": "OpenAI, xAI Grok, Google Gemini",
         "images": "Yes",
-        "video": "No",
         "choose": "Manual choice, Smart Route or Dali Consensus"
       },
       "cardSummary": "The welcoming way into DALI. OpenAI, xAI Grok and Google Gemini work together in one bright, easy workspace."
@@ -61,9 +60,7 @@
       "statusLabel": "In Development",
       "theme": "obsidian",
       "page": "/products/dali-two/",
-      "app": "https://two.dali-ai.co.uk/",
-      "ctaLabel": "Preview DALI Two",
-      "ctaKind": "preview",
+      "launchLabel": "Launching Soon",
       "tagline": "Six AI engines in one workspace.",
       "summary": "A more advanced workspace built like an AI command centre. It brings six AI engines together for deeper reasoning, research, writing and code.",
       "engines": [
@@ -97,55 +94,32 @@
       "compare": {
         "engines": "Six, adding Anthropic Claude, DeepSeek and Perplexity Sonar",
         "images": "Yes",
-        "video": "No",
         "choose": "Manual choice, Smart Route or Dali Consensus"
       },
-      "cardSummary": "Six AI engines in one workspace, built like a command centre for deeper reasoning, research, writing and code."
+      "cardSummary": "Six AI engines in one workspace, built like a command centre for deeper reasoning, research, writing and code.",
+      "card": {
+        "eyebrow": "Generation Two",
+        "role": "The Second Generation, Being Built Now",
+        "summary": "Advanced Intelligence. A more advanced workspace built like an AI command centre, bringing six AI engines together for deeper reasoning, research, writing and code.",
+        "points": [
+          "Six AI Engines",
+          "Cited Web Research",
+          "Reasoning And Code"
+        ]
+      }
     },
     {
       "id": "three",
       "number": "Three",
       "name": "DALI Three",
-      "role": "Frontier Intelligence",
-      "status": "in-development",
-      "statusLabel": "In Development",
+      "role": "Architecting",
+      "status": "architecting",
+      "statusLabel": "Architecting",
       "theme": "platinum",
       "page": "/products/dali-three/",
-      "tagline": "A studio for AI images and video.",
-      "summary": "Our creative flagship. DALI Three is a studio for making images and video with AI, with a prompt enhancer, a creative director and side by side creative comparisons.",
-      "engines": [
-        "Grok Imagine Video",
-        "GPT Image 2",
-        "Grok Imagine Image",
-        "Google Gemini"
-      ],
-      "engineNote": "Image and video engines, verified as available.",
-      "features": [
-        [
-          "Video studio",
-          "Text to video and image to video with Grok Imagine Video, with sound, in 16:9, 9:16 or 1:1."
-        ],
-        [
-          "Image studio",
-          "GPT Image 2, Grok Imagine Image 2.0 and Grok Imagine Image."
-        ],
-        [
-          "Prompt enhancer",
-          "Turns a short idea into a fuller creative prompt."
-        ],
-        [
-          "Creative comparisons",
-          "Compare image or video results side by side."
-        ]
-      ],
-      "bestFor": "Creating images and video with AI",
-      "compare": {
-        "engines": "Grok Imagine, GPT Image 2 and Google Gemini",
-        "images": "Yes",
-        "video": "Yes",
-        "choose": "Choose a studio and an engine"
-      },
-      "cardSummary": "Our creative flagship: a studio for making images and video with AI."
+      "tagline": "The Foundations Are Being Engineered.",
+      "summary": "The Foundations Are Being Engineered.",
+      "cardSummary": "The Foundations Are Being Engineered."
     }
   ],
   "businessTools": [
