@@ -18,7 +18,7 @@ const SITE = "https://www.dali-ai.co.uk";
 const SYMBOL = "/assets/dali-symbol.svg?v=2026-12-06";
 const OG = "/assets/og/dali-next-era-20261229.jpg";
 const OG_ALT = "DALI AI Systems. Premium AI. Your way. The official DALI D surrounded by streams of coloured light.";
-const CSS_TAG = '<link rel="stylesheet" href="/assets/next-era.css?v=5-v4">';
+const CSS_TAG = '<link rel="stylesheet" href="/assets/next-era.css?v=focus20261230-v5">';
 const JS_TAG = '<script src="/assets/next-era.js?v=5" defer></script>';
 const SOURCE = "/workspace/dali-next-era/backup/base-source";
 
@@ -35,7 +35,7 @@ function maintainCurrentContent(rel, content) {
   out = applyLaunchLabels(replaceLegacyLaunchLinks(out));
   out = applyDaliTwoCards(out, rel);
   out = out.replace(/\/albie-2\/albie-widget\.(css|js)\?v=[^"]+/g, (_, kind) => "/albie-2/albie-widget." + kind + "?v=" + (kind === "js" ? "11" : "8"));
-  out = out.replace(/\/assets\/next-era\.css\?v=[^"]+/g, "/assets/next-era.css?v=5-v4");
+  out = out.replace(/\/assets\/next-era\.css\?v=[^"]+/g, "/assets/next-era.css?v=focus20261230-v5");
   out = out.replace(/(href="\/#)(?:systems|roadmap|compare)"/g, '$1dali-generations"');
   if (rel === "products/index.html") out = out.replace('href="/#dali-super-ai-showcase"', 'href="/products/dali-one/#dali-one-plans"');
   if (rel === "products/index.html" || rel === "company/index.html") {
@@ -267,7 +267,7 @@ function homepage(oldHome) {
     '        <div class="ne-hero-copy">\n' +
     '          <h1 class="ne-h1" id="ne-hero-h">Premium AI. <span class="ne-h1-accent">Your way.</span></h1>\n' +
     '          <p class="ne-hero-lead">Discover a new generation of intelligence. Powerful AI technologies, intelligently brought together to help you think, create, discover and achieve more.</p>\n' +
-    '          <div class="ne-hero-actions"><a class="ne-btn ne-btn-primary" href="https://one.dali-ai.co.uk/" rel="noopener"><span>Experience DALI</span>' + ARROW + '</a><a class="ne-btn ne-btn-ghost" href="#dali-generations"><span>Explore Our AI Systems</span></a></div>\n' +
+    '          <div class="ne-hero-actions"><a class="ne-btn ne-btn-primary" href="https://one.dali-ai.co.uk/" rel="noopener"><span>Experience DALI One</span>' + ARROW + '</a><a class="ne-btn ne-btn-ghost" href="#dali-generations"><span>Explore Our AI Systems</span></a></div>\n' +
     '          <p class="ne-origin">Born and bred in Oxford. Built for the world.</p>\n' +
     "        </div>\n" +
     "        " + stage() + "\n" +
@@ -294,7 +294,7 @@ function homepage(oldHome) {
     '      <div class="wrap">\n' +
     '        <h2 class="ne-h2" id="ne-close-h">Many minds. One intelligence.</h2>\n' +
     "        <p class=\"ne-lead\">We are on a mission to build some of the world's most capable and accessible AI systems.</p>\n" +
-    '        <div class="ne-hero-actions ne-close-actions"><a class="ne-btn ne-btn-primary" href="https://one.dali-ai.co.uk/" rel="noopener"><span>Experience DALI</span>' + ARROW + '</a><a class="ne-btn ne-btn-ghost" href="/company/#c-h"><span>Talk To Us About Partnerships</span></a></div>\n' +
+    '        <div class="ne-hero-actions ne-close-actions"><a class="ne-btn ne-btn-primary" href="https://one.dali-ai.co.uk/" rel="noopener"><span>Experience DALI One</span>' + ARROW + '</a><a class="ne-btn ne-btn-ghost" href="/company/#c-h"><span>Talk To Us About Partnerships</span></a></div>\n' +
     "      </div>\n" +
     "    </section>\n";
   const legacy = oldHome.match(/<script type="application\/json" id="legacy-anchors">[\s\S]*?<\/script>/);
@@ -378,7 +378,7 @@ function notFound(old) {
     '      <p class="ne-eyebrow">Page Not Found</p>\n' +
     '      <h1 class="ne-h1" id="nf-h">We couldn\'t find <span class="ne-h1-accent">that page.</span></h1>\n' +
     '      <p class="ne-hero-lead">It may have moved. These links will get you where you need to go.</p>\n' +
-    '      <div class="ne-hero-actions"><a class="ne-btn ne-btn-primary" href="/"><span>Go To The Homepage</span>' + ARROW + '</a><a class="ne-btn ne-btn-ghost" href="https://one.dali-ai.co.uk/" rel="noopener"><span>Experience DALI</span></a></div>\n' +
+    '      <div class="ne-hero-actions"><a class="ne-btn ne-btn-primary" href="/"><span>Go To The Homepage</span>' + ARROW + '</a><a class="ne-btn ne-btn-ghost" href="https://one.dali-ai.co.uk/" rel="noopener"><span>Experience DALI One</span></a></div>\n' +
     '      <ul class="ne-404-links">' + gens.map((g) => '<li><a href="' + g.page + '">' + D(g.number) + '</a></li>').join("") + '<li><a href="/community/">Community</a></li><li><a href="/company/#c-h">Support</a></li></ul>\n' +
     "    </div></section>";
   const mStart = old.indexOf('<main id="main">');
