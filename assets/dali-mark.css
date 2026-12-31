@@ -202,15 +202,76 @@ body .badge-dev-neon:hover .dev-spanner,body .badge-dev-neon:active .dev-spanner
 @keyframes v3-spanner-wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-22deg)}55%{transform:rotate(16deg)}80%{transform:rotate(-8deg)}}
 @media (prefers-reduced-motion:reduce){body .badge-dev-neon .dev-spanner{animation:none!important;transition:none!important}}
 
-/* Keep DALI readable inside coloured buttons and dark generation links. */
+/* Original DALI gradient inside coloured buttons and dark generation links.
+   The white base draws the outline; a separate gradient copy sits above it.
+   Separate layers avoid Safari clipping a stroke or filling the gradient white. */
 body.dk-app.dk-app :is(.dg-btn-primary, .ne-btn-primary, .btn-primary, .dds-btn-primary, .dsa-btn-primary, .btn-start-free) span.dali-mark,
 body.dk-app.dk-app .dg-two-card a.dg-link span.dali-mark,
 body.dk-app.dk-app .ne-others > a.ne-other[href="/products/dali-three/"] span.dali-mark {
+  display: inline-block !important;
+  position: relative !important;
+  isolation: isolate !important;
+  vertical-align: baseline !important;
+  box-sizing: border-box !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
   background: none !important;
   -webkit-background-clip: border-box !important;
   background-clip: border-box !important;
   color: #FFFFFF !important;
   -webkit-text-fill-color: #FFFFFF !important;
-  text-shadow: 0 0 6px rgba(255, 255, 255, 0.35) !important;
+  -webkit-text-stroke: 2.5px #FFFFFF !important;
+  text-stroke: 2.5px #FFFFFF !important;
+  paint-order: stroke fill !important;
+  text-shadow: none !important;
+  filter: none !important;
   animation: none !important;
+}
+body.dk-app.dk-app :is(.dg-btn-primary, .ne-btn-primary, .btn-primary, .dds-btn-primary, .dsa-btn-primary, .btn-start-free) span.dali-mark::before,
+body.dk-app.dk-app .dg-two-card a.dg-link span.dali-mark::before,
+body.dk-app.dk-app .ne-others > a.ne-other[href="/products/dali-three/"] span.dali-mark::before {
+  content: "DALI" !important;
+  content: "DALI" / "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  z-index: 1 !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  font-style: inherit !important;
+  font-stretch: inherit !important;
+  font-kerning: inherit !important;
+  font-feature-settings: inherit !important;
+  font-variation-settings: inherit !important;
+  font-optical-sizing: inherit !important;
+  letter-spacing: inherit !important;
+  line-height: inherit !important;
+  text-align: left !important;
+  text-indent: 0 !important;
+  text-transform: inherit !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  background: linear-gradient(100deg, #1F4BFF 0%, #0B7BFF 22%, #7C3AED 48%, #D6249A 74%, #C2700A 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  -webkit-text-stroke: 0 transparent !important;
+  text-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+  animation: none !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
 }
