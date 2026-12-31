@@ -9,6 +9,7 @@
   var script = document.currentScript;
   var site = (script && script.getAttribute("data-albie-site")) || detectSite();
   var stormTheme = !!(script && script.getAttribute("data-albie-theme") === "storm");
+  var chalkBoard = !stormTheme && !!(script && script.getAttribute("data-albie-board") === "chalk");
   var base = "/albie-2/";
 
   function detectSite() {
@@ -133,6 +134,7 @@
   // ---------- Build UI ----------
   var root = el("div");
   root.id = "albie2-root";
+  if (chalkBoard) root.setAttribute("data-albie-board", "chalk");
   if (stormTheme) {
     root.setAttribute("data-albie-theme", "storm");
     var calmStorm = el("div", "albie2-calm-storm");
