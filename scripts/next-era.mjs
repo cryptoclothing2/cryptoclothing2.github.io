@@ -27,10 +27,14 @@ const D = (word) => '<span class="dali-mark">DALI</span>' + (word ? " " + word :
 const written = [];
 function maintainCurrentContent(rel, content) {
   if (!rel.endsWith(".html")) return content;
+  if (rel === "index.html") {
+    content = content.replace(/(<script type="application\/json" id="legacy-anchors">)([\s\S]*?)(<\/script>)/, (_, a, body, z) =>
+      a + JSON.stringify(Object.fromEntries(Object.keys(JSON.parse(body)).map((k) => [k, "/products/"]))) + z);
+  }
   let out = content.replace(/Everyday Intelligence/g, "General-Purpose AI");
   out = applyLaunchLabels(replaceLegacyLaunchLinks(out));
   out = applyDaliTwoCards(out, rel);
-  out = out.replace(/\/albie-2\/albie-widget\.(css|js)\?v=[^"]+/g, (_, kind) => "/albie-2/albie-widget." + kind + "?v=" + (kind === "js" ? "10" : "8"));
+  out = out.replace(/\/albie-2\/albie-widget\.(css|js)\?v=[^"]+/g, (_, kind) => "/albie-2/albie-widget." + kind + "?v=" + (kind === "js" ? "11" : "8"));
   out = out.replace(/\/assets\/next-era\.css\?v=[^"]+/g, "/assets/next-era.css?v=5-v4");
   out = out.replace(/(href="\/#)(?:systems|roadmap|compare)"/g, '$1dali-generations"');
   if (rel === "products/index.html") out = out.replace('href="/#dali-super-ai-showcase"', 'href="/products/dali-one/#dali-one-plans"');
@@ -70,7 +74,6 @@ const shortName = (t) => D(t.mark.charAt(0) + t.mark.slice(1).toLowerCase());
 const NAV = [
   ...gens.map((g) => ({ html: D(g.number) + (g.status !== "live" ? '<span class="ne-dot" aria-hidden="true"></span><span class="sr-only">, ' + esc(g.statusLabel) + '</span>' : ""), href: g.page })),
   { html: "Explore", href: "/#capabilities" },
-  { html: "Business Tools", href: "/business-tools/" },
   { html: "About", href: "/company/" }
 ];
 
@@ -90,7 +93,7 @@ function header(path) {
     '          <summary aria-label="Open menu"><span class="menu-bars" aria-hidden="true"></span><span class="menu-label">Menu</span></summary>\n' +
     '          <div class="menu-panel ne-menu-panel">\n' +
     '            <p class="ne-menu-group">' + D("Intelligence") + "</p><ul>" + genItems + "</ul>\n" +
-    '            <p class="ne-menu-group">Explore</p><ul><li><a href="/#capabilities">What DALI can do</a></li><li><a href="/#dali-generations">Explore DALI One, Two and Three</a></li><li><a href="/business-tools/"' + cur("/business-tools/") + '>Business Tools</a></li><li><a href="/community/"' + cur("/community/") + ">Community and free " + D("Chat") + "</a></li></ul>\n" +
+    '            <p class="ne-menu-group">Explore</p><ul><li><a href="/#capabilities">What DALI can do</a></li><li><a href="/#dali-generations">Explore DALI One, Two and Three</a></li><li><a href="/community/"' + cur("/community/") + ">Community and free " + D("Chat") + "</a></li></ul>\n" +
     '            <p class="ne-menu-group">Company</p><ul><li><a href="/pricing/"' + cur("/pricing/") + '>Pricing</a></li><li><a href="/company/"' + cur("/company/") + '>About</a></li><li><a href="/company/#c-h">Support and contact</a></li></ul>\n' +
     '            <a class="btn btn-primary btn-block" href="https://one.dali-ai.co.uk/" rel="noopener"><span>Experience ' + D("One") + "</span></a>\n" +
     "          </div>\n" +
@@ -116,14 +119,12 @@ function footer() {
     "      </div>\n" +
     '      <div class="footer-cols">\n' +
     '        <div>\n          <h2 class="footer-h">' + D("Intelligence") + '</h2>\n          <ul class="footer-list footer-products">' + genLis + "</ul>\n        </div>\n" +
-    '        <div>\n          <h2 class="footer-h">Business Tools</h2>\n          <ul class="footer-list"><li><a href="/business-tools/">All Business Tools</a></li>' + toolLis + "</ul>\n        </div>\n" +
     '        <div>\n          <h2 class="footer-h">Community</h2>\n          <ul class="footer-list"><li><a href="/community/">' + D("Community") + '</a></li><li><a href="https://chat.dali-ai.co.uk/" rel="noopener">' + D("Chat") + ' <span class="ne-status ne-status-live">Free</span></a></li></ul>\n        </div>\n' +
-    '        <div>\n          <h2 class="footer-h">Company</h2>\n          <ul class="footer-list">\n            <li><a href="/company/">About And Legal</a></li>\n            <li><a href="/pricing/">Pricing</a></li>\n            <li><a href="/products/">All Products</a></li>\n            <li><a href="/#dali-generations">Direction</a></li>\n            <li><a href="/#partnerships">Partnerships And Investment</a></li>\n            <li><a href="/company/#c-h">Support and contact</a></li>\n            <li><a href="https://pay.dali-ai.co.uk/privacy" rel="noopener">' + D("PAY") + ' Privacy</a></li>\n            <li><a href="https://app.dali-ai.co.uk/privacy" rel="noopener">' + D("Intel") + ' Privacy</a></li>\n            <li><a href="https://app.dali-ai.co.uk/terms" rel="noopener">' + D("Intel") + " Terms</a></li>\n          </ul>\n        </div>\n" +
+    '        <div>\n          <h2 class="footer-h">Company</h2>\n          <ul class="footer-list">\n            <li><a href="/company/">About And Legal</a></li>\n            <li><a href="/pricing/">Pricing</a></li>\n            <li><a href="/products/">All Products</a></li>\n            <li><a href="/#dali-generations">Direction</a></li>\n            <li><a href="/#partnerships">Partnerships And Investment</a></li>\n            <li><a href="/company/#c-h">Support and contact</a></li>\n                      </ul>\n        </div>\n' +
     "      </div>\n" +
     "    </div>\n" +
     '    <div class="wrap footer-legal">\n' +
     "      <p><strong>&copy; 2026 <span class=\"dali-mark\">DALI</span> AI Systems Ltd.</strong> <span class=\"dali-mark\">DALI</span> AI Systems Ltd is a company based in Oxford, UK. Registered with the Information Commissioner's Office, registration number C2087435.</p>\n" +
-    "      <p><span class=\"dali-mark\">DALI</span> PAY is not a bank and does not hold customer funds. Card payments are processed by Stripe.</p>\n" +
     "      <p>Third party names are used for identification only; no partnership or endorsement is implied.</p>\n" +
     "    </div>\n" +
     "  </footer>";
@@ -279,7 +280,7 @@ function homepage(oldHome) {
     "        " + capabilities() + "\n" +
     "      </div>\n" +
     "    </section>\n\n" +
-    "    <section class=\"ne-section\" id=\"business-tools\" aria-labelledby=\"ne-biz-h\">\n      <span class=\"ne-anchor\" id=\"ecosystem\"></span><span class=\"ne-anchor\" id=\"native-apps\"></span>\n      <div class=\"wrap\">\n        <div class=\"ne-suite-strip\">\n          <div class=\"ne-suite-copy\"><h2 id=\"ne-biz-h\"><span class=\"dali-mark\">DALI</span> Business Suite</h2><p>Find extra services for your business in one place.</p></div>\n          <a class=\"ne-link\" href=\"/business-tools/\">Explore Business Suite<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M5 12h13M13 6l6 6-6 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n        </div>\n      </div>\n    </section>\n" +
+    '    <span class="ne-anchor" id="ecosystem"></span><span class="ne-anchor" id="native-apps"></span>\n' +
     '    <section class="ne-section" id="community" aria-labelledby="ne-comm-h">\n' +
     '      <div class="wrap">\n' +
     '        <div class="ne-community">\n' +
@@ -378,7 +379,7 @@ function notFound(old) {
     '      <h1 class="ne-h1" id="nf-h">We couldn\'t find <span class="ne-h1-accent">that page.</span></h1>\n' +
     '      <p class="ne-hero-lead">It may have moved. These links will get you where you need to go.</p>\n' +
     '      <div class="ne-hero-actions"><a class="ne-btn ne-btn-primary" href="/"><span>Go To The Homepage</span>' + ARROW + '</a><a class="ne-btn ne-btn-ghost" href="https://one.dali-ai.co.uk/" rel="noopener"><span>Experience DALI</span></a></div>\n' +
-    '      <ul class="ne-404-links">' + gens.map((g) => '<li><a href="' + g.page + '">' + D(g.number) + '</a></li>').join("") + '<li><a href="/business-tools/">Business Tools</a></li><li><a href="/community/">Community</a></li><li><a href="/company/#c-h">Support</a></li></ul>\n' +
+    '      <ul class="ne-404-links">' + gens.map((g) => '<li><a href="' + g.page + '">' + D(g.number) + '</a></li>').join("") + '<li><a href="/community/">Community</a></li><li><a href="/company/#c-h">Support</a></li></ul>\n' +
     "    </div></section>";
   const mStart = old.indexOf('<main id="main">');
   const mEnd = old.indexOf("</main>") + "</main>".length;
@@ -419,23 +420,40 @@ function companyIntro(html) {
 /* ---------- run ---------- */
 const base = (rel) => readFileSync(join(SOURCE, rel), "utf8");
 write("index.html", homepage(base("index.html")));
-write("business-tools/index.html", businessTools());
 for (const g of gens) write(g.page.replace(/^\//, "") + "index.html", generationPage(g));
 write("404.html", notFound(base("404.html")));
-write("community/index.html", community(base("community/index.html")));
 
-const chromePages = ["products/index.html", "pricing/index.html", "company/index.html", ...["dali-book", "dali-pay", "dali-intel", "dali-connect", "dali-invoice", "dali-trust", "dali-secure", "dali-digital", "dali-enterprise"].map((s) => "products/" + s + "/index.html")];
-for (const rel of chromePages) {
-  const path = "/" + rel.replace(/index\.html$/, "");
-  let page = applyChrome(base(rel), path);
-  if (rel === "company/index.html") page = companyIntro(page);
-  page = setMeta(page, {});
-  write(rel, page);
-}
+// The DALI Suite was shelved on 30 December 2026. Preserve the current
+// withdrawn-product pages and the pages edited when that range was removed.
+const preservedPages = [
+  "business-tools/index.html",
+  "products/dali-pay/index.html",
+  "products/dali-book/index.html",
+  "products/dali-invoice/index.html",
+  "products/dali-intel/index.html",
+  "products/dali-connect/index.html",
+  "products/dali-trust/index.html",
+  "products/dali-secure/index.html",
+  "products/dali-digital/index.html",
+  "products/dali-enterprise/index.html",
+  "products/book-and-pay/index.html",
+  "pay/index.html",
+  "dali-pay/index.html",
+  "intel/index.html",
+  "dali-intel/index.html",
+  "book-and-pay/index.html",
+  "app/index.html",
+  "demo/index.html",
+  "free-demo/index.html",
+  "community/index.html",
+  "products/index.html",
+  "pricing/index.html",
+  "company/index.html"
+];
+for (const rel of preservedPages) write(rel, readFileSync(join(root, rel), "utf8"));
 
-// Sitemap: keep existing entries and add the new pages.
-let sitemap = base("sitemap.xml");
-for (const u of ["/business-tools/", ...gens.map((g) => g.page)]) {
+let sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+for (const u of gens.map((g) => g.page)) {
   if (!sitemap.includes("<loc>" + SITE + u + "</loc>")) sitemap = sitemap.replace("</urlset>", "  <url><loc>" + SITE + u + "</loc></url>\n</urlset>");
 }
 write("sitemap.xml", sitemap);

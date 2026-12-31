@@ -174,7 +174,7 @@ function footer() {
     </div>
   </footer>
   <link rel="stylesheet" href="/albie-2/albie-widget.css?v=8">
-  <script src="/albie-2/albie-widget.js?v=10" data-albie-site="website" defer></script>
+  <script src="/albie-2/albie-widget.js?v=11" data-albie-site="website" defer></script>
 </body>
 </html>
 `;
