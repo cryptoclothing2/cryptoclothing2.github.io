@@ -227,7 +227,7 @@
      Playback uses the Web Audio API because the site security policy allows fetched audio but not blob media,
      and the audio engine is unlocked inside the tap so iPhone Safari plays it. */
   var READ_ALOUD_VOICES = [
-    { id: "albie", label: "Albie", tagline: "Playful Albert Einstein" },
+    { id: "albie", label: "Albie", tagline: "Playful Science Wizard" },
     { id: "santa", label: "Santa Claus", tagline: "Classic jolly Santa" }
   ];
   var READ_ALOUD_URL = (typeof window.__DALI_READ_ALOUD_URL__ === "string" && window.__DALI_READ_ALOUD_URL__) || BASE + "/api/read-aloud";

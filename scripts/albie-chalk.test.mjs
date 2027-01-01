@@ -53,7 +53,7 @@ test("all website widget tags opt in and use the same cache version", () => {
       for (const [tag] of text.matchAll(/<(?:script|link)\b[^>]*albie-widget\.(?:js|css)[^>]*>/g)) {
         count++;
         assert.match(tag, /data-albie-board="chalk"/, full);
-        assert.match(tag, /albie-widget\.(?:js|css)\?v=13"/, full);
+        assert.match(tag, /albie-widget\.(?:js|css)\?v=14"/, full);
       }
     }
   }
@@ -82,7 +82,7 @@ test("chalkboard styles are scoped, static for reduced motion, and use a local S
   const paths = (s) => [...s.matchAll(/\bd="([^"]+)"/g)].map((m) => m[1]).sort();
   const erasures = new Set(["M-30 310 Q140 270 310 345", "M100 555 Q245 510 450 545", "M-20 740 Q120 690 250 710"]);
   const actual = paths(svg).filter((d) => !erasures.has(d));
-  assert.ok(JSON.stringify(actual) === JSON.stringify(paths(read("albie-2/albie-lightboard.svg"))), "Einstein artwork must match the light board");
+  assert.ok(JSON.stringify(actual) === JSON.stringify(paths(read("albie-2/albie-lightboard.svg"))), "Science artwork must match the light board");
 });
 
 test("opening, skipping and closing timers remain intact", () => {

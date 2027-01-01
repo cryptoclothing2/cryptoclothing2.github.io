@@ -551,7 +551,7 @@ html:has(details.menu[open]) #albie2-root:not(:has(.albie2-panel.albie2-open)){v
  #albie2-root[data-albie-theme="storm"] .albie2-panel :is(.albie2-next,.albie2-chip,.albie2-search button,.albie2-send,.albie2-speak,.albie2-result,.albie2-head .albie2-head-btn,.albie2-replay):is(:hover,:active){translate:none;scale:none}
 }
 
-/* DALI Two only: smoked-glass chat on a subtle Einstein chalkboard. Scoped to the storm theme; other hosts are untouched. */
+/* DALI Two only: smoked-glass chat on a subtle science chalkboard. Scoped to the storm theme; other hosts are untouched. */
 #albie2-root[data-albie-theme="storm"] .albie2-panel{
  background:#0F1B18;
 }
@@ -772,7 +772,32 @@ html:has(details.menu[open]) #albie2-root:not(:has(.albie2-panel.albie2-open)){v
 /* Keep the open chat at full size if a host scales the closed launcher. */
 #albie2-root.albie2-is-open{transform:none}
 
-/* Main website only: opt-in Einstein chalkboard behind the dark chat. */
+/* After a skip, the banner grows to fit Replay Intro beside the scene controls in every theme. */
+#albie2-root .albie2-panel .albie2-banner.albie2-banner-replay{
+ box-sizing:border-box;height:auto;min-height:0;flex:0 0 auto;flex-wrap:wrap;
+ align-items:center;justify-content:space-between;padding:4px;gap:4px;overflow:hidden;
+}
+#albie2-root .albie2-panel .albie2-banner.albie2-banner-replay .albie2-scene-group{flex:1 1 auto;width:auto;min-width:max-content;justify-content:flex-start;gap:7px}
+#albie2-root .albie2-panel .albie2-banner.albie2-banner-replay .albie2-toolbar{flex:1 1 auto;width:auto;min-width:max-content;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:0}
+#albie2-root .albie2-panel .albie2-banner.albie2-banner-replay :is(.albie2-next,.albie2-replay){
+ box-sizing:border-box;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+ min-width:44px;min-height:44px;height:44px;white-space:nowrap;touch-action:manipulation;margin:0;
+}
+#albie2-root .albie2-panel .albie2-banner.albie2-banner-replay .albie2-auto{flex:0 0 auto;min-height:44px}
+#albie2-root:not([data-albie-theme="storm"]) .albie2-panel .albie2-banner.albie2-banner-replay .albie2-next{padding:4px 12px;font-size:12px}
+#albie2-root:not([data-albie-theme="storm"]) .albie2-panel .albie2-banner.albie2-banner-replay .albie2-replay{
+ padding:4px 12px;border:1px solid rgba(125,249,255,.65);border-radius:999px;
+ background:linear-gradient(135deg,#23356F,#182454);
+ color:#F4F8FF;-webkit-text-fill-color:#F4F8FF;font-size:12px;text-decoration:none;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+}
+#albie2-root:not([data-albie-theme="storm"]) .albie2-panel .albie2-banner.albie2-banner-replay .albie2-replay:hover{background:linear-gradient(135deg,#30458C,#23356F);color:#FFFFFF;-webkit-text-fill-color:#FFFFFF}
+#albie2-root .albie2-panel .albie2-banner.albie2-banner-replay :is(.albie2-next,.albie2-replay):focus-visible{outline-offset:-3px}
+@media(max-width:599px){
+ #albie2-root .albie2-panel .albie2-banner.albie2-banner-replay .albie2-scene-group,#albie2-root .albie2-panel .albie2-banner.albie2-banner-replay .albie2-toolbar{flex-basis:100%}
+}
+
+/* Main website only: opt-in science chalkboard behind the dark chat. */
 #albie2-root[data-albie-board="chalk"]:not([data-albie-theme="storm"]) .albie2-body{
  position:relative;isolation:isolate;overflow:hidden;
  background:#0D1B1C;

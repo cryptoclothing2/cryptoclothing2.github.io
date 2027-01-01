@@ -302,7 +302,7 @@
   toolbar.appendChild(autoLabel);
   function syncReplay() {
     replayBtn.hidden = !introSkipped();
-    if (stormTheme) banner.classList.toggle("albie2-banner-replay", !replayBtn.hidden);
+    banner.classList.toggle("albie2-banner-replay", !replayBtn.hidden);
   }
 
   var msgs = el("div", "albie2-msgs");
