@@ -1124,23 +1124,3 @@ body.dk-app main .eco-next-static > span.dali-launch-pill[data-launch-label] { m
     gap: 4px;
   }
 }
-
-/* DALI heartbeat spec v2 (1 Jan 2027): the centre D beats once every whole second, scale 1.000 to 1.085
-   (130 ms rise, gentle ease back), with a clear luminous halo. --dali-beat (0 to 1) is set every frame by assets/dali-heartbeat.js. */
-.dali-beat { position: absolute; will-change: transform; }
-.ne-core.dali-beat::after, .ne-art-d.dali-beat::after {
-  content: "";
-  position: absolute;
-  inset: -44%;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: -1;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(79, 134, 255, 0.54) 34%, rgba(138, 61, 255, 0.34) 54%, rgba(34, 211, 238, 0.20) 68%, transparent 76%);
-  opacity: calc(var(--dali-beat, 0) * 0.78);
-  transform: scale(calc(0.80 + 0.36 * var(--dali-beat, 0)));
-}
-.ne-art-d-two.dali-beat::after { background: radial-gradient(circle, rgba(140, 220, 255, 0.85) 0%, rgba(124, 92, 255, 0.55) 42%, transparent 74%); }
-@media (prefers-reduced-motion: reduce) {
-  .ne-core.dali-beat, .ne-art-d.dali-beat { transform: translate(-50%, -50%) !important; }
-  .ne-core.dali-beat::after, .ne-art-d.dali-beat::after { opacity: 0 !important; }
-}

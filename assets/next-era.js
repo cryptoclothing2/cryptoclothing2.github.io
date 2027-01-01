@@ -739,15 +739,8 @@
       if (age > 2.4) age = -1;
       gl.uniform3f(scene.uRip[i], rip.x, rip.y, age);
     }
-    // Heartbeat ripple from the D badge centre (DALI heartbeat spec v1), on the shared server clock.
-    var hb = window.DaliHeartbeat;
-    if (scene.badge && hb && !reduced()) {
-      var c = beatCentre(scene, map);
-      gl.uniform1f(scene.uBeatAge, hb.age());
-      gl.uniform2f(scene.uBeatCentre, c.x, c.y);
-    } else {
-      gl.uniform1f(scene.uBeatAge, -1);
-    }
+    // The heartbeat pulse was removed on 1 Jan 2027. The flowing wave is unchanged.
+    gl.uniform1f(scene.uBeatAge, -1);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, scene.artTex);
     gl.uniform1i(scene.uArt, 0);
