@@ -1,4 +1,150 @@
-[... earlier output omitted: 147 lines, 14241 characters dropped from the start ...]
+/* DALI Next Era design system layer (preview, 29 Dec 2026).
+   Works with the light Liquid Diamond canvas. Dark panels are used for DALI Two and DALI Three. */
+
+:root {
+  --ne-ink: #0B1020;
+  --ne-body: #2A3350;
+  --ne-muted: #4A5474;
+  --ne-line: rgba(20, 36, 92, 0.10);
+  --ne-blue: #1F4BFF;
+  --ne-cyan: #22D3EE;
+  --ne-pink: #FF4FA3;
+  --ne-gold: #FFC857;
+  --ne-violet: #7C5CFF;
+  --ne-emerald: #10B981;
+  --ne-radius: 28px;
+  --ne-shadow: 0 30px 70px -40px rgba(20, 36, 92, 0.45), 0 2px 6px rgba(20, 36, 92, 0.05);
+}
+
+/* ---------- shared chrome ---------- */
+body.dk-app .ne-header { background: rgba(255, 255, 255, 0.78); }
+.ne-header .header-inner { gap: 18px; }
+.ne-nav-list { gap: 2px; }
+body.dk-app .ne-nav-list a { font-weight: 600; font-size: 0.94rem; padding: 8px 11px; border-radius: 999px; white-space: nowrap; }
+body.dk-app .ne-nav-list a:hover { background: rgba(31, 75, 255, 0.07); }
+body.dk-app .ne-nav-list a[aria-current="page"] { background: rgba(31, 75, 255, 0.09); color: #1739D6; }
+.ne-nav-list .ne-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-left: 6px; vertical-align: middle; background: #8A5CFF; box-shadow: 0 0 0 3px rgba(138, 92, 255, 0.16); }
+.ne-signin { white-space: nowrap; }
+.ne-menu-panel { width: min(90vw, 360px); max-height: calc(100dvh - 120px); overflow: auto; }
+.ne-menu-panel .ne-menu-gen { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ne-menu-group { margin: 12px 6px 4px; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; }
+body.dk-app .ne-menu-group { color: #5A6486; }
+.ne-menu-sub { display: block; font-size: 0.82rem; font-weight: 500; margin-top: 2px; }
+body.dk-app .ne-menu-sub { color: #4A5474; }
+
+/* status pills */
+.ne-status { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1; white-space: nowrap; }
+.ne-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+body.dk-app .ne-status-live { color: #06603F; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); }
+body.dk-app .ne-status-dev { color: #5B2BC4; background: rgba(138, 92, 255, 0.13); border: 1px solid rgba(138, 92, 255, 0.35); }
+body.dk-app .ne-dark .ne-status-dev, body.dk-app .ne-panel-dark .ne-status-dev { color: #D9CCFF; background: rgba(138, 92, 255, 0.22); border-color: rgba(167, 139, 250, 0.5); }
+body.dk-app .ne-dark .ne-status-live, body.dk-app .ne-panel-dark .ne-status-live { color: #8CF5C8; background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45); }
+
+/* buttons */
+.ne-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 13px 24px; border-radius: 999px; font-weight: 680; font-size: 1rem; text-decoration: none; border: 1px solid transparent; line-height: 1.2; transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease; }
+.ne-btn svg { width: 18px; height: 18px; flex: none; }
+body.dk-app .ne-btn-primary { color: #fff; background: linear-gradient(100deg, #1739D6 0%, #1F4BFF 45%, #7C3AED 100%); box-shadow: 0 14px 30px -14px rgba(31, 75, 255, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+body.dk-app .ne-btn-primary:hover { color: #fff; transform: translateY(-1px); box-shadow: 0 18px 36px -14px rgba(31, 75, 255, 0.85); }
+body.dk-app .ne-btn-ghost { color: #0B1020; background: rgba(255, 255, 255, 0.78); border-color: rgba(20, 36, 92, 0.14); box-shadow: 0 8px 24px -18px rgba(20, 36, 92, 0.5); }
+body.dk-app .ne-btn-ghost:hover { color: #0B1020; background: #fff; transform: translateY(-1px); }
+.ne-btn:focus-visible, .ne-tab:focus-visible, .ne-nav-list a:focus-visible { outline: 3px solid #1F4BFF; outline-offset: 3px; }
+.ne-link { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; text-decoration: none; }
+.ne-link svg { width: 16px; height: 16px; }
+
+/* section heading */
+.ne-section { padding: 84px 0; position: relative; }
+.ne-head { max-width: 720px; margin: 0 0 36px; }
+.ne-head-center { margin-left: auto; margin-right: auto; text-align: center; }
+.ne-eyebrow { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 0.78rem; font-weight: 750; letter-spacing: 0.16em; text-transform: uppercase; }
+body.dk-app .ne-eyebrow { color: #1739D6; }
+.ne-eyebrow::before { content: ""; width: 22px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #1F4BFF, #FF4FA3); }
+body.dk-app .ne-h2 { font-family: "Inter Tight", Inter, system-ui, sans-serif; font-size: clamp(2rem, 4.2vw, 3.1rem); line-height: 1.06; letter-spacing: -0.035em; margin: 0 0 14px; font-weight: 750; }
+body.dk-app .ne-lead { font-size: clamp(1.05rem, 1.5vw, 1.2rem); line-height: 1.6; margin: 0; }
+body.dk-app .ne-lead { color: #2A3350; }
+
+/* ---------- hero ---------- */
+.ne-hero { position: relative; overflow: hidden; padding: 56px 0 40px; }
+.ne-hero-grid { display: grid; gap: 28px; align-items: center; }
+.ne-hero-copy { position: relative; z-index: 2; }
+.ne-kicker { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(20, 36, 92, 0.10); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin: 0 0 22px; }
+.ne-kicker img { width: 26px; height: 18px; }
+body.dk-app h1.ne-h1 { font-family: "Inter Tight", Inter, system-ui, sans-serif; font-size: clamp(3rem, 8.4vw, 6.2rem); line-height: 0.96; letter-spacing: -0.05em; margin: 0 0 22px; font-weight: 800; background-image: none; -webkit-text-fill-color: #0B1020; color: #0B1020; }
+body.dk-app h1.ne-h1 .ne-h1-accent { display: block; background-image: linear-gradient(95deg, #1739D6 0%, #1F4BFF 30%, #8A3DFF 62%, #D6249A 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; padding-bottom: 0.06em; }
+body.dk-app .ne-hero-lead { font-size: clamp(1.08rem, 1.7vw, 1.3rem); line-height: 1.6; max-width: 36em; margin: 0 0 30px; color: #2A3350; }
+.ne-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.ne-origin { margin: 26px 0 0; font-size: 0.95rem; font-weight: 600; }
+body.dk-app .ne-origin { color: #4A5474; }
+
+.ne-stage { position: relative; width: min(100%, 560px); aspect-ratio: 1 / 1; margin: 0 auto; z-index: 1; }
+.ne-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ne-core { position: absolute; left: 50%; top: 50%; width: 30%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #F4F7FF 55%, #E6ECFF 100%); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 0 10px rgba(255, 255, 255, 0.35), 0 24px 60px -20px rgba(31, 75, 255, 0.45), 0 0 80px rgba(138, 61, 255, 0.22); }
+.ne-core::before { content: ""; position: absolute; inset: -9%; border-radius: 50%; background: conic-gradient(from 0deg, #22D3EE, #1F4BFF, #8A3DFF, #FF4FA3, #FFC857, #10B981, #22D3EE); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); animation: ne-spin 18s linear infinite; opacity: 0.9; }
+.ne-core img { width: 62%; height: auto; position: relative; }
+@keyframes ne-spin { to { transform: rotate(360deg); } }
+.ne-node { position: absolute; transform: translate(-50%, -50%); padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; background: rgba(255, 255, 255, 0.86); border: 1px solid rgba(20, 36, 92, 0.10); box-shadow: 0 10px 24px -14px rgba(20, 36, 92, 0.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+body.dk-app .ne-node { color: #0B1020; }
+.ne-node::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; background: var(--c, #1F4BFF); box-shadow: 0 0 10px var(--c, #1F4BFF); vertical-align: 1px; }
+
+/* ---------- flagships ---------- */
+.ne-flag-grid { display: grid; gap: 20px; }
+.ne-flag { position: relative; overflow: hidden; border-radius: var(--ne-radius); padding: 28px 24px 26px; display: flex; flex-direction: column; min-height: 100%; isolation: isolate; box-shadow: var(--ne-shadow); }
+.ne-flag-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+.ne-gen { font-family: "Inter Tight", Inter, system-ui, sans-serif; font-size: 0.8rem; font-weight: 750; letter-spacing: 0.18em; text-transform: uppercase; }
+.ne-visual { position: relative; height: 150px; margin: 0 0 22px; border-radius: 20px; overflow: hidden; }
+.ne-visual svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ne-visual img.ne-visual-d { position: absolute; left: 50%; top: 50%; width: 64px; height: auto; transform: translate(-50%, -50%); filter: drop-shadow(0 6px 14px rgba(20, 36, 92, 0.25)); }
+body.dk-app .ne-flag h3.ne-flag-name { font-family: "Inter Tight", Inter, system-ui, sans-serif; font-size: 2rem; letter-spacing: -0.03em; margin: 0; line-height: 1.05; background-image: none; -webkit-text-fill-color: currentColor; }
+.ne-role { margin: 6px 0 14px; font-weight: 700; font-size: 0.98rem; }
+.ne-flag p.ne-flag-sum { margin: 0 0 18px; line-height: 1.6; font-size: 0.98rem; }
+.ne-engines { display: flex; flex-wrap: wrap; gap: 7px; list-style: none; padding: 0; margin: 0 0 22px; }
+.ne-engines li { padding: 6px 11px; border-radius: 999px; font-size: 0.82rem; font-weight: 650; }
+.ne-flag-actions { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+
+/* DALI One: bright, white, multicoloured */
+.ne-flag-one { background: linear-gradient(160deg, #FFFFFF 0%, #F6F8FF 60%, #FDF5FB 100%); border: 1px solid rgba(31, 75, 255, 0.14); color: #0B1020; }
+.ne-flag-one::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, #22D3EE, #1F4BFF, #8A3DFF, #FF4FA3, #FFC857); }
+.ne-flag-one .ne-visual { background: radial-gradient(60% 80% at 20% 20%, rgba(34, 211, 238, 0.28), transparent 70%), radial-gradient(60% 80% at 85% 30%, rgba(255, 79, 163, 0.24), transparent 70%), radial-gradient(70% 80% at 50% 100%, rgba(255, 200, 87, 0.26), transparent 70%), #F8FAFF; border: 1px solid rgba(31, 75, 255, 0.10); }
+body.dk-app .ne-flag-one h3.ne-flag-name { color: #0B1020; }
+body.dk-app .ne-flag-one .ne-role { color: #1739D6; }
+body.dk-app .ne-flag-one .ne-gen { color: #4A5474; }
+.ne-flag-one .ne-engines li { background: #fff; border: 1px solid rgba(31, 75, 255, 0.16); }
+body.dk-app .ne-flag-one .ne-engines li { color: #14245C; }
+
+/* DALI Two: Obsidian Spectrum */
+.ne-flag-two { background: radial-gradient(90% 70% at 80% 0%, rgba(34, 240, 255, 0.16), transparent 60%), radial-gradient(80% 70% at 0% 100%, rgba(138, 61, 255, 0.26), transparent 60%), linear-gradient(165deg, #0B0D14 0%, #11141D 55%, #0A0B10 100%); border: 1px solid rgba(120, 140, 180, 0.22); color: #E8ECF6; }
+.ne-flag-two::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, #22F0FF, #10E0A0, #8A3DFF, #22F0FF); }
+.ne-flag-two .ne-visual { background: radial-gradient(50% 70% at 50% 50%, rgba(34, 240, 255, 0.16), transparent 70%), linear-gradient(180deg, #0E1119, #0A0C12); border: 1px solid rgba(120, 140, 180, 0.18); }
+body.dk-app .ne-flag-two :is(h3, p, li, span, a):not(.ne-btn) { color: #E8ECF6; }
+body.dk-app .ne-flag-two h3.ne-flag-name { color: #FFFFFF; -webkit-text-fill-color: #FFFFFF; }
+body.dk-app .ne-flag-two .ne-role { color: #5CF2E0; }
+body.dk-app .ne-flag-two .ne-gen { color: #9AA6C2; }
+body.dk-app .ne-flag-two p.ne-flag-sum { color: #C3CADB; }
+.ne-flag-two .ne-engines li { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(140, 160, 200, 0.26); }
+body.dk-app .ne-flag-two .ne-engines li { color: #E8ECF6; }
+body.dk-app .ne-flag-two .ne-btn-ghost { color: #F2F5FB; background: rgba(255, 255, 255, 0.06); border-color: rgba(160, 180, 220, 0.35); }
+body.dk-app .ne-flag-two a.ne-link { color: #7DF4FF; }
+
+/* DALI Three: liquid platinum, obsidian, controlled gold */
+.ne-flag-three { background: radial-gradient(80% 60% at 50% -10%, rgba(232, 214, 170, 0.20), transparent 60%), linear-gradient(165deg, #141417 0%, #0C0C0E 60%, #08080A 100%); border: 1px solid rgba(214, 206, 188, 0.22); color: #EEEAE2; }
+.ne-flag-three::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, #8E8A80, #F3E9D2, #C9A45C, #F3E9D2, #8E8A80); }
+.ne-flag-three .ne-visual { background: radial-gradient(60% 80% at 50% 110%, rgba(201, 164, 92, 0.22), transparent 70%), linear-gradient(180deg, #17171A, #0B0B0D); border: 1px solid rgba(214, 206, 188, 0.16); }
+body.dk-app .ne-flag-three :is(h3, p, li, span, a):not(.ne-btn) { color: #EEEAE2; }
+body.dk-app .ne-flag-three h3.ne-flag-name { color: #FFFFFF; -webkit-text-fill-color: #FFFFFF; }
+body.dk-app .ne-flag-three .ne-role { color: #E2C98A; }
+body.dk-app .ne-flag-three .ne-gen { color: #B5AFA3; }
+body.dk-app .ne-flag-three p.ne-flag-sum { color: #CFC9BD; }
+.ne-flag-three .ne-engines li { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(214, 206, 188, 0.24); }
+body.dk-app .ne-flag-three .ne-engines li { color: #EEEAE2; }
+body.dk-app .ne-flag-three .ne-btn-ghost { color: #FBF7EE; background: rgba(255, 255, 255, 0.05); border-color: rgba(226, 201, 138, 0.45); }
+body.dk-app .ne-flag-three a.ne-link { color: #E2C98A; }
+.ne-flag .ne-btn { min-height: 48px; padding: 12px 20px; font-size: 0.96rem; }
+
+/* visual motion */
+.ne-flow { stroke-dasharray: 6 14; animation: ne-dash 6s linear infinite; }
+@keyframes ne-dash { to { stroke-dashoffset: -80; } }
+.ne-spin-slow { transform-origin: center; transform-box: fill-box; animation: ne-spin 30s linear infinite; }
+.ne-pulse { animation: ne-pulse 4.5s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes ne-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 
 /* ---------- comparison ---------- */
 .ne-compare { margin-top: 28px; border-radius: 22px; background: rgba(255, 255, 255, 0.72); border: 1px solid var(--ne-line); box-shadow: var(--ne-shadow); overflow: hidden; }
