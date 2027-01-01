@@ -40,6 +40,24 @@
     }
     if (!sections.length) return;
 
+    // Albie rotates its prompt text. Keep the closed prompt within a stable width
+    // so changing messages cannot cover the pricing cards.
+    const pill = document.querySelector("#albie2-root:not(.albie2-is-open) .albie2-pill");
+    const pillWidth = mobile ? (vw <= 350 ? 112 : 118) : 132;
+    const pillScale = mobile ? (vw <= 350 ? .66 : .72) : 1;
+    if (pill) {
+      set(pill, "box-sizing", "border-box");
+      set(pill, "max-width", pillWidth + "px");
+      set(pill, "height", "auto");
+      set(pill, "min-height", "34px");
+      set(pill, "white-space", "normal");
+      set(pill, "text-align", "center");
+      set(pill, "line-height", "1.2");
+      set(pill, "padding", "5px 10px");
+      set(pill, "border-radius", "20px");
+      set(pill, "overflow-wrap", "normal");
+    }
+
     let left = Infinity;
     for (const w of document.querySelectorAll("#albie2-root .albie2-pill, #albie2-root .albie2-avatar-btn")) {
       const r = w.getBoundingClientRect();
@@ -54,7 +72,14 @@
     } else {
       return;
     }
-    const limit = left - 10;
+    const widgetRoot = document.getElementById("albie2-root");
+    if (widgetRoot && !widgetRoot.classList.contains("albie2-is-open")) {
+      const rightOffset = parseFloat(getComputedStyle(widgetRoot).right);
+      const edge = Number.isFinite(rightOffset) ? Math.max(14, rightOffset) : 14;
+      const stableLeft = vw - edge - pillWidth * pillScale;
+      left = Math.min(left, stableLeft);
+    }
+    const limit = left - 8;
 
     for (const section of sections) {
       if (mobile) {
@@ -137,6 +162,16 @@
           }
         }
       }
+      // Correct any remaining difference caused by nested containers or card animations.
+      for (const card of cards) {
+        const r = card.getBoundingClientRect();
+        if (r.width > 0 && r.right > limit + 0.5) {
+          set(card, "box-sizing", "border-box");
+          set(card, "width", Math.max(0, Math.floor(limit - r.left)) + "px");
+          set(card, "max-width", Math.max(0, Math.floor(limit - r.left)) + "px");
+          set(card, "justify-self", "start");
+        }
+      }
     }
   }
 
@@ -148,16 +183,41 @@
   let signature = "";
   function currentSignature() {
     const els = document.querySelectorAll("#albie2-root .albie2-pill, #albie2-root .albie2-avatar-btn");
-    const widget = Array.from(els).map((w) => {
-      const r = w.getBoundingClientRect();
-      return Math.round(r.left) + "," + Math.round(r.width);
-    }).join(";");
+    const widget = String(els.length) + ":" + String(Boolean(document.querySelector("#albie2-root.albie2-is-open")));
     return [document.querySelectorAll(sectionSelector).length, document.querySelectorAll(cardSelector).length, widget, document.documentElement.clientWidth].join("|");
   }
+  let lastScrollCheck = 0;
+  function checkOverlap() {
+    const now = Date.now();
+    if (now - lastScrollCheck < 250) {
+      return;
+    }
+    lastScrollCheck = now;
+    const root = document.getElementById("albie2-root");
+    if (!root || root.classList.contains("albie2-is-open")) return;
+    let widgetLeft = Infinity;
+    for (const w of Array.from(root.querySelectorAll(".albie2-pill, .albie2-avatar-btn"))) {
+      const r = w.getBoundingClientRect();
+      const cs = getComputedStyle(w);
+      if (r.width > 0 && r.height > 0 && cs.display !== "none" && cs.visibility !== "hidden") widgetLeft = Math.min(widgetLeft, r.left);
+    }
+    if (!Number.isFinite(widgetLeft)) return;
+    for (const section of Array.from(document.querySelectorAll(sectionSelector))) {
+      for (const card of Array.from(section.querySelectorAll(cardSelector))) {
+        const r = card.getBoundingClientRect();
+        if (r.width > 0 && r.right > widgetLeft - 2) {
+          schedule();
+          return;
+        }
+      }
+    }
+  }
+
   fit();
   signature = currentSignature();
   window.addEventListener("resize", schedule);
   window.addEventListener("load", schedule);
+  window.addEventListener("scroll", checkOverlap, { passive: true });
   const rootObserver = new MutationObserver(() => {
     const root = document.getElementById("albie2-root");
     if (!root) return;
@@ -165,6 +225,13 @@
     if (root.classList.contains("albie2-is-open") && launcher && saved.has(launcher)) {
       launcher.style.removeProperty("scale");
       launcher.style.removeProperty("transform-origin");
+      const openPill = root.querySelector(".albie2-pill");
+      if (openPill instanceof HTMLElement && saved.has(openPill)) {
+        for (const [prop, values] of Array.from(saved.get(openPill))) {
+          if (values[0]) openPill.style.setProperty(prop, values[0], values[1]);
+          else openPill.style.removeProperty(prop);
+        }
+      }
     }
   });
   let observed = null;
@@ -204,6 +271,7 @@
     rootObserver.disconnect();
     window.removeEventListener("resize", schedule);
     window.removeEventListener("load", schedule);
+    window.removeEventListener("scroll", checkOverlap);
     reset();
     document.documentElement.classList.remove("dali-pricing-compact");
   };
