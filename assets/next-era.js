@@ -589,6 +589,8 @@
       "uniform vec3 uRip1;",
       "uniform vec3 uRip2;",
       "uniform float uAspect;",
+      "uniform float uBeatAge;",
+      "uniform vec2 uBeatCentre;",
       "vec2 ripple(vec3 rip, vec2 uv, float mask){",
       "  if (rip.z < 0.0) return vec2(0.0);",
       "  vec2 d = (uv - rip.xy) * vec2(uAspect, 1.0);",
@@ -598,6 +600,26 @@
       "  vec2 n = dist > 0.0008 ? d / dist : vec2(0.0);",
       "  return n * ring * 0.034 * (0.45 + 0.55 * mask);",
       "}",
+      // DALI heartbeat spec v2: one visible ring leaves the centre D on each whole second.
+  "float heartRing(vec2 uv){",
+  "  if (uBeatAge < 0.0 || uBeatAge > 0.94) return 0.0;",
+  "  vec2 d = (uv - uBeatCentre) * vec2(uAspect, 1.0);",
+  "  float dist = length(d);",
+  "  float front = 0.09 + uBeatAge * 0.56;",
+  "  float band = (dist - front) / 0.055;",
+  "  float env = exp(-band * band);",
+  "  float fade = (1.0 - smoothstep(0.55, 0.94, uBeatAge)) * smoothstep(0.0, 0.04, uBeatAge);",
+  "  return env * fade;",
+  "}",
+  "vec2 heartShift(vec2 uv){",
+  "  float ring = heartRing(uv);",
+  "  if (ring == 0.0) return vec2(0.0);",
+  "  vec2 d = (uv - uBeatCentre) * vec2(uAspect, 1.0);",
+  "  float dist = length(d);",
+  "  float front = 0.09 + uBeatAge * 0.56;",
+  "  vec2 n = dist > 0.0008 ? d / dist : vec2(0.0);",
+  "  return n * sin((dist - front) / 0.055 * 3.14159) * ring * 0.042;",
+  "}",
       "void main(){",
       "  vec2 cuv = vec2(v.x, 1.0 - v.y);",
       "  vec2 uv = (cuv - uMap.xy) / uMap.zw;",
@@ -613,7 +635,7 @@
       "  float wave = sin(dot(uv, perp) * 28.0 + dot(uv, dir) * 10.0 - uTime * 2.6);",
       "  wave += 0.45 * sin(dot(uv, dir) * 22.0 - uTime * 1.7);",
       "  vec2 und = perp * wave * uWave * mask;",
-      "  vec2 rip = ripple(uRip0, uv, mask) + ripple(uRip1, uv, mask) + ripple(uRip2, uv, mask);",
+      "  vec2 rip = ripple(uRip0, uv, mask) + ripple(uRip1, uv, mask) + ripple(uRip2, uv, mask) + heartShift(uv);",
       "  vec2 a = uv - dir * p0 * uStrength * mask + und + rip;",
       "  vec2 b = uv - dir * p1 * uStrength * mask + und + rip;",
       "  vec4 ca = texture2D(uArt, clamp(a, 0.0, 1.0));",
@@ -621,6 +643,8 @@
       "  vec4 col = mix(ca, cb, blend);",
       "  float pulse = 0.5 + 0.5 * sin(dot(uv, dir) * 36.0 - uTime * 3.1);",
       "  col.rgb += col.rgb * (pulse - 0.35) * uGlow * mask;",
+      "  float hRing = heartRing(uv);",
+  "  col.rgb += (vec3(0.18, 0.21, 0.28) + col.rgb * 0.22) * hRing * col.a;",
       "  gl_FragColor = col;",
       "}"
     ].join("\n");
@@ -715,6 +739,15 @@
       if (age > 2.4) age = -1;
       gl.uniform3f(scene.uRip[i], rip.x, rip.y, age);
     }
+    // Heartbeat ripple from the D badge centre (DALI heartbeat spec v1), on the shared server clock.
+    var hb = window.DaliHeartbeat;
+    if (scene.badge && hb && !reduced()) {
+      var c = beatCentre(scene, map);
+      gl.uniform1f(scene.uBeatAge, hb.age());
+      gl.uniform2f(scene.uBeatCentre, c.x, c.y);
+    } else {
+      gl.uniform1f(scene.uBeatAge, -1);
+    }
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, scene.artTex);
     gl.uniform1i(scene.uArt, 0);
@@ -725,6 +758,16 @@
     var ctx = scene.ctx;
     ctx.clearRect(0, 0, w, h);
     ctx.drawImage(flowCanvas, 0, 0);
+  }
+
+  /* Centre of the D badge in artwork UV, allowing for the canvas extending past the host and cover cropping. */
+  function beatCentre(scene, map) {
+    var cr = scene.out.getBoundingClientRect();
+    var br = scene.badge.getBoundingClientRect();
+    if (!cr.width || !cr.height) return { x: 0.5, y: 0.5 };
+    var px = (br.left + br.width / 2 - cr.left) / cr.width;
+    var py = (br.top + br.height / 2 - cr.top) / cr.height;
+    return { x: (px - map.x) / map.w, y: (py - map.y) / map.h };
   }
 
   function flowFrame(now) {
@@ -799,7 +842,10 @@
       uAspect: gl.getUniformLocation(flowProg, "uAspect"),
       uArt: gl.getUniformLocation(flowProg, "uArt"),
       uFlow: gl.getUniformLocation(flowProg, "uFlow"),
-      uRip: [0,1,2].map(function (i) { return gl.getUniformLocation(flowProg, "uRip" + i); })
+      uRip: [0,1,2].map(function (i) { return gl.getUniformLocation(flowProg, "uRip" + i); }),
+      uBeatAge: gl.getUniformLocation(flowProg, "uBeatAge"),
+      uBeatCentre: gl.getUniformLocation(flowProg, "uBeatCentre"),
+      badge: host.querySelector(".ne-core, .ne-art-d")
     };
     flowScenes.push(scene);
 
