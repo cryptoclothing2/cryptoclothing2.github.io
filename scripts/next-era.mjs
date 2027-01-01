@@ -18,8 +18,8 @@ const SITE = "https://www.dali-ai.co.uk";
 const SYMBOL = "/assets/dali-symbol.svg?v=2026-12-06";
 const OG = "/assets/og/dali-next-era-20261229.jpg";
 const OG_ALT = "DALI AI Systems. Premium AI. Your way. The official DALI D surrounded by streams of coloured light.";
-const CSS_TAG = '<link rel="stylesheet" href="/assets/next-era.css?v=focus20261230-v5">';
-const JS_TAG = '<script src="/assets/next-era.js?v=5" defer></script>';
+const CSS_TAG = '<link rel="stylesheet" href="/assets/next-era.css?v=heartbeat20270101-v2">';
+const JS_TAG = '<script src="/assets/next-era.js?v=heartbeat20270101-v2" defer></script>';
 const SOURCE = "/workspace/dali-next-era/backup/base-source";
 
 const esc = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -35,7 +35,7 @@ function maintainCurrentContent(rel, content) {
   out = applyLaunchLabels(replaceLegacyLaunchLinks(out));
   out = applyDaliTwoCards(out, rel);
   out = out.replace(/\/albie-2\/albie-widget\.(css|js)\?v=[^"]+/g, (_, kind) => "/albie-2/albie-widget." + kind + "?v=" + (kind === "js" ? "11" : "8"));
-  out = out.replace(/\/assets\/next-era\.css\?v=[^"]+/g, "/assets/next-era.css?v=focus20261230-v5");
+  out = out.replace(/\/assets\/next-era\.css\?v=[^"]+/g, "/assets/next-era.css?v=heartbeat20270101-v2");
   out = out.replace(/(href="\/#)(?:systems|roadmap|compare)"/g, '$1dali-generations"');
   if (rel === "products/index.html") out = out.replace('href="/#dali-super-ai-showcase"', 'href="/products/dali-one/#dali-one-plans"');
   if (rel === "products/index.html" || rel === "company/index.html") {
