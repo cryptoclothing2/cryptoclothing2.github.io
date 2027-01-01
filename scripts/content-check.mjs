@@ -59,7 +59,18 @@ const ALLOW = [
   // DALI Super AI launch pricing and market comparison (approved prices, 20 Dec 2026): these clash with the retired membership prices above.
   "Typical single-AI daily plan elsewhere: from £18.99/mo (£65+/mo for three separate plans) vs £12.99/mo with DALI Super AI",
   "£12.99/mo",
+  // DALI One Core launch pricing (owner decision, 31 Dec 2026): £7.99/mo launch price, normal £12.99/mo shown crossed out.
+  "£7.99/mo",
+  "£12.99/mo",
+  "normal price of £12.99 a month",
+  "£12.99 a month from 1 April 2027",
   "£179.99",
+  // DALI Lite and Core launch pricing (owner decision, 1 Jan 2027): Lite normal £7.99 and Core normal £19.99.
+  "£7.99",
+  "£7.99 a month from 1 April 2027",
+  "normal price of £7.99 a month",
+  "£19.99 a month from 1 April 2027",
+  "normal price of £19.99 a month",
 ];
 
 // DALI AI Systems Ltd is incorporated (owner confirmed 10 Dec 2026), so the company name

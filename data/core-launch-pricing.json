@@ -1,0 +1,45 @@
+{
+  "_comment": "DALI Core launch and weekly pricing, final owner decision 31 December 2026. Change launchEndDate or a price here, then run: node scripts/core-launch-pricing.mjs",
+  "launchEndDate": "2027-03-31",
+  "priceLockMonths": 24,
+  "priceLockEndDate": "2029-03-31",
+  "priceLockNoticeDays": 30,
+  "daliOne": {
+    "referencePriceGbp": 15.99,
+    "launchPriceGbp": 7.99,
+    "weeklyPriceGbp": 3.99,
+    "lite": {
+      "referencePriceGbp": 7.99,
+      "launchPriceGbp": 3.99,
+      "credits": 8000
+    }
+  },
+  "daliTwo": {
+    "referencePriceGbp": 19.99,
+    "launchPriceGbp": 9.99,
+    "weeklyPriceGbp": 5.99,
+    "lite": {
+      "referencePriceGbp": 8.99,
+      "launchPriceGbp": 4.29,
+      "credits": 9000
+    }
+  },
+  "otherPlans": {
+    "executive": {
+      "referencePriceGbp": 39.99,
+      "priceGbp": 29.99,
+      "discountName": "Launch Discount"
+    },
+    "sovereign": {
+      "referencePriceGbp": 179.99,
+      "priceGbp": 125.99,
+      "discountName": "Launch Partner Discount"
+    }
+  },
+  "weeklyEnabled": false,
+  "comparison": {
+    "daliOne": "ChatGPT, Grok and Gemini models in one plan, from less than a Google AI Plus subscription*",
+    "daliTwo": "Six leading AI engines for less than \u00a310 a month*",
+    "footnote": "*Compared with UK list prices checked on 1 January 2027. Models, features and usage limits differ."
+  }
+}
