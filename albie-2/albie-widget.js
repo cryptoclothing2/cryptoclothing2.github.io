@@ -3681,9 +3681,33 @@
     e.stopPropagation();
     closeDuringIntro();
   });
+  function replayIntroNow() {
+    // Replay the opening while the chat is already open. Clearing the saved skip
+    // is the existing Replay Intro intent, so the next fresh opening plays too.
+    if (motion !== "open" || !canAnimate()) return;
+    clearTimeout(focusTimer);
+    clearTimeout(motionTimer);
+    motionTimer = null;
+    stopMotionAnims();
+    clearBackdropFade();
+    if (stormTheme) resetStormBackdrop();
+    motion = "opening";
+    panel.classList.remove("albie2-closing");
+    panel.classList.add("albie2-intro");
+    setPartsInert(true);
+    motionTimer = setTimeout(settleIntro, stormTheme ? stormReal(PRELUDE_MS + INTRO_MS) + 150 : INTRO_MS + 150);
+    try {
+      runIntro();
+    } catch (e) {
+      settleIntro();
+    }
+    syncStormLive();
+    if (motion === "opening") showIntroControls();
+  }
   replayBtn.addEventListener("click", function () {
     rememberIntroSkip(false);
     syncReplay();
+    replayIntroNow();
   });
   syncReplay();
 
@@ -4581,4 +4605,706 @@
       browserSpeak(fullText, btn, myId);
     });
   }
+
+  // ALBIE_GAMES_LOGIC_START
+  // Pure game logic for the Play with Albie science games. No DOM access here, so tests can run it directly.
+  var GAMES_C = 299792458; // speed of light in vacuum, m/s (exact, NIST CODATA)
+  var GAMES_JOULES_PER_KWH = 3600000;
+  var GAMES_PHONE_JOULES = 15 * 3600; // about 15 Wh, a typical phone battery (approximate)
+  var GAMES_TNT_JOULES = 4.184e9; // one tonne of TNT (energy equivalent) = 4.184 GJ, NIST SP 811 Appendix B
+
+  function gamesMassEnergy(grams) {
+    var kg = Number(grams) / 1000;
+    if (!isFinite(kg) || kg < 0) kg = 0;
+    var joules = kg * GAMES_C * GAMES_C;
+    var kwh = joules / GAMES_JOULES_PER_KWH;
+    return {
+      grams: kg * 1000,
+      joules: joules,
+      kwh: kwh,
+      phoneCharges: joules / GAMES_PHONE_JOULES,
+      tntTonnes: joules / GAMES_TNT_JOULES
+    };
+  }
+
+  function gamesGamma(beta) {
+    var b = Number(beta);
+    if (!isFinite(b) || b < 0) b = 0;
+    if (b >= 1) b = 0.9999;
+    return 1 / Math.sqrt(1 - b * b);
+  }
+
+  // Earth time for the trip in years; returns the years the travelling twin ages and the difference.
+  function gamesTwinTrip(beta, earthYears) {
+    var g = gamesGamma(beta);
+    var years = Number(earthYears);
+    if (!isFinite(years) || years < 0) years = 0;
+    var traveller = years / g;
+    return { gamma: g, earthYears: years, travellerYears: traveller, difference: years - traveller };
+  }
+
+  // Photoelectric effect: electrons leave only when the light's frequency reaches the threshold.
+  // Brightness changes how many electrons leave, never whether they leave.
+  function gamesPhotoelectric(freqIndex, thresholdIndex, brightness) {
+    var f = Number(freqIndex), t = Number(thresholdIndex);
+    var bright = Math.max(0, Math.min(3, Math.round(Number(brightness) || 0)));
+    var emitted = f >= t;
+    return { emitted: emitted, electrons: emitted ? bright : 0, brightness: bright };
+  }
+
+  function gamesShuffle(list, random) {
+    var rnd = typeof random === "function" ? random : Math.random;
+    var out = list.slice();
+    for (var i = out.length - 1; i > 0; i--) {
+      var j = Math.floor(rnd() * (i + 1));
+      var tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+    }
+    return out;
+  }
+
+  function gamesScore(answers, questions) {
+    var score = 0;
+    for (var i = 0; i < questions.length; i++) if (answers[i] === questions[i].answer) score++;
+    return score;
+  }
+
+  function gamesScoreMessage(score, total) {
+    if (score === total) return "Perfect score! You are a true science explorer.";
+    if (score >= Math.ceil(total * 0.75)) return "Brilliant work! You know your science history.";
+    if (score >= Math.ceil(total * 0.5)) return "Good effort! Have another go and see if you can beat your score.";
+    return "Nice try! Play again and you will spot even more.";
+  }
+
+  var GAMES_QUIZ = [
+    { q: "In which year did Einstein publish his special theory of relativity?", options: ["1905", "1915", "1921", "1895"], answer: "1905",
+      explain: "Einstein published his special theory of relativity in 1905, while he worked at the patent office in Bern.",
+      source: "AIP Center for History of Physics", url: "https://history.aip.org/exhibits/einstein/chron-1905.htm" },
+    { q: "What does the famous equation E=mc\u00b2 link together?", options: ["Energy and mass", "Speed and time", "Heat and light", "Force and distance"], answer: "Energy and mass",
+      explain: "E=mc\u00b2 links energy (E) and mass (m). The c stands for the speed of light, which is a very big number, so a tiny mass holds a huge amount of energy.",
+      source: "AIP Center for History of Physics", url: "https://history.aip.org/exhibits/einstein/emc1.htm" },
+    { q: "Einstein's Nobel Prize in Physics was awarded especially for explaining which effect?", options: ["The photoelectric effect", "Brownian motion", "The eclipse of 1919", "Magnetism"], answer: "The photoelectric effect",
+      explain: "The Nobel Prize in Physics 1921 honoured Einstein especially for his discovery of the law of the photoelectric effect.",
+      source: "NobelPrize.org", url: "https://www.nobelprize.org/prizes/physics/1921/einstein/facts/" },
+    { q: "In which year did Einstein receive his Nobel Prize?", options: ["1922", "1921", "1905", "1919"], answer: "1922",
+      explain: "The prize was the Nobel Prize in Physics 1921, but Einstein received it one year later, in 1922.",
+      source: "NobelPrize.org", url: "https://www.nobelprize.org/prizes/physics/1921/summary/" },
+    { q: "What did Einstein's 1905 work on Brownian motion help to show?", options: ["That atoms and molecules are real", "That light is always a wave", "That the Earth is round", "That sound travels in space"], answer: "That atoms and molecules are real",
+      explain: "Brownian motion is the jiggling of tiny particles in a liquid. Einstein showed it matches what you would expect if invisible molecules kept bumping into them, which helped show that atoms and molecules are real.",
+      source: "AIP Center for History of Physics", url: "https://history.aip.org/exhibits/einstein/essay-brownian.htm" },
+    { q: "In which year did Einstein present his general theory of relativity?", options: ["1915", "1905", "1922", "1930"], answer: "1915",
+      explain: "Einstein presented his general theory of relativity in 1915. It describes gravity as the curving of space and time.",
+      source: "The Royal Society", url: "https://royalsociety.org/blog/2024/08/observing-relativity/" },
+    { q: "What did expeditions during the eclipse of May 1919 observe?", options: ["Starlight bent by the Sun's gravity", "The Sun turning blue", "A new planet", "The Moon glowing red"], answer: "Starlight bent by the Sun's gravity",
+      explain: "In May 1919 two British expeditions photographed stars near the eclipsed Sun. The starlight had been deflected just as Einstein's general theory of relativity predicted.",
+      source: "AIP Center for History of Physics", url: "https://history.aip.org/exhibits/einstein/fame1.htm" },
+    { q: "In the photoelectric effect, what decides whether light can knock electrons out of a metal?", options: ["The frequency, or colour, of the light", "Only how bright the light is", "The time of day", "The size of the metal"], answer: "The frequency, or colour, of the light",
+      explain: "Einstein explained that light comes in packets called photons. A photon must have a high enough frequency to free an electron. Making the light brighter adds more photons, but not more energy to each one.",
+      source: "NobelPrize.org", url: "https://www.nobelprize.org/prizes/physics/1921/einstein/facts/" }
+  ];
+  // ALBIE_GAMES_LOGIC_END
+
+  if (typeof window !== "undefined") {
+    window.AlbieGamesLogic = {
+      C: GAMES_C, massEnergy: gamesMassEnergy, gamma: gamesGamma, twinTrip: gamesTwinTrip,
+      photoelectric: gamesPhotoelectric, shuffle: gamesShuffle, score: gamesScore, quiz: GAMES_QUIZ
+    };
+  }
+
+  // ALBIE_GAMES_UI_START
+  // Play with Albie: opt-in science games hub. Nothing is added unless the widget tag has data-albie-games="on".
+  var gamesOn = typeof script !== "undefined" && !!(script && script.getAttribute("data-albie-games") === "on");
+  if (gamesOn) setupAlbieGames();
+
+  function setupAlbieGames() {
+    root.setAttribute("data-albie-games", "on");
+    var gamesTimers = [];
+    var gamesFrame = 0;
+    var gamesSpeakBtn = null;
+
+    function later(fn, ms) { var t = setTimeout(fn, ms); gamesTimers.push(t); return t; }
+    function stopGamesMotion() {
+      gamesTimers.forEach(function (t) { clearTimeout(t); });
+      gamesTimers = [];
+      if (gamesFrame) { cancelAnimationFrame(gamesFrame); gamesFrame = 0; }
+    }
+    function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+    function button(cls, text, label) {
+      var b = el("button", cls, text);
+      b.type = "button";
+      if (label) b.setAttribute("aria-label", label);
+      return b;
+    }
+    function fmt(n, digits) {
+      return Number(n).toLocaleString("en-GB", { maximumFractionDigits: digits == null ? 0 : digits, minimumFractionDigits: 0 });
+    }
+    function big(n) {
+      if (n >= 1e6) {
+        var exp = Math.floor(Math.log10(n));
+        var mant = n / Math.pow(10, exp);
+        return mant.toFixed(2) + " \u00d7 10" + String(exp).replace(/\d/g, function (d) { return "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079"[Number(d)]; });
+      }
+      return fmt(n, 1);
+    }
+
+    var FACTS = {
+      quiz: { text: "In 1905, while working at the patent office in Bern, Einstein published papers on the photoelectric effect, Brownian motion, special relativity and the link between mass and energy. His Nobel Prize in Physics 1921, received in 1922, honoured him especially for the law of the photoelectric effect.",
+        source: "AIP Center for History of Physics", url: "https://history.aip.org/exhibits/einstein/chron-1905.htm" },
+      energy: { text: "In 1905 Einstein showed that mass and energy are two sides of the same thing, linked by E=mc\u00b2. Because the speed of light is so large, even a small mass matches a huge amount of energy.",
+        source: "AIP Center for History of Physics", url: "https://history.aip.org/exhibits/einstein/emc1.htm" },
+      twins: { text: "In 1905 Einstein's special theory of relativity showed that time passes differently for observers moving relative to each other. A twin who travels very fast and comes back would age less than the twin who stayed at home.",
+        source: "AIP Center for History of Physics", url: "https://history.aip.org/exhibits/einstein/essay-einsteins-time.htm" },
+      photon: { text: "In 1905 Einstein explained the photoelectric effect: light comes in packets, and an electron leaves a metal only when the light is above a certain frequency. This was the work cited for his Nobel Prize in Physics 1921, which he received in 1922.",
+        source: "NobelPrize.org", url: "https://www.nobelprize.org/prizes/physics/1921/einstein/facts/" },
+      brownian: { text: "In 1905 Einstein explained Brownian motion, the random jiggling of tiny particles in a liquid, as the result of countless bumps from invisible molecules. This helped show that atoms and molecules are real.",
+        source: "AIP Center for History of Physics", url: "https://history.aip.org/exhibits/einstein/essay-brownian.htm" }
+    };
+
+    var GAMES = [
+      { id: "quiz", title: "Relativity Quiz", blurb: "Eight quick questions on Einstein's discoveries", tone: "violet" },
+      { id: "energy", title: "E=mc\u00b2 Energy Lab", blurb: "See how much energy hides in everyday things", tone: "orange" },
+      { id: "twins", title: "Light-Speed Twins", blurb: "Fly fast and watch time slow down", tone: "cyan" },
+      { id: "photon", title: "Photon Catcher", blurb: "Shine light and free some electrons", tone: "pink" },
+      { id: "brownian", title: "Brownian Jiggle", blurb: "Watch a pollen grain dance and guess why", tone: "green" }
+    ];
+
+    // Entry button among the action chips.
+    var playBtn = button("albie2-chip albie2-play", "Play with Albie");
+    playBtn.setAttribute("aria-haspopup", "dialog");
+    chips.appendChild(playBtn);
+
+    var view = el("div", "albie2-games");
+    view.hidden = true;
+    view.setAttribute("role", "region");
+    view.setAttribute("aria-label", "Play with Albie science games");
+    var bar = el("div", "albie2-games-bar");
+    var backBtn = button("albie2-games-back", "\u2039 Games", "Back to the games list");
+    var exitBtn = button("albie2-games-exit", "Back to Chat");
+    var barTitle = el("span", "albie2-games-bar-title", "Play with Albie");
+    bar.appendChild(backBtn);
+    bar.appendChild(barTitle);
+    bar.appendChild(exitBtn);
+    var stage = el("div", "albie2-games-stage");
+    stage.tabIndex = -1;
+    view.appendChild(bar);
+    view.appendChild(stage);
+    body.appendChild(view);
+
+    function hostSay(text) {
+      var row = el("div", "albie2-games-host");
+      var img = el("img", "albie2-games-host-img");
+      img.src = base + "albie-2-avatar.webp";
+      img.alt = "";
+      img.width = 44; img.height = 44;
+      var bubble = el("div", "albie2-games-say");
+      var p = el("p", null, text);
+      bubble.appendChild(p);
+      var speak = button("albie2-speak albie2-games-speak", "Read aloud");
+      speak.setAttribute("aria-pressed", "false");
+      speak.addEventListener("click", function () {
+        if (speak.getAttribute("aria-pressed") === "true") { stopAudio(); return; }
+        gamesSpeakBtn = speak;
+        speakAloud(text, speak, true);
+      });
+      bubble.appendChild(speak);
+      row.appendChild(img);
+      row.appendChild(bubble);
+      return row;
+    }
+
+    function factCard(id) {
+      var f = FACTS[id];
+      var card = el("div", "albie2-games-fact");
+      card.appendChild(el("h3", null, "What Einstein Showed"));
+      card.appendChild(el("p", null, f.text));
+      var src = el("p", "albie2-games-source");
+      src.appendChild(document.createTextNode("Source: "));
+      var a = el("a", null, f.source);
+      a.href = f.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      src.appendChild(a);
+      card.appendChild(src);
+      return card;
+    }
+
+    function endRow(id, replay) {
+      var row = el("div", "albie2-games-actions");
+      var again = button("albie2-games-btn albie2-games-btn-again", "Play Again");
+      again.addEventListener("click", function () { openGame(id); });
+      var hub = button("albie2-games-btn albie2-games-btn-hub", "More Games");
+      hub.addEventListener("click", showHub);
+      row.appendChild(again);
+      row.appendChild(hub);
+      return row;
+    }
+
+    function setBar(title, inGame) {
+      barTitle.textContent = title;
+      backBtn.hidden = !inGame;
+    }
+
+    function showHub() {
+      stopGamesMotion();
+      stopAudio();
+      clear(stage);
+      setBar("Play with Albie", false);
+      stage.appendChild(hostSay("Welcome to my science games! Pick one, and together we will discover what Einstein showed the world."));
+      var grid = el("div", "albie2-games-grid");
+      GAMES.forEach(function (g) {
+        var card = button("albie2-games-card albie2-games-tone-" + g.tone);
+        card.setAttribute("data-game", g.id);
+        card.appendChild(el("strong", null, g.title));
+        card.appendChild(el("small", null, g.blurb));
+        card.addEventListener("click", function () { openGame(g.id); });
+        grid.appendChild(card);
+      });
+      stage.appendChild(grid);
+      stage.scrollTop = 0;
+      view.scrollTop = 0;
+    }
+
+    function openGames() {
+      panel.classList.add("albie2-games-open");
+      view.hidden = false;
+      showHub();
+      exitBtn.focus({ preventScroll: true });
+    }
+    function closeGames() {
+      if (view.hidden) return;
+      stopGamesMotion();
+      stopAudio();
+      view.hidden = true;
+      panel.classList.remove("albie2-games-open");
+      clear(stage);
+      playBtn.focus({ preventScroll: true });
+    }
+    playBtn.addEventListener("click", openGames);
+    exitBtn.addEventListener("click", closeGames);
+    backBtn.addEventListener("click", showHub);
+    closeBtn.addEventListener("click", function () { closeGames(); });
+    minBtn.addEventListener("click", function () { closeGames(); });
+
+    function openGame(id) {
+      stopGamesMotion();
+      stopAudio();
+      clear(stage);
+      var g = GAMES.filter(function (x) { return x.id === id; })[0];
+      setBar(g.title, true);
+      stage.setAttribute("data-game", id);
+      if (id === "quiz") renderQuiz();
+      else if (id === "energy") renderEnergy();
+      else if (id === "twins") renderTwins();
+      else if (id === "photon") renderPhoton();
+      else renderBrownian();
+      view.scrollTop = 0;
+      backBtn.focus({ preventScroll: true });
+    }
+
+    // ---------- 1. Relativity Quiz ----------
+    function renderQuiz() {
+      var questions = gamesShuffle(GAMES_QUIZ).map(function (q) {
+        return { q: q.q, options: gamesShuffle(q.options), answer: q.answer, explain: q.explain, source: q.source, url: q.url };
+      });
+      var answers = [];
+      var idx = 0;
+      stage.appendChild(hostSay("Let's see what you know! Choose an answer, and I will explain it after each one."));
+      var progress = el("div", "albie2-games-progress");
+      var fill = el("i");
+      progress.appendChild(fill);
+      progress.setAttribute("aria-hidden", "true");
+      var count = el("p", "albie2-games-count");
+      var qText = el("h3", "albie2-games-question");
+      var opts = el("div", "albie2-games-options");
+      var feedback = el("div", "albie2-games-feedback");
+      feedback.setAttribute("aria-live", "polite");
+      var next = button("albie2-games-btn albie2-games-btn-next", "Next Question");
+      next.hidden = true;
+      stage.appendChild(progress);
+      stage.appendChild(count);
+      stage.appendChild(qText);
+      stage.appendChild(opts);
+      stage.appendChild(feedback);
+      stage.appendChild(next);
+
+      function show() {
+        var q = questions[idx];
+        count.textContent = "Question " + (idx + 1) + " of " + questions.length + " \u00b7 Score " + gamesScore(answers, questions.slice(0, answers.length));
+        fill.style.transform = "scaleX(" + (idx / questions.length) + ")";
+        qText.textContent = q.q;
+        clear(opts);
+        clear(feedback);
+        next.hidden = true;
+        q.options.forEach(function (o, i) {
+          var b = button("albie2-games-option albie2-games-tone-" + ["violet", "green", "orange", "pink"][i % 4], o);
+          b.addEventListener("click", function () { pick(o, b); });
+          opts.appendChild(b);
+        });
+      }
+      function pick(choice, btn) {
+        var q = questions[idx];
+        if (answers.length > idx) return;
+        answers.push(choice);
+        var right = choice === q.answer;
+        Array.prototype.forEach.call(opts.children, function (b) {
+          b.disabled = true;
+          if (b.textContent === q.answer) b.classList.add("albie2-games-correct");
+        });
+        if (!right) btn.classList.add("albie2-games-wrong");
+        feedback.className = "albie2-games-feedback " + (right ? "is-right" : "is-wrong");
+        feedback.appendChild(el("strong", null, right ? "Yes, that's right!" : "Good try! The answer is " + q.answer + "."));
+        feedback.appendChild(el("p", null, q.explain));
+        count.textContent = "Question " + (idx + 1) + " of " + questions.length + " \u00b7 Score " + gamesScore(answers, questions.slice(0, answers.length));
+        next.textContent = idx === questions.length - 1 ? "See My Score" : "Next Question";
+        next.hidden = false;
+        next.focus({ preventScroll: true });
+      }
+      next.addEventListener("click", function () {
+        idx++;
+        if (idx < questions.length) { show(); qText.focus && qText.setAttribute("tabindex", "-1"); qText.focus({ preventScroll: true }); return; }
+        var score = gamesScore(answers, questions);
+        clear(stage);
+        stage.appendChild(hostSay(gamesScoreMessage(score, questions.length)));
+        var result = el("div", "albie2-games-score");
+        result.setAttribute("data-score", String(score));
+        result.appendChild(el("strong", null, score + " / " + questions.length));
+        result.appendChild(el("span", null, "Your Score"));
+        stage.appendChild(result);
+        stage.appendChild(factCard("quiz"));
+        stage.appendChild(endRow("quiz"));
+        view.scrollTop = 0;
+      });
+      show();
+    }
+
+    // ---------- 2. E=mc2 Energy Lab ----------
+    function renderEnergy() {
+      var objects = [
+        { id: "raisin", name: "A Raisin", grams: 0.5 },
+        { id: "clip", name: "A Paperclip", grams: 1 },
+        { id: "apple", name: "An Apple", grams: 150 }
+      ];
+      stage.appendChild(hostSay("Pick something from the bench. I will show you how much energy its mass is worth, using E=mc\u00b2."));
+      var bench = el("div", "albie2-games-bench");
+      bench.setAttribute("role", "group");
+      bench.setAttribute("aria-label", "Choose an object");
+      var out = el("div", "albie2-games-readout");
+      out.setAttribute("aria-live", "polite");
+      var done = el("div");
+      stage.appendChild(bench);
+      stage.appendChild(out);
+      stage.appendChild(done);
+      var finished = false;
+      objects.forEach(function (o) {
+        var b = button("albie2-games-object albie2-games-tone-" + (o.id === "raisin" ? "violet" : o.id === "clip" ? "cyan" : "green"));
+        b.setAttribute("data-object", o.id);
+        b.setAttribute("aria-pressed", "false");
+        b.appendChild(el("strong", null, o.name));
+        b.appendChild(el("small", null, "about " + o.grams + " g"));
+        b.addEventListener("click", function () {
+          Array.prototype.forEach.call(bench.children, function (x) { x.setAttribute("aria-pressed", "false"); });
+          b.setAttribute("aria-pressed", "true");
+          showEnergy(o);
+        });
+        bench.appendChild(b);
+      });
+      out.appendChild(el("p", "albie2-games-hint", "Tap an object to start the experiment."));
+
+      function stat(label, value, note) {
+        var s = el("div", "albie2-games-stat");
+        s.appendChild(el("strong", null, value));
+        s.appendChild(el("span", null, label));
+        if (note) s.appendChild(el("small", null, note));
+        return s;
+      }
+      function showEnergy(o) {
+        var e = gamesMassEnergy(o.grams);
+        clear(out);
+        out.setAttribute("data-joules", e.joules.toExponential(6));
+        var eq = el("p", "albie2-games-equation", "E = mc\u00b2");
+        out.appendChild(eq);
+        out.appendChild(el("p", "albie2-games-lead", o.name + " (about " + o.grams + " g) holds about"));
+        var bigE = el("p", "albie2-games-bignum", big(e.joules) + " joules");
+        out.appendChild(bigE);
+        var grid = el("div", "albie2-games-stats");
+        grid.appendChild(stat("kilowatt-hours of energy", big(e.kwh)));
+        grid.appendChild(stat("phone charges", big(e.phoneCharges), "approximate"));
+        grid.appendChild(stat("tonnes of TNT with the same energy", big(e.tntTonnes), "approximate"));
+        out.appendChild(grid);
+        out.appendChild(el("p", "albie2-games-note", "Worked out with c = 299,792,458 m/s. Comparisons are approximate: a phone battery is taken as about 15 Wh, and one tonne of TNT releases about 4.184 billion joules. Masses are typical values."));
+        if (!finished) {
+          finished = true;
+          done.appendChild(factCard("energy"));
+          done.appendChild(endRow("energy"));
+        }
+      }
+    }
+
+    // ---------- 3. Light-Speed Twins ----------
+    function renderTwins() {
+      stage.appendChild(hostSay("Slide the spaceship faster and faster. One twin stays on Earth, the other flies for 10 years of Earth time. Watch how much less the travelling twin ages."));
+      var wrap = el("div", "albie2-games-twins");
+      var label = el("label", "albie2-games-slider-label", "Spaceship Speed");
+      label.htmlFor = "albie2-games-speed";
+      var slider = el("input", "albie2-games-slider");
+      slider.type = "range";
+      slider.id = "albie2-games-speed";
+      slider.min = "0"; slider.max = "99"; slider.step = "1"; slider.value = "50";
+      var speedOut = el("p", "albie2-games-speed");
+      var track = el("div", "albie2-games-track");
+      track.setAttribute("aria-hidden", "true");
+      var ship = el("div", "albie2-games-ship");
+      ship.appendChild(el("span", null, "\u25B6"));
+      track.appendChild(ship);
+      var stats = el("div", "albie2-games-stats");
+      stats.setAttribute("aria-live", "polite");
+      wrap.appendChild(label);
+      wrap.appendChild(slider);
+      wrap.appendChild(speedOut);
+      wrap.appendChild(track);
+      wrap.appendChild(stats);
+      stage.appendChild(wrap);
+      var done = el("div");
+      stage.appendChild(done);
+      var finished = false;
+
+      function twin(name, years, cls) {
+        var t = el("div", "albie2-games-twin " + cls);
+        t.appendChild(el("span", "albie2-games-twin-name", name));
+        t.appendChild(el("strong", null, years.toFixed(2) + " years"));
+        t.appendChild(el("small", null, "older after the trip"));
+        return t;
+      }
+      function update() {
+        var pct = Number(slider.value);
+        var beta = pct / 100;
+        var r = gamesTwinTrip(beta, 10);
+        speedOut.textContent = pct + "% of the speed of light";
+        slider.setAttribute("aria-valuetext", pct + " percent of the speed of light");
+        ship.style.transform = "translateX(" + (pct / 99 * Math.max(0, track.clientWidth - 34)).toFixed(1) + "px)";
+        clear(stats);
+        var g = el("div", "albie2-games-stat");
+        g.appendChild(el("strong", null, "\u03b3 = " + r.gamma.toFixed(3)));
+        g.appendChild(el("span", null, "time dilation factor"));
+        stats.appendChild(g);
+        stats.appendChild(twin("Twin on Earth", r.earthYears, "is-earth"));
+        stats.appendChild(twin("Travelling Twin", r.travellerYears, "is-traveller"));
+        var d = el("p", "albie2-games-lead");
+        d.textContent = r.difference < 0.005
+          ? "At this speed the difference is tiny."
+          : "The travelling twin ages " + r.difference.toFixed(2) + " years less.";
+        stats.appendChild(d);
+        wrap.setAttribute("data-gamma", r.gamma.toFixed(6));
+      }
+      slider.addEventListener("input", function () {
+        update();
+        if (!finished) {
+          finished = true;
+          done.appendChild(el("p", "albie2-games-note", "Using \u03b3 = 1 / \u221a(1 \u2212 v\u00b2/c\u00b2). This simple version compares steady speeds and leaves out the speeding up and turning round."));
+          done.appendChild(factCard("twins"));
+          done.appendChild(endRow("twins"));
+        }
+      });
+      update();
+    }
+
+    // ---------- 4. Photon Catcher ----------
+    function renderPhoton() {
+      var colours = [
+        { name: "Red", freq: "low", css: "#DC2626" },
+        { name: "Orange", freq: "low", css: "#C2410C" },
+        { name: "Yellow", freq: "middle", css: "#A16207" },
+        { name: "Green", freq: "middle", css: "#047857" },
+        { name: "Blue", freq: "high", css: "#2563EB" },
+        { name: "Violet", freq: "highest", css: "#9333EA" }
+      ];
+      var threshold = 3; // green and above
+      var chosen = 0;
+      var brightness = 1;
+      stage.appendChild(hostSay("Choose a colour of light and a brightness, then shine it on the metal plate. Can you free some electrons?"));
+      var scene = el("div", "albie2-games-photon");
+      scene.setAttribute("aria-hidden", "true");
+      var beam = el("div", "albie2-games-beam");
+      var plate = el("div", "albie2-games-plate");
+      scene.appendChild(beam);
+      scene.appendChild(plate);
+      var electrons = [];
+      for (var i = 0; i < 9; i++) {
+        var e = el("span", "albie2-games-electron");
+        e.style.left = (12 + i * 9.5) + "%";
+        scene.appendChild(e);
+        electrons.push(e);
+      }
+      stage.appendChild(scene);
+      var colourRow = el("div", "albie2-games-colours");
+      colourRow.setAttribute("role", "group");
+      colourRow.setAttribute("aria-label", "Light colour");
+      colours.forEach(function (c, i) {
+        var b = button("albie2-games-colour", c.name);
+        b.style.setProperty("--pc", c.css);
+        b.setAttribute("data-colour", c.name.toLowerCase());
+        b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+        b.addEventListener("click", function () {
+          chosen = i;
+          Array.prototype.forEach.call(colourRow.children, function (x) { x.setAttribute("aria-pressed", "false"); });
+          b.setAttribute("aria-pressed", "true");
+          paint();
+        });
+        colourRow.appendChild(b);
+      });
+      stage.appendChild(colourRow);
+      var bLabel = el("label", "albie2-games-slider-label", "Brightness");
+      bLabel.htmlFor = "albie2-games-bright";
+      var bSlider = el("input", "albie2-games-slider");
+      bSlider.type = "range";
+      bSlider.id = "albie2-games-bright";
+      bSlider.min = "1"; bSlider.max = "3"; bSlider.step = "1"; bSlider.value = "1";
+      var bOut = el("p", "albie2-games-speed");
+      stage.appendChild(bLabel);
+      stage.appendChild(bSlider);
+      stage.appendChild(bOut);
+      var shine = button("albie2-games-btn albie2-games-btn-shine", "Shine the Light");
+      stage.appendChild(shine);
+      var result = el("div", "albie2-games-feedback");
+      result.setAttribute("aria-live", "polite");
+      stage.appendChild(result);
+      var done = el("div");
+      stage.appendChild(done);
+      var tries = 0;
+
+      function paint() {
+        beam.style.background = "linear-gradient(180deg," + colours[chosen].css + ",rgba(255,255,255,0))";
+        beam.style.opacity = String(0.35 + brightness * 0.2);
+        bOut.textContent = ["", "Dim", "Medium", "Bright"][brightness];
+      }
+      bSlider.addEventListener("input", function () { brightness = Number(bSlider.value); paint(); });
+      shine.addEventListener("click", function () {
+        var r = gamesPhotoelectric(chosen, threshold, brightness);
+        scene.setAttribute("data-emitted", r.emitted ? "yes" : "no");
+        scene.setAttribute("data-electrons", String(r.electrons));
+        beam.classList.remove("is-on");
+        void beam.offsetWidth;
+        beam.classList.add("is-on");
+        electrons.forEach(function (e, i) {
+          e.classList.remove("is-free");
+          if (i < r.electrons * 3) {
+            void e.offsetWidth;
+            e.classList.add("is-free");
+          }
+        });
+        clear(result);
+        result.className = "albie2-games-feedback " + (r.emitted ? "is-right" : "is-wrong");
+        if (r.emitted) {
+          result.appendChild(el("strong", null, "Electrons popped out!"));
+          result.appendChild(el("p", null, colours[chosen].name + " light is above the threshold frequency. Brightness " + ["", "dim", "medium", "bright"][brightness] + " set free " + r.electrons * 3 + " electrons. Brighter light frees more electrons."));
+        } else {
+          result.appendChild(el("strong", null, "No electrons this time."));
+          result.appendChild(el("p", null, colours[chosen].name + " light is below the threshold frequency, so no electrons leave, however bright it is. Try green, blue or violet."));
+        }
+        tries++;
+        if (tries === 1) {
+          done.appendChild(factCard("photon"));
+          done.appendChild(endRow("photon"));
+        }
+      });
+      paint();
+    }
+
+    // ---------- 5. Brownian Jiggle ----------
+    function renderBrownian() {
+      stage.appendChild(hostSay("Look through my microscope. A tiny pollen grain is jiggling about in water. What do you think is making it move?"));
+      var scope = el("div", "albie2-games-scope");
+      scope.setAttribute("role", "img");
+      scope.setAttribute("aria-label", "A pollen grain jiggling in water, bumped by tiny invisible molecules");
+      var grain = el("div", "albie2-games-grain");
+      scope.appendChild(grain);
+      var mols = [];
+      for (var i = 0; i < 14; i++) {
+        var m = el("i", "albie2-games-molecule");
+        scope.appendChild(m);
+        mols.push({ node: m, x: Math.random(), y: Math.random(), a: Math.random() * Math.PI * 2 });
+      }
+      stage.appendChild(scope);
+      var reveal = button("albie2-games-btn albie2-games-btn-reveal", "Show the Molecules");
+      reveal.setAttribute("aria-pressed", "false");
+      stage.appendChild(reveal);
+      var guessTitle = el("h3", "albie2-games-question", "What Is Making It Jiggle?");
+      stage.appendChild(guessTitle);
+      var guesses = el("div", "albie2-games-options");
+      var feedback = el("div", "albie2-games-feedback");
+      feedback.setAttribute("aria-live", "polite");
+      stage.appendChild(guesses);
+      stage.appendChild(feedback);
+      var done = el("div");
+      stage.appendChild(done);
+
+      var gx = 0.5, gy = 0.5, vx = 0, vy = 0;
+      function place() {
+        var w = scope.clientWidth, h = scope.clientHeight;
+        grain.style.transform = "translate(" + (gx * w - 14).toFixed(1) + "px," + (gy * h - 14).toFixed(1) + "px)";
+        mols.forEach(function (m) {
+          m.node.style.transform = "translate(" + (m.x * w - 3).toFixed(1) + "px," + (m.y * h - 3).toFixed(1) + "px)";
+        });
+      }
+      function step() {
+        vx += (Math.random() - 0.5) * 0.012; vy += (Math.random() - 0.5) * 0.012;
+        vx *= 0.9; vy *= 0.9;
+        gx += vx; gy += vy;
+        if (gx < 0.08 || gx > 0.92) { vx = -vx; gx = Math.max(0.08, Math.min(0.92, gx)); }
+        if (gy < 0.08 || gy > 0.92) { vy = -vy; gy = Math.max(0.08, Math.min(0.92, gy)); }
+        mols.forEach(function (m) {
+          m.a += (Math.random() - 0.5) * 1.2;
+          m.x += Math.cos(m.a) * 0.012; m.y += Math.sin(m.a) * 0.012;
+          if (m.x < 0.02 || m.x > 0.98) m.a = Math.PI - m.a;
+          if (m.y < 0.02 || m.y > 0.98) m.a = -m.a;
+          m.x = Math.max(0.02, Math.min(0.98, m.x)); m.y = Math.max(0.02, Math.min(0.98, m.y));
+        });
+        place();
+        gamesFrame = requestAnimationFrame(step);
+      }
+      reveal.addEventListener("click", function () {
+        var on = reveal.getAttribute("aria-pressed") !== "true";
+        reveal.setAttribute("aria-pressed", on ? "true" : "false");
+        scope.classList.toggle("show-molecules", on);
+        reveal.textContent = on ? "Hide the Molecules" : "Show the Molecules";
+      });
+      var options = [
+        { t: "Invisible molecules bumping into it", ok: true },
+        { t: "The pollen grain is alive and swimming", ok: false },
+        { t: "A magnet under the microscope", ok: false }
+      ];
+      var answered = false;
+      gamesShuffle(options).forEach(function (o) {
+        var b = button("albie2-games-option albie2-games-tone-" + (o.ok ? "green" : "violet"), o.t);
+        b.addEventListener("click", function () {
+          if (answered) return;
+          answered = true;
+          Array.prototype.forEach.call(guesses.children, function (x) { x.disabled = true; });
+          b.classList.add(o.ok ? "albie2-games-correct" : "albie2-games-wrong");
+          clear(feedback);
+          feedback.className = "albie2-games-feedback " + (o.ok ? "is-right" : "is-wrong");
+          feedback.appendChild(el("strong", null, o.ok ? "Yes, that's right!" : "Good guess! The answer is invisible molecules bumping into it."));
+          feedback.appendChild(el("p", null, "Water is made of tiny molecules that never stop moving. They bump the grain from all sides, and because the bumps are uneven, the grain jiggles."));
+          scope.classList.add("show-molecules");
+          reveal.setAttribute("aria-pressed", "true");
+          reveal.textContent = "Hide the Molecules";
+          done.appendChild(factCard("brownian"));
+          done.appendChild(endRow("brownian"));
+          feedback.scrollIntoView({ block: "nearest" });
+        });
+        guesses.appendChild(b);
+      });
+      place();
+      if (reducedMotion()) {
+        // Show a short dotted trail of earlier positions instead of moving the grain.
+        for (var k = 0; k < 6; k++) {
+          var dot = el("i", "albie2-games-trail");
+          dot.style.transform = "translate(" + (20 + k * 22) + "px," + (30 + (k % 2 ? 26 : 0) + k * 6) + "px)";
+          scope.appendChild(dot);
+        }
+      } else {
+        gamesFrame = requestAnimationFrame(step);
+      }
+    }
+  }
+  // ALBIE_GAMES_UI_END
 })();

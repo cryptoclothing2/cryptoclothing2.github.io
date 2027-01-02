@@ -34,7 +34,7 @@ function maintainCurrentContent(rel, content) {
   let out = content.replace(/Everyday Intelligence/g, "General-Purpose AI");
   out = applyLaunchLabels(replaceLegacyLaunchLinks(out));
   out = applyDaliTwoCards(out, rel);
-  out = out.replace(/\/albie-2\/albie-widget\.(css|js)\?v=[^"]+/g, (_, kind) => "/albie-2/albie-widget." + kind + "?v=" + (kind === "js" ? "11" : "8"));
+  out = out.replace(/\/albie-2\/albie-widget\.(css|js)\?v=[^"]+/g, (_, kind) => "/albie-2/albie-widget." + kind + "?v=" + "18");
   out = out.replace(/\/assets\/next-era\.css\?v=[^"]+/g, "/assets/next-era.css?v=nopulse20270101-v1");
   out = out.replace(/(href="\/#)(?:systems|roadmap|compare)"/g, '$1dali-generations"');
   if (rel === "products/index.html") out = out.replace('href="/#dali-super-ai-showcase"', 'href="/products/dali-one/#dali-one-plans"');

@@ -53,12 +53,13 @@ test("all website widget tags opt in and use the same cache version", () => {
       for (const [tag] of text.matchAll(/<(?:script|link)\b[^>]*albie-widget\.(?:js|css)[^>]*>/g)) {
         count++;
         assert.match(tag, /data-albie-board="chalk"/, full);
-        assert.match(tag, /albie-widget\.(?:js|css)\?v=14"/, full);
+        if (tag.startsWith("<script")) assert.match(tag, /data-albie-games="on"/, full);
+        assert.match(tag, /albie-widget\.(?:js|css)\?v=18"/, full);
       }
     }
   }
   walk(root);
-  assert.equal(count, 102);
+  assert.equal(count, 106);
 });
 
 test("chalkboard styles are scoped, static for reduced motion, and use a local SVG", () => {
